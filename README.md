@@ -5,7 +5,7 @@ Roblox games, written in Luau in VS Code and synced into Roblox Studio with Rojo
 | # | Game | Folder | Purpose | Status |
 |---|---|---|---|---|
 | 0 | Practice Obby | [games/practice-obby](games/practice-obby) | Learn the full pipeline: code, Studio, saving, publishing | Playable |
-| 1 | To be decided | – | First real game, see [docs/choosing-a-game.md](docs/choosing-a-game.md) | Choosing |
+| 1 | Co-op demolition (working title) | – | First real game: a Physics Sim, chosen from usage data in [docs/choosing-a-game.md](docs/choosing-a-game.md) | Designing |
 
 New here? Start with [docs/getting-started.md](docs/getting-started.md).
 
