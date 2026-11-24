@@ -23,7 +23,7 @@ local CAFE_SIZE = Vector3.new(4, 3, 3) -- blocks in x, y, z
 local CAFE_CENTRE = Vector3.new(-24, 0, 0)
 
 local TARGET_CENTRE = Vector3.new(0, 0, 32)
-local TARGET_RADIUS = 14
+local TARGET_RADIUS = 16
 
 local SPAWN_POSITION = Vector3.new(46, 0.5, 18)
 local SPAWN_LOOK_AT = Vector3.new(0, 0.5, 12)

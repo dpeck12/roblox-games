@@ -26,5 +26,5 @@ In Studio, open **Plugins → Rojo**, set the port to `34873` and click **Connec
 ## Week 1 status
 
 - One site (tower, café, target) with the full round loop, tested in Studio through the Studio connector.
-- Two charges at the base on the target side bring the tower down onto the target. In testing that scored between 40% and 50% on target, so it's close to the 50% star line. Tune in week 2.
+- Two charges at the base on the target side bring the tower down onto the target. Before tuning, the same plan scored 48–56% against a 50% star bar, which was a coin toss. Week 2 set the bar to 40% and widened the zone to radius 16. Six rounds then scored 62–66%, all 3 stars.
 - To do: test on phone in the device emulator, a 2–8 player test, more sites, and a countdown when everyone has planted.

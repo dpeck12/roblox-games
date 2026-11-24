@@ -46,7 +46,7 @@ Config.REMOTES = table.freeze({
 })
 
 Config.CHARGES_PER_SITE = 3
-Config.TARGET_SHARE_FOR_STAR = 0.5 -- share of tower blocks that must land in the target zone
+Config.TARGET_SHARE_FOR_STAR = 0.4 -- share of the tower's remaining blocks that must land in the target zone
 Config.RESULT_SECONDS = 6
 
 return table.freeze(Config)

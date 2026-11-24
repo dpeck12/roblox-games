@@ -96,7 +96,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
   3. **Implosion rule:** anything still standing near a charge starts rotating over its base edge on the charge side, like a hinge, and gravity does the rest. Players learn "blast the side you want it to fall towards".
   4. While pieces fall, any chunk that suddenly slows down (it hit something) loses the welds on its lowest blocks, so buildings crumble on landing.
   - Roblox only regroups welded blocks one physics step after welds are cut, so the code waits a step before pushing anything.
-  - Results vary a little between runs with the same charges (Roblox physics isn't exactly repeatable). Tune sites so a good plan clears the star threshold comfortably.
+  - Results vary a little between runs with the same charges (Roblox physics isn't exactly repeatable). Tune sites so a good plan clears the star threshold comfortably. Week 2 measured this: at a 50% bar the same plan scored 48–56%, so the bar is now 40% and the zone radius is 16 studs. Six rounds then scored 62–66%.
 - **Slow motion:** dropped. Roblox can't slow down server physics. The camera shake and glow carry the moment instead.
 - **Fairness and sync:** the server owns all debris physics (`SetNetworkOwner(nil)`), so every player sees the same collapse and nobody can push blocks from their device. Plans are sent with RemoteEvents, and the server checks every placement.
 - **Clean-up:** blocks that settle are anchored, debris that leaves the site is removed, and each site is rebuilt from its prefab every round.
