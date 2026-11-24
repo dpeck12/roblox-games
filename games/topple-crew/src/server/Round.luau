@@ -46,7 +46,7 @@ function Round.start()
 	end
 
 	remotes.PlantCharge.OnServerEvent:Connect(function(_player, block, position)
-		if phase ~= PHASE.Plan or not site then
+		if phase ~= PHASE.Plan or detonateRequested or not site then
 			return
 		end
 		if Demolition.toggleCharge(site, block, position) then
@@ -62,15 +62,35 @@ function Round.start()
 
 	set(ATTR.ChargesMax, Config.CHARGES_PER_SITE)
 
+	local roundNumber = 0
 	while true do
-		site = Site.build(site)
+		roundNumber += 1
+		site = Site.build(site, roundNumber)
 		detonateRequested = false
 		set(ATTR.ChargesPlanted, 0)
 		setPhase(PHASE.Plan)
 
+		-- Plan ends when someone presses DETONATE, or the timer runs out
+		-- with at least one charge planted. Either way a 3-2-1 countdown runs first.
+		local planEnd = os.clock() + Config.PLAN_SECONDS
 		repeat
 			task.wait()
+			if os.clock() >= planEnd then
+				if #site.charges > 0 then
+					detonateRequested = true
+				else
+					-- Nothing planted yet: give the crew another full window instead of
+					-- blasting the moment the first charge goes in.
+					planEnd = os.clock() + Config.PLAN_SECONDS
+				end
+			end
 		until detonateRequested
+
+		for count = Config.COUNTDOWN_SECONDS, 1, -1 do
+			set(ATTR.Countdown, count)
+			task.wait(1)
+		end
+		set(ATTR.Countdown, 0)
 
 		setPhase(PHASE.Collapse)
 		remotes.Blast:FireAllClients(Demolition.detonate(site))

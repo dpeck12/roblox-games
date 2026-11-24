@@ -1,0 +1,42 @@
+# Roblox games roadmap
+
+Living handoff doc. Update it at the end of every session so work can resume after a crash.
+
+**Last updated:** 2026-11-24
+
+## Where things stand
+
+- **Repo:** `c:\Users\DanPeck\roblox-games`, default branch `main`.
+- **Active branch:** `topple-crew-week2-countdown` (local, not pushed).
+  - Latest commit `4d0a671` — "Topple Crew: 30s plan timer, 3-2-1 countdown and two sites".
+- **Tooling:** selene, stylua and rojo live in `C:\Users\DanPeck\.rokit\bin` (not on PATH in bash). Use full paths.
+- **Checks that pass:** selene (0 errors), stylua `--check`, `rojo build` for `topple-crew` and `practice-obby`.
+
+## Games
+
+| Game | Status | Docs |
+|---|---|---|
+| practice-obby | Practice project, done | — |
+| topple-crew | Week 2 of 3 | [docs/games/topple-crew.md](docs/games/topple-crew.md), [games/topple-crew/README.md](games/topple-crew/README.md) |
+
+## Topple Crew: next steps
+
+1. ~~Play-test the Tall site~~ **Partly done (2026-11-24, Studio MCP):** the round switches to the Tall site on round 2 (target at z=36). Still to check by eye: that the target zone sits on the ground.
+2. ~~Test the 30s plan timer and 3-2-1 countdown~~ **Done:** with nothing planted, the plan stayed open past 30s with no countdown. With one charge planted, the countdown ran 3-2-1, then collapse and score. Stars came out 0 from a single charge, which is expected.
+   - Studio note: Rojo must connect to **34873** (34872 serves practice-obby).
+3. **Push the branch and open a PR** to `main` once 1–2 pass. Use the PR template in the repo if there is one.
+4. **Still to build (from the design doc):**
+   - Detonate early when everyone has planted (the design doc calls for it; not implemented yet).
+   - Site rotation to 6 sites for week 3 (only 2 exist now).
+   - Results card: confirm both clients show it at the same time in a 2-player test.
+   - Real-finger tap test on a phone.
+
+## Session log
+
+- **2026-11-24:** Fixed a crash in `Round.luau` (missing site index) and stale constants in `Site.luau`. Committed to `topple-crew-week2-countdown`. Created this roadmap.
+
+## How to resume
+
+1. `git status` and `git log --oneline -5` in `roblox-games`.
+2. Read this file's "Next steps".
+3. Build with the commands in `games/topple-crew/README.md`, then play-test.
