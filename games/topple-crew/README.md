@@ -28,5 +28,5 @@ In Studio, open **Plugins → Rojo**, set the port to `34873` and click **Connec
 - One site (tower, café, target) with the full round loop, tested in Studio through the Studio connector.
 - Two charges at the base on the target side bring the tower down onto the target. Before tuning, the same plan scored 48–56% against a 50% star bar, which was a coin toss. Week 2 set the bar to 40% and widened the zone to radius 16. Six rounds then scored 62–66%, all 3 stars.
 - Phone layout checked in Studio's Device Simulator: the status chip, charge dots and DETONATE button all fit, with DETONATE in thumb reach. Tapping to plant hasn't been tried with a real finger yet.
-- Two-player test not yet run. The connector only runs a single player session, so this needs Studio's **Test → Clients and Servers** with 2 players.
-- To do: the two-player test, more sites, and a countdown when everyone has planted.
+- Two-player test (Studio Clients and Servers, 2 players): both players joined the server, and a charge planted by one player showed for the other. A round detonated by one player scored 61% and 3 stars on both clients. Not yet confirmed: both results cards showing at the same moment. The card hides itself after 6 seconds, and the last check was too slow to see it.
+- To do: more sites, and a countdown when everyone has planted.
