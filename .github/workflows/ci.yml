@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rokit (pinned toolchain)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | sh
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+      - name: Install tools from rokit.toml
+        run: rokit install
+      - name: Lint
+        run: selene games packages
+      - name: Format check
+        run: stylua --check games packages
+      - name: Build both places
+        run: |
+          mkdir -p build
+          rojo build games/practice-obby -o build/practice-obby.rbxl
+          rojo build games/topple-crew -o build/topple-crew.rbxl
