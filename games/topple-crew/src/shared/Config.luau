@@ -49,6 +49,7 @@ Config.REMOTES = table.freeze({
 Config.CHARGES_PER_SITE = 3
 Config.PLAN_SECONDS = 30 -- planning time; the blast starts when this runs out with a charge planted
 Config.COUNTDOWN_SECONDS = 3
+Config.ALL_PLANTED_GRACE_SECONDS = 5 -- once everyone has planted, wait this long for more charges before the countdown
 Config.TARGET_SHARE_FOR_STAR = 0.4 -- share of the tower's remaining blocks that must land in the target zone
 Config.RESULT_SECONDS = 6
 

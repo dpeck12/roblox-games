@@ -3,6 +3,7 @@
 	Plan (plant charges) -> Collapse (watch) -> Score (results card) -> next site.
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -39,18 +40,38 @@ function Round.start()
 	local site = nil
 	local phase = nil
 	local detonateRequested = false
+	-- Players who have added at least one charge this round.
+	local planters = {}
 
 	local function setPhase(newPhase)
 		phase = newPhase
 		set(ATTR.Phase, newPhase)
 	end
 
-	remotes.PlantCharge.OnServerEvent:Connect(function(_player, block, position)
+	-- True once every player in the server has planted at least one charge.
+	local function everyoneHasPlanted()
+		local players = Players:GetPlayers()
+		if #players == 0 then
+			return false
+		end
+		for _, player in players do
+			if not planters[player] then
+				return false
+			end
+		end
+		return true
+	end
+
+	remotes.PlantCharge.OnServerEvent:Connect(function(player, block, position)
 		if phase ~= PHASE.Plan or detonateRequested or not site then
 			return
 		end
+		local before = #site.charges
 		if Demolition.toggleCharge(site, block, position) then
 			set(ATTR.ChargesPlanted, #site.charges)
+			if #site.charges > before then
+				planters[player] = true
+			end
 		end
 	end)
 
@@ -67,14 +88,25 @@ function Round.start()
 		roundNumber += 1
 		site = Site.build(site, roundNumber)
 		detonateRequested = false
+		table.clear(planters)
 		set(ATTR.ChargesPlanted, 0)
 		setPhase(PHASE.Plan)
 
-		-- Plan ends when someone presses DETONATE, or the timer runs out
-		-- with at least one charge planted. Either way a 3-2-1 countdown runs first.
+		-- Plan ends when someone presses DETONATE, when everyone has planted
+		-- (after a short grace so they can add more), or when the timer runs
+		-- out with at least one charge planted. Either way a 3-2-1 countdown runs first.
 		local planEnd = os.clock() + Config.PLAN_SECONDS
+		local allPlantedAt = nil
 		repeat
 			task.wait()
+			if #site.charges > 0 and everyoneHasPlanted() then
+				allPlantedAt = allPlantedAt or os.clock()
+				if os.clock() >= allPlantedAt + Config.ALL_PLANTED_GRACE_SECONDS then
+					detonateRequested = true
+				end
+			else
+				allPlantedAt = nil
+			end
 			if os.clock() >= planEnd then
 				if #site.charges > 0 then
 					detonateRequested = true
