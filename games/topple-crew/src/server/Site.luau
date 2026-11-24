@@ -16,8 +16,9 @@ local C = Config.COLOURS
 local TOWER_BLOCK = 3 -- studs
 local TOWER_BAND = 4 -- layers per colour band
 
--- Sites rotate each round. Site 2 is taller and narrower, with its target further away,
--- so it needs a different plan.
+-- Sites rotate each round, in this order. Each one is a hollow-square tower with a
+-- target zone and a café. Keep each site under about 300 blocks (see the design doc).
+-- Block count = towerSide * 4 - 4 per layer, times towerLayers, plus the café.
 local SITES = {
 	{
 		name = "Classic",
@@ -33,11 +34,40 @@ local SITES = {
 		targetCentre = Vector3.new(0, 0, 36),
 		targetRadius = 14,
 	},
+	{
+		name = "Wide",
+		towerSide = 6, -- 20 blocks a layer, so fewer layers
+		towerLayers = 8,
+		targetCentre = Vector3.new(0, 0, 34),
+		targetRadius = 14,
+	},
+	{
+		name = "Far",
+		towerSide = 4,
+		towerLayers = 14,
+		targetCentre = Vector3.new(0, 0, 44), -- target sits further out
+		targetRadius = 12,
+	},
+	{
+		name = "Protected",
+		towerSide = 5,
+		towerLayers = 14,
+		targetCentre = Vector3.new(0, 0, 30),
+		targetRadius = 12,
+		cafeCentre = Vector3.new(-17, 0, 0), -- café closer, so a sloppy fall costs more
+	},
+	{
+		name = "Skyline",
+		towerSide = 4,
+		towerLayers = 20,
+		targetCentre = Vector3.new(0, 0, 38),
+		targetRadius = 13,
+	},
 }
 
 local CAFE_BLOCK = 2.5
 local CAFE_SIZE = Vector3.new(4, 3, 3) -- blocks in x, y, z
-local CAFE_CENTRE = Vector3.new(-24, 0, 0)
+local CAFE_CENTRE = Vector3.new(-24, 0, 0) -- default café position; a site can override it
 
 local SPAWN_POSITION = Vector3.new(46, 0.5, 18)
 local SPAWN_LOOK_AT = Vector3.new(0, 0.5, 12)
@@ -157,6 +187,7 @@ function Site.build(previous, index)
 	local folder = Instance.new("Folder")
 	folder.Name = "Site"
 
+	local cafeCentre = layout.cafeCentre or CAFE_CENTRE
 	local site = {
 		folder = folder,
 		blocks = {},
@@ -164,7 +195,7 @@ function Site.build(previous, index)
 		cafeBlocks = {},
 		cafeStart = {},
 		welds = {}, -- [block] = { WeldConstraint }
-		centres = { tower = Vector3.zero, cafe = CAFE_CENTRE }, -- [role] = ground centre of that building
+		centres = { tower = Vector3.zero, cafe = cafeCentre }, -- [role] = ground centre of that building
 		charges = {}, -- { { block, position, marker } }
 		target = { centre = layout.targetCentre, radius = layout.targetRadius },
 		name = layout.name,
@@ -197,7 +228,7 @@ function Site.build(previous, index)
 		role = "cafe",
 		blockSize = CAFE_BLOCK,
 		dims = CAFE_SIZE,
-		centre = CAFE_CENTRE,
+		centre = cafeCentre,
 		include = function()
 			return true
 		end,

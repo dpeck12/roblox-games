@@ -27,14 +27,14 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 3. **Push the branch and open a PR** to `main` once 1–2 pass. Use the PR template in the repo if there is one.
 4. **Still to build (from the design doc):**
    - ~~Detonate early when everyone has planted~~ **Built (2026-11-24, not yet play-tested):** `Round.luau` tracks who added a charge; once every player has planted, the blast starts after `Config.ALL_PLANTED_GRACE_SECONDS` (5s). Solo play means the first charge starts that 5s timer.
-   - Site rotation to 6 sites for week 3 (only 2 exist now).
+   - ~~Site rotation to 6 sites for week 3~~ **Built (2026-11-24, not yet play-tested):** `Site.luau` now has Classic, Tall, Wide, Far, Protected and Skyline. Estimated blocks per site: 196–276, under the 300 budget. Still to check in Studio: each target zone sits on the ground, and the Protected café holds up at its closer spot.
    - Results card: confirm both clients show it at the same time in a 2-player test.
    - Real-finger tap test on a phone.
 
 ## Session log
 
 - **2026-11-24:** Fixed a crash in `Round.luau` (missing site index) and stale constants in `Site.luau`. Committed to `topple-crew-week2-countdown`. Created this roadmap.
-- **2026-11-24 (later):** Merged `topple-crew-week2-countdown` into `main` (`b3a3374`, pushed). Built early detonate when everyone has planted. Stylua and rojo build pass. Selene reports 42 errors and 52 parse errors on both the baseline and the change, so it isn't a new regression; it fails on `+=`, which needs a Luau-aware selene setup.
+- **2026-11-24 (later):** Merged `topple-crew-week2-countdown` into `main` (`b3a3374`, pushed). Built early detonate when everyone has planted. Stylua and rojo build pass. Built the 6-site rotation (Wide, Far, Protected and Skyline added). Selene reports 42 errors and 52 parse errors on both the baseline and the change, so it isn't a new regression; it fails on `+=`, which needs a Luau-aware selene setup.
 
 ## How to resume
 
