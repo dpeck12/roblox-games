@@ -34,6 +34,7 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 ## Session log
 
 - **2026-11-24:** Fixed a crash in `Round.luau` (missing site index) and stale constants in `Site.luau`. Committed to `topple-crew-week2-countdown`. Created this roadmap.
+- **2026-11-24 (Studio play-test):** One-player run in Studio (Rojo already on 34873, code matched). Early detonate: 5s grace after the first charge, then 3-2-1, then collapse. Classic target is on the ground (y=0.05 over ground top y=0). Round 2 switches to Tall (target z=36, radius 14). Not yet checked: two-player early detonate, Wide/Far/Protected/Skyline targets, and the Protected café at its closer spot.
 - **2026-11-24 (later):** Merged `topple-crew-week2-countdown` into `main` (`b3a3374`, pushed). Built early detonate when everyone has planted. Stylua and rojo build pass. Built the 6-site rotation (Wide, Far, Protected and Skyline added). Selene reports 42 errors and 52 parse errors on both the baseline and the change, so it isn't a new regression; it fails on `+=`, which needs a Luau-aware selene setup.
 
 ## How to resume
