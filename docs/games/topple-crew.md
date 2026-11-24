@@ -24,6 +24,48 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
   3. **Score:** 1–3 stars for debris in the target zone, no damage to the protected building, and spare charges. Everyone gets the same score, which makes it co-op, not competitive.
 - **Session (10+ min):** about 6 rounds on rotating sites that get harder: taller, wider, more protected buildings next door.
 
+## Look and feel: lightweight and beautiful
+
+**Style: "soft minimal".** Flat pastel blocks with soft light and lots of empty space, like a tidy toy model of a city. It looks good because of colour and light, not detail. That also keeps it fast on cheap phones.
+
+### World
+
+- **Materials:** `SmoothPlastic` only, with no textures and no meshes during the prototype. Blocks are plain parts, so they're cheap to draw and to simulate.
+- **Palette:** one colour per material, so you can tell what a block will do at a glance.
+
+| Thing | Colour | Hex |
+|---|---|---|
+| Wood (breaks easily) | warm sand | `#E9C99A` |
+| Brick (heavy) | soft coral | `#E88F7E` |
+| Steel (never breaks) | slate blue | `#7D94B5` |
+| Ground | warm off-white | `#F4F1EA` |
+| Target zone | mint ring on the ground | `#8FD6B4` |
+| Protected building | butter yellow | `#F6D776` |
+| Charges and DETONATE button (the only bright colour) | hot orange | `#FF6A3D` |
+
+- **Lighting:** use the `ShadowMap` lighting technology (soft shadows, much lighter than `Future`), a pale sky gradient and gentle fog to blur the distance. Add a little `ColorCorrection` and low `Bloom`. No other post-processing.
+- **Effects:** use small particle bursts on detonation, kept to a fixed number of particles, plus a quick camera shake and 1 second of slow motion. The collapse itself is the show, so effects stay minimal.
+
+### UI
+
+- **One font:** `BuilderSans` (Roblox's own), using 2 weights and 3 sizes only.
+- **Cards:** white rounded cards (`UICorner` 16px) with soft shadows and generous padding. No borders, no gradients and no bevelled buttons.
+- **At most 3 things on screen while playing:** a charge counter, a round timer, and DETONATE in the bottom-right thumb zone. Everything else (menus, shop, crew level) sits behind one small button.
+- **Big touch targets:** at least 48px for anything you tap. DETONATE is the biggest thing on screen.
+- **Motion:** every UI change animates in 0.15–0.25 s with ease-out (`TweenService`). Stars pop in one at a time on the results card.
+- **Results card:** stars, one line of text ("Café saved!") and two buttons (Next site, Replay). Nothing else.
+- **Built in code** (Rojo-synced `ScreenGui`s from a few small helper functions), so the whole UI stays consistent and lives in git.
+
+### Performance budget (checked every site)
+
+| Budget | Limit |
+|---|---|
+| Blocks per site | about 300 |
+| Moving blocks at once | about 300, settling to under 50 within about 5 s |
+| Particles per explosion | 40 |
+| Textures and meshes | none during the prototype |
+| Target | 60 fps on a mid-range phone, smooth server with 8 players |
+
 ## Controls
 
 | Platform | Control |
@@ -77,7 +119,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 | Physics trend fades | The puzzle and star goals stand on their own, so the game doesn't depend on the trend |
 | Building sites takes too long | Make a simple site template (blocks on a grid) so a new site takes under 30 minutes |
 
-## Open questions
+## Decisions
 
-- Theme: realistic construction crew, toy blocks, or cartoon city? (A cartoon city reads best on small phone screens.)
-- Should crews be just the people in the server, or friends in private servers? Private servers are a paid Roblox feature and can wait until after launch.
+- **Theme:** soft minimal, meaning a lightweight look with a beautiful, uncluttered UI (see "Look and feel").
+- **Crews:** the people in the server for now. Private servers for friends can come after launch.
