@@ -40,7 +40,7 @@ DataStores only work in a published place:
 1. File → Publish to Roblox (as a new private experience).
 2. Home → Game Settings → Security → turn on **Enable Studio Access to API Services**.
 
-Studio then reads and writes the **live** DataStore. While testing, use a different `DATA_STORE` name in `src/shared/Config.luau` (for example `PracticeObby_dev`) so tests don't mix with real players' saves.
+Studio then uses the same DataStores as the live game. To keep tests away from real players' saves, `Config.luau` picks a separate store name (`..._dev`) when running in Studio. Do the same in every new game.
 
 Without API access the game still runs. It prints a warning and nothing is saved.
 

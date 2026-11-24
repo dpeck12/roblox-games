@@ -1,4 +1,6 @@
 -- Names and settings shared by server and client code.
+local RunService = game:GetService("RunService")
+
 return table.freeze({
 	-- Checkpoints are SpawnLocations with this tag and a Stage number attribute.
 	CHECKPOINT_TAG = "Checkpoint",
@@ -10,8 +12,9 @@ return table.freeze({
 	-- Set on Workspace by the server so clients know the last stage.
 	FINAL_STAGE_ATTRIBUTE = "FinalStage",
 
+	-- Studio playtests save to a separate store so tests never touch real players' saves.
 	-- Change the version suffix to start everyone's progress from scratch.
-	DATA_STORE = "PracticeObby_v1",
+	DATA_STORE = if RunService:IsStudio() then "PracticeObby_dev" else "PracticeObby_v1",
 
 	RESPAWN_SECONDS = 1,
 })
