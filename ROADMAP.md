@@ -21,9 +21,9 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 
 ## Topple Crew: next steps
 
-1. **Play-test the Tall site in Studio.** Not tested yet. Check the target zone sits on the ground at z=36.
-   - Studio MCP returned no open Studios on the last check, so open a place in Studio first (Rojo connect on port 34873).
-2. **Test the 30s plan timer and 3-2-1 countdown** in a real round, including the case where the timer runs out with nothing planted.
+1. ~~Play-test the Tall site~~ **Partly done (2026-11-24, Studio MCP):** the round switches to the Tall site on round 2 (target at z=36). Still to check by eye: that the target zone sits on the ground.
+2. ~~Test the 30s plan timer and 3-2-1 countdown~~ **Done:** with nothing planted, the plan stayed open past 30s with no countdown. With one charge planted, the countdown ran 3-2-1, then collapse and score. Stars came out 0 from a single charge, which is expected.
+   - Studio note: Rojo must connect to **34873** (34872 serves practice-obby).
 3. **Push the branch and open a PR** to `main` once 1–2 pass. Use the PR template in the repo if there is one.
 4. **Still to build (from the design doc):**
    - Detonate early when everyone has planted (the design doc calls for it; not implemented yet).
