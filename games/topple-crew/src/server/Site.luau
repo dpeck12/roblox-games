@@ -14,16 +14,30 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local C = Config.COLOURS
 
 local TOWER_BLOCK = 3 -- studs
-local TOWER_SIDE = 4 -- blocks along each side (hollow square)
-local TOWER_LAYERS = 16
 local TOWER_BAND = 4 -- layers per colour band
+
+-- Sites rotate each round. Site 2 is taller and narrower, with its target further away,
+-- so it needs a different plan.
+local SITES = {
+	{
+		name = "Classic",
+		towerSide = 4, -- blocks along each side (hollow square)
+		towerLayers = 16,
+		targetCentre = Vector3.new(0, 0, 32),
+		targetRadius = 16,
+	},
+	{
+		name = "Tall",
+		towerSide = 3,
+		towerLayers = 22,
+		targetCentre = Vector3.new(0, 0, 36),
+		targetRadius = 14,
+	},
+}
 
 local CAFE_BLOCK = 2.5
 local CAFE_SIZE = Vector3.new(4, 3, 3) -- blocks in x, y, z
 local CAFE_CENTRE = Vector3.new(-24, 0, 0)
-
-local TARGET_CENTRE = Vector3.new(0, 0, 32)
-local TARGET_RADIUS = 16
 
 local SPAWN_POSITION = Vector3.new(46, 0.5, 18)
 local SPAWN_LOOK_AT = Vector3.new(0, 0.5, 12)
@@ -128,8 +142,14 @@ function Site.buildWorld()
 	spawn.Parent = Workspace
 end
 
--- Removes the previous site and builds a fresh one.
-function Site.build(previous)
+-- Number of distinct sites. Round rotates through them.
+function Site.count()
+	return #SITES
+end
+
+-- Removes the previous site and builds a fresh one of the given index (1-based).
+function Site.build(previous, index)
+	local layout = SITES[(index - 1) % #SITES + 1]
 	if previous then
 		previous.folder:Destroy()
 	end
@@ -146,7 +166,8 @@ function Site.build(previous)
 		welds = {}, -- [block] = { WeldConstraint }
 		centres = { tower = Vector3.zero, cafe = CAFE_CENTRE }, -- [role] = ground centre of that building
 		charges = {}, -- { { block, position, marker } }
-		target = { centre = TARGET_CENTRE, radius = TARGET_RADIUS },
+		target = { centre = layout.targetCentre, radius = layout.targetRadius },
+		name = layout.name,
 	}
 
 	local tower = Instance.new("Folder")
@@ -157,10 +178,10 @@ function Site.build(previous)
 		into = site.towerBlocks,
 		role = "tower",
 		blockSize = TOWER_BLOCK,
-		dims = Vector3.new(TOWER_SIDE, TOWER_LAYERS, TOWER_SIDE),
+		dims = Vector3.new(layout.towerSide, layout.towerLayers, layout.towerSide),
 		centre = Vector3.zero,
 		include = function(x, _, z)
-			return x == 0 or z == 0 or x == TOWER_SIDE - 1 or z == TOWER_SIDE - 1
+			return x == 0 or z == 0 or x == layout.towerSide - 1 or z == layout.towerSide - 1
 		end,
 		materialFor = function(y)
 			return if (y // TOWER_BAND) % 2 == 0 then "brick" else "wood"
@@ -196,8 +217,8 @@ function Site.build(previous)
 	target.CanQuery = false
 	target.CanTouch = false
 	target.CastShadow = false
-	target.Size = Vector3.new(0.2, TARGET_RADIUS * 2, TARGET_RADIUS * 2)
-	target.CFrame = CFrame.new(TARGET_CENTRE + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	target.Size = Vector3.new(0.2, layout.targetRadius * 2, layout.targetRadius * 2)
+	target.CFrame = CFrame.new(layout.targetCentre + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	target.Color = C.target
 	target.Material = Enum.Material.SmoothPlastic
 	target.Transparency = 0.25

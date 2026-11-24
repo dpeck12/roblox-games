@@ -37,7 +37,12 @@ local function render()
 	local max = get(ATTR.ChargesMax) or 0
 	ui.setCharges(planted, max)
 
-	if phase == PHASE.Plan then
+	local countdown = get(ATTR.Countdown) or 0
+	if phase == PHASE.Plan and countdown > 0 then
+		ui.hideResult()
+		ui.setStatus(`Blast in {countdown}…`)
+		ui.setDetonate("disabled")
+	elseif phase == PHASE.Plan then
 		ui.hideResult()
 		ui.setStatus(if planted == 0 then "Tap the tower to plant" else "Plant more, or detonate")
 		ui.setDetonate(if planted > 0 then "ready" else "disabled")
@@ -56,7 +61,7 @@ local function render()
 	end
 end
 
-for _, attribute in { ATTR.Phase, ATTR.ChargesPlanted, ATTR.ChargesMax } do
+for _, attribute in { ATTR.Phase, ATTR.ChargesPlanted, ATTR.ChargesMax, ATTR.Countdown } do
 	ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(render)
 end
 render()
