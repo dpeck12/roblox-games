@@ -1,0 +1,338 @@
+--[[
+	The HUD, in the soft minimal style: one font, white rounded cards with
+	soft shadows, one accent colour, and at most three things on screen
+	while playing (status chip, charge dots, DETONATE).
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local C = Config.COLOURS
+
+local FONT_FAMILY = "rbxasset://fonts/families/BuilderSans.json"
+local BOLD = Font.new(FONT_FAMILY, Enum.FontWeight.Bold)
+local MEDIUM = Font.new(FONT_FAMILY, Enum.FontWeight.Medium)
+local TEXT_SIZE = { title = 28, body = 18, small = 14 }
+
+local QUICK = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local POP = TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+
+local SHADOW_OFFSET = 4
+
+local Ui = {}
+
+local function new(className, props, children)
+	local instance = Instance.new(className)
+	for key, value in props do
+		if key ~= "Parent" then
+			instance[key] = value
+		end
+	end
+	for _, child in children or {} do
+		child.Parent = instance
+	end
+	instance.Parent = props.Parent
+	return instance
+end
+
+local function corner(radius)
+	return new("UICorner", { CornerRadius = radius })
+end
+
+local function padding(vertical, horizontal)
+	return new("UIPadding", {
+		PaddingTop = UDim.new(0, vertical),
+		PaddingBottom = UDim.new(0, vertical),
+		PaddingLeft = UDim.new(0, horizontal),
+		PaddingRight = UDim.new(0, horizontal),
+	})
+end
+
+local function label(props)
+	props.BackgroundTransparency = 1
+	props.FontFace = props.FontFace or MEDIUM
+	props.TextColor3 = props.TextColor3 or C.ink
+	props.TextSize = props.TextSize or TEXT_SIZE.body
+	return new("TextLabel", props)
+end
+
+-- A card that fades as one piece: a CanvasGroup holding a soft shadow and a
+-- surface. Returns (group, surface). Put content in the surface.
+local function card(props)
+	local group = new("CanvasGroup", {
+		Name = props.Name,
+		AnchorPoint = props.AnchorPoint,
+		Position = props.Position,
+		Size = props.Size + UDim2.fromOffset(0, SHADOW_OFFSET * 2),
+		BackgroundTransparency = 1,
+		Parent = props.Parent,
+	})
+	new("Frame", {
+		Name = "Shadow",
+		Position = UDim2.fromOffset(0, SHADOW_OFFSET),
+		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.88,
+		ZIndex = 1,
+		Parent = group,
+	}, { corner(props.Radius) })
+	local surface = new(props.SurfaceClass or "Frame", {
+		Name = "Surface",
+		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
+		BackgroundColor3 = props.Colour or C.card,
+		ZIndex = 2,
+		Parent = group,
+	}, { corner(props.Radius) })
+	return group, surface
+end
+
+local function fade(group, visible)
+	if visible then
+		group.Visible = true
+	end
+	local tween = TweenService:Create(group, QUICK, { GroupTransparency = if visible then 0 else 1 })
+	tween:Play()
+	if not visible then
+		tween.Completed:Once(function(state)
+			if state == Enum.PlaybackState.Completed and group.GroupTransparency >= 1 then
+				group.Visible = false
+			end
+		end)
+	end
+end
+
+-- Builds the HUD. onDetonate is called when DETONATE is pressed.
+function Ui.mount(onDetonate)
+	local gui = new("ScreenGui", {
+		Name = "Hud",
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	})
+
+	-- Status chip (top centre): a short line of text and the charge dots.
+	local chip, chipSurface = card({
+		Name = "Chip",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.fromOffset(340, 48),
+		Radius = UDim.new(1, 0),
+		Parent = gui,
+	})
+	padding(0, 20).Parent = chipSurface
+	new("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 14),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = chipSurface,
+	})
+	local chipText = label({
+		Name = "Text",
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 24),
+		LayoutOrder = 1,
+		Parent = chipSurface,
+	})
+	local dots = new("Frame", {
+		Name = "Dots",
+		BackgroundTransparency = 1,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.fromOffset(0, 12),
+		LayoutOrder = 2,
+		Parent = chipSurface,
+	}, {
+		new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 6),
+		}),
+	})
+
+	-- DETONATE (bottom right, in thumb reach).
+	local detonate, button = card({
+		Name = "Detonate",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -24, 1, -24),
+		Size = UDim2.fromOffset(128, 128),
+		Radius = UDim.new(1, 0),
+		Colour = C.accent,
+		SurfaceClass = "TextButton",
+		Parent = gui,
+	})
+	button.AutoButtonColor = false
+	button.Text = "DETONATE"
+	button.FontFace = BOLD
+	button.TextSize = TEXT_SIZE.body
+	button.TextColor3 = C.card
+	local buttonScale = new("UIScale", { Parent = button })
+	local detonateEnabled = false
+	button.Activated:Connect(function()
+		if not detonateEnabled then
+			return
+		end
+		buttonScale.Scale = 0.9
+		TweenService:Create(buttonScale, POP, { Scale = 1 }):Play()
+		onDetonate()
+	end)
+
+	-- Results card (centre).
+	local result, resultSurface = card({
+		Name = "Result",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromOffset(340, 220),
+		Radius = UDim.new(0, 20),
+		Parent = gui,
+	})
+	result.Visible = false
+	result.GroupTransparency = 1
+	local resultScale = new("UIScale", { Parent = result })
+	padding(24, 24).Parent = resultSurface
+	new("UIListLayout", {
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = resultSurface,
+	})
+	local starRow = new("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 52),
+		LayoutOrder = 1,
+		Parent = resultSurface,
+	}, {
+		new("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 10),
+		}),
+	})
+	local stars = {}
+	for i = 1, 3 do
+		local star = label({
+			Text = "★",
+			FontFace = BOLD,
+			TextSize = 48,
+			TextColor3 = C.empty,
+			Size = UDim2.fromOffset(52, 52),
+			LayoutOrder = i,
+			Parent = starRow,
+		})
+		stars[i] = { label = star, scale = new("UIScale", { Parent = star }) }
+	end
+	local title = label({
+		FontFace = BOLD,
+		TextSize = TEXT_SIZE.title,
+		Size = UDim2.new(1, 0, 0, 34),
+		LayoutOrder = 2,
+		Parent = resultSurface,
+	})
+	local detail = label({
+		TextSize = TEXT_SIZE.body,
+		TextColor3 = C.muted,
+		Size = UDim2.new(1, 0, 0, 22),
+		LayoutOrder = 3,
+		Parent = resultSurface,
+	})
+	local footer = label({
+		Text = "Next site in a moment",
+		TextSize = TEXT_SIZE.small,
+		TextColor3 = C.muted,
+		Size = UDim2.new(1, 0, 0, 18),
+		LayoutOrder = 4,
+		Parent = resultSurface,
+	})
+	footer.TextTransparency = 0.2
+
+	local api = {}
+
+	-- Pass nil to hide the chip.
+	function api.setStatus(text)
+		if text then
+			chipText.Text = text
+		end
+		fade(chip, text ~= nil)
+	end
+
+	function api.setCharges(planted, max)
+		local existing = dots:GetChildren()
+		local frames = {}
+		for _, child in existing do
+			if child:IsA("Frame") then
+				table.insert(frames, child)
+			end
+		end
+		for i = #frames + 1, max do
+			table.insert(
+				frames,
+				new("Frame", {
+					Name = `Dot{i}`,
+					LayoutOrder = i,
+					Size = UDim2.fromOffset(12, 12),
+					Parent = dots,
+				}, { corner(UDim.new(1, 0)) })
+			)
+		end
+		table.sort(frames, function(a, b)
+			return a.LayoutOrder < b.LayoutOrder
+		end)
+		for i, frame in frames do
+			frame.Visible = i <= max
+			TweenService:Create(frame, QUICK, { BackgroundColor3 = if i <= planted then C.accent else C.empty }):Play()
+		end
+		dots.Visible = max > 0
+	end
+
+	-- state: "ready", "disabled" or "hidden"
+	function api.setDetonate(state)
+		detonateEnabled = state == "ready"
+		button.Active = detonateEnabled
+		if state == "hidden" then
+			fade(detonate, false)
+		else
+			detonate.Visible = true
+			TweenService:Create(detonate, QUICK, { GroupTransparency = if detonateEnabled then 0 else 0.55 }):Play()
+		end
+	end
+
+	function api.showResult(outcome)
+		local percent = math.round(outcome.onTarget * 100)
+		if outcome.stars == 0 then
+			title.Text = "So close"
+			detail.Text = `{percent}% on target, need {math.round(Config.TARGET_SHARE_FOR_STAR * 100)}%`
+		else
+			title.Text = if outcome.cafeSafe then "Café saved!" else "Nice drop!"
+			local cafeText = if outcome.cafeSafe then "café safe" else "café hit"
+			detail.Text = `{percent}% on target · {cafeText} · {outcome.spare} spare`
+		end
+
+		for i, star in stars do
+			star.label.TextColor3 = if i <= outcome.stars then C.accent else C.empty
+			star.scale.Scale = 0
+		end
+		resultScale.Scale = 0.9
+		fade(result, true)
+		TweenService:Create(resultScale, POP, { Scale = 1 }):Play()
+		for i, star in stars do
+			task.delay(0.15 + i * 0.15, function()
+				TweenService:Create(star.scale, POP, { Scale = 1 }):Play()
+			end)
+		end
+	end
+
+	function api.hideResult()
+		if result.Visible then
+			fade(result, false)
+		end
+	end
+
+	return api
+end
+
+return Ui

@@ -5,7 +5,7 @@ Roblox games, written in Luau in VS Code and synced into Roblox Studio with Rojo
 | # | Game | Folder | Purpose | Status |
 |---|---|---|---|---|
 | 0 | Practice Obby | [games/practice-obby](games/practice-obby) | Learn the full pipeline: code, Studio, saving, publishing | Playable |
-| 1 | Topple Crew (working title) | – | Co-op physics demolition, see [design](docs/games/topple-crew.md). Chosen from [usage data](docs/choosing-a-game.md) | Designing |
+| 1 | Topple Crew (working title) | [games/topple-crew](games/topple-crew) | Co-op physics demolition, see [design](docs/games/topple-crew.md). Chosen from [usage data](docs/choosing-a-game.md) | Week 1: one site playable |
 
 New here? Start with [docs/getting-started.md](docs/getting-started.md).
 

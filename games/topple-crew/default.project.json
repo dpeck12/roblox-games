@@ -1,0 +1,75 @@
+{
+  "name": "topple-crew",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerStorage": {
+      "Packages": {
+        "$path": "../../packages/server"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 0
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap",
+        "ClockTime": 14.5,
+        "GeographicLatitude": 35,
+        "Brightness": 2.2,
+        "Ambient": [0.45, 0.45, 0.5],
+        "OutdoorAmbient": [0.62, 0.6, 0.58],
+        "EnvironmentDiffuseScale": 0.5,
+        "EnvironmentSpecularScale": 0.2,
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.4,
+        "ExposureCompensation": 0.1
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.32,
+          "Offset": 0.1,
+          "Color": [0.85, 0.88, 0.93],
+          "Decay": [0.95, 0.85, 0.8],
+          "Glare": 0,
+          "Haze": 0.8
+        }
+      },
+      "ColorCorrection": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0.02,
+          "Contrast": 0.05,
+          "Saturation": 0.1,
+          "TintColor": [1, 0.99, 0.97]
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.4,
+          "Size": 24,
+          "Threshold": 1.6
+        }
+      }
+    }
+  }
+}

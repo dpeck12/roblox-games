@@ -20,7 +20,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 - **First 15 seconds:** you spawn on a site with a small tower and one charge already planted. A big DETONATE button pulses. The tower falls neatly onto the target, you get 3 stars and confetti, and you're hooked.
 - **Round (60–120 s), everyone in the server together:**
   1. **Plan (30 s):** the crew shares a small stock of charges, about one per player. Tap a block to plant one. Everyone sees where the others have planted.
-  2. **Detonate:** detonation happens when everyone has planted or the timer runs out. There's a 3-2-1 countdown, the camera pulls back, and slow motion kicks in for the first second.
+  2. **Detonate:** detonation happens when everyone has planted or the timer runs out. There's a 3-2-1 countdown, then the camera pulls back.
   3. **Score:** 1–3 stars for debris in the target zone, no damage to the protected building, and spare charges. Everyone gets the same score, which makes it co-op, not competitive.
 - **Session (10+ min):** about 6 rounds on rotating sites that get harder: taller, wider, more protected buildings next door.
 
@@ -44,7 +44,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 | Charges and DETONATE button (the only bright colour) | hot orange | `#FF6A3D` |
 
 - **Lighting:** use the `ShadowMap` lighting technology (soft shadows, much lighter than `Future`), a pale sky gradient and gentle fog to blur the distance. Add a little `ColorCorrection` and low `Bloom`. No other post-processing.
-- **Effects:** use small particle bursts on detonation, kept to a fixed number of particles, plus a quick camera shake and 1 second of slow motion. The collapse itself is the show, so effects stay minimal.
+- **Effects:** a short orange glow, a small particle burst (a fixed number of particles) and a quick camera shake on detonation. The collapse itself is the show, so effects stay minimal.
 
 ### UI
 
@@ -90,7 +90,14 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 ## Tech plan (Roblox)
 
 - **Buildings:** prefab models of unanchored blocks joined by `WeldConstraint`s. Each block has a material (wood breaks easily, brick is heavy, steel never breaks). Budget: **about 300 blocks per site** to start. Measure server frame time in Studio and adjust.
-- **Breaking:** a charge applies a radial impulse and destroys welds within a radius, much like `Explosion` with a blast radius. A server check then breaks welds where the two blocks are moving apart faster than a set threshold, so collapses spread naturally.
+- **Breaking** (built in week 1, tuned in Studio):
+  1. Blocks within 4.5 studs of a charge are destroyed (pulverised), and the flash hides it.
+  2. Welds within 6.5 studs are cut, and those loose blocks are thrown out of their building. Without this, cut blocks stay wedged under the building and hold it up.
+  3. **Implosion rule:** anything still standing near a charge starts rotating over its base edge on the charge side, like a hinge, and gravity does the rest. Players learn "blast the side you want it to fall towards".
+  4. While pieces fall, any chunk that suddenly slows down (it hit something) loses the welds on its lowest blocks, so buildings crumble on landing.
+  - Roblox only regroups welded blocks one physics step after welds are cut, so the code waits a step before pushing anything.
+  - Results vary a little between runs with the same charges (Roblox physics isn't exactly repeatable). Tune sites so a good plan clears the star threshold comfortably.
+- **Slow motion:** dropped. Roblox can't slow down server physics. The camera shake and glow carry the moment instead.
 - **Fairness and sync:** the server owns all debris physics (`SetNetworkOwner(nil)`), so every player sees the same collapse and nobody can push blocks from their device. Plans are sent with RemoteEvents, and the server checks every placement.
 - **Clean-up:** blocks that settle are anchored, debris that leaves the site is removed, and each site is rebuilt from its prefab every round.
 - **Scoring:** after things settle (no block moving for about 1.5 s, or 8 s at most), count blocks inside the target zone and check whether the protected building has moved.
