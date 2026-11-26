@@ -11,7 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Framing = require(ReplicatedStorage.Shared.Framing)
+local Framing = require(ReplicatedStorage.Kit.Framing)
 local Effects = require(script.Effects)
 local Ui = require(script.Ui)
 
@@ -229,7 +229,8 @@ local function zoomOut()
 		size.X / math.max(size.Y, 1),
 		camera.FieldOfView,
 		MIN_START_ZOOM,
-		player.CameraMaxZoomDistance
+		player.CameraMaxZoomDistance,
+		Config.SITE_SPAN
 	)
 	local normalMin = player.CameraMinZoomDistance
 	player.CameraMinZoomDistance = zoom

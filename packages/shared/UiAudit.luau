@@ -4,12 +4,12 @@
 	in Play mode (PlayerGui). The device matrix runner calls this once per
 	device and orientation. See docs/display-testing.md.
 
-	Rules (limits come from Theme.min):
+	Rules (limits come from Kit.Limits unless you pass your own):
 	  offscreen     a visible element reaches outside the screen
-	  edge          something you tap is closer to the screen edge than Theme.min.edge
-	  text-size     text smaller than Theme.min.text
+	  edge          something you tap is closer to the screen edge than limits.edge
+	  text-size     text smaller than limits.text
 	  text-fit      text is cut off (TextFits is false)
-	  tap-size      a button is under Theme.min.tap on either side
+	  tap-size      a button is under limits.tap on either side
 	  overlap       two tappable things overlap, or two cards overlap
 	  contrast      text against the nearest solid background
 
@@ -17,7 +17,8 @@
 	example "contrast" on decorative empty stars) or to "all".
 ]]
 
-local Theme = require(script.Parent.Theme)
+local Contrast = require(script.Parent.Contrast)
+local Limits = require(script.Parent.Limits)
 
 local UiAudit = {}
 
@@ -88,7 +89,9 @@ end
 
 -- screen: Rect-like {x0,y0,x1,y1} that content must stay inside (the viewport
 -- minus any inset you want to enforce). Defaults to the ScreenGui's own area.
-function UiAudit.run(gui, screen)
+-- limits: a table shaped like Kit.Limits; defaults to Kit.Limits.
+function UiAudit.run(gui, screen, limits)
+	limits = limits or Limits
 	local issues = {}
 	local function add(rule, obj, detail)
 		table.insert(issues, { rule = rule, path = path(obj, gui), detail = detail })
@@ -138,16 +141,16 @@ function UiAudit.run(gui, screen)
 
 			if isText(obj) and obj.Text ~= "" then
 				local effective = obj.TextSize
-				if effective < Theme.min.text and not skips(obj, "text-size") then
-					add("text-size", obj, string.format("%d px, minimum %d", effective, Theme.min.text))
+				if effective < limits.text and not skips(obj, "text-size") then
+					add("text-size", obj, string.format("%d px, minimum %d", effective, limits.text))
 				end
 				if not obj.TextFits and not skips(obj, "text-fit") then
 					add("text-fit", obj, string.format('"%s" does not fit in %.0fx%.0f', obj.Text, size.X, size.Y))
 				end
 				local background = backgroundOf(obj, gui)
 				if background and not skips(obj, "contrast") then
-					local needed = if effective >= 24 then Theme.min.contrastLarge else Theme.min.contrast
-					local ratio = Theme.contrast(obj.TextColor3, background)
+					local needed = if effective >= 24 then limits.contrastLarge else limits.contrast
+					local ratio = Contrast.ratio(obj.TextColor3, background)
 					if ratio < needed then
 						add("contrast", obj, string.format("%.2f:1, needs %.1f:1", ratio, needed))
 					end
@@ -156,10 +159,10 @@ function UiAudit.run(gui, screen)
 
 			if isTappable(obj) and obj.Active then
 				table.insert(tappable, { obj = obj, rect = r })
-				if (size.X < Theme.min.tap or size.Y < Theme.min.tap) and not skips(obj, "tap-size") then
-					add("tap-size", obj, string.format("%.0fx%.0f, minimum %d", size.X, size.Y, Theme.min.tap))
+				if (size.X < limits.tap or size.Y < limits.tap) and not skips(obj, "tap-size") then
+					add("tap-size", obj, string.format("%.0fx%.0f, minimum %d", size.X, size.Y, limits.tap))
 				end
-				local edge = Theme.min.edge
+				local edge = limits.edge
 				if
 					(r.x0 < area.x0 + edge or r.y0 < area.y0 + edge or r.x1 > area.x1 - edge or r.y1 > area.y1 - edge)
 					and not skips(obj, "edge")

@@ -68,6 +68,9 @@ Config.COUNTDOWN_SECONDS = 3
 Config.ALL_PLANTED_GRACE_SECONDS = 5 -- once everyone has planted, wait this long for more charges before the countdown
 Config.TARGET_SHARE_FOR_STAR = 0.4 -- share of the tower's remaining blocks that must land in the target zone
 Config.RESULT_SECONDS = 6
+-- Studs across the screen a whole site needs (the tower at one end, the farthest target zone
+-- at the other, about 62 studs, plus a margin). The camera starts far enough back to fit it.
+Config.SITE_SPAN = 70
 Config.CONTRACT_STARS = 2 -- stars needed on the daily site to finish the daily contract
 
 return table.freeze(Config)

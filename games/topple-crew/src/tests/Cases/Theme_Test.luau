@@ -1,29 +1,8 @@
--- Tests for ReplicatedStorage.Shared.Theme: contrast maths and the design's own colour pairs.
+-- Tests for ReplicatedStorage.Shared.Theme: this game's colour pairs, type scale and tokens. The contrast
+-- maths itself is tested in the kit (Cases/Kit/Contrast_Test).
 return function(t)
 	local Theme = require(game:GetService("ReplicatedStorage").Shared.Theme)
 	local expect = t.expect
-
-	-- Black on white is the maximum WCAG ratio, 21:1.
-	t.test("contrast of black on white is 21", function()
-		expect.near(Theme.contrast(Color3.new(0, 0, 0), Color3.new(1, 1, 1)), 21, 0.01)
-	end)
-
-	-- Identical colours have the minimum ratio, 1:1.
-	t.test("contrast of a colour with itself is 1", function()
-		expect.near(Theme.contrast(Theme.colour.primary, Theme.colour.primary), 1, 1e-9)
-	end)
-
-	-- Contrast does not depend on which colour is text and which is background.
-	t.test("contrast is symmetric", function()
-		local a, b = Theme.colour.primary, Theme.colour.surface
-		expect.near(Theme.contrast(a, b), Theme.contrast(b, a), 1e-9)
-	end)
-
-	-- Luminance runs from 0 (black) to 1 (white).
-	t.test("luminance bounds", function()
-		expect.near(Theme.luminance(Color3.new(0, 0, 0)), 0, 1e-9)
-		expect.near(Theme.luminance(Color3.new(1, 1, 1)), 1, 1e-9)
-	end)
 
 	-- Known value: white on the orange primary is about 2.85:1, which is why the label is dark.
 	t.test("white on primary fails the 4.5 floor", function()

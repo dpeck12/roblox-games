@@ -1,11 +1,16 @@
 --[[
 	Design tokens for Topple Crew: the single source of colour, type, space and
 	shape. UI code reads roles from here, never hex or raw numbers. See
-	docs/design-system.md. UiAudit checks the HUD against the minimums below.
+	docs/design-system.md. The kit's UiAudit checks the HUD against Theme.min.
 
 	Colours are named by role (what they are for), not by look. World materials
 	(wood, brick, steel...) are roles too, so art and UI share one palette.
 ]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Contrast = require(ReplicatedStorage.Kit.Contrast)
+local Limits = require(ReplicatedStorage.Kit.Limits)
 
 local Theme = {}
 
@@ -47,29 +52,12 @@ Theme.radius = table.freeze({
 	pill = 1, -- UDim scale, fully round
 })
 
--- Hard minimums the audit enforces on every device.
-Theme.min = table.freeze({
-	text = 14, -- px, any text the player reads
-	tap = 48, -- px, both sides of anything you tap
-	contrast = 4.5, -- :1, text on its background
-	contrastLarge = 3, -- :1, text at 24 px or more
-	edge = 8, -- px between interactive UI and the screen edge
-})
+-- Hard minimums the audit enforces on every device: the design system's floor, shared by
+-- every game (packages/shared/Limits.luau).
+Theme.min = Limits
 
-local function channel(c)
-	return if c <= 0.03928 then c / 12.92 else ((c + 0.055) / 1.055) ^ 2.4
-end
-
-function Theme.luminance(colour)
-	return 0.2126 * channel(colour.R) + 0.7152 * channel(colour.G) + 0.0722 * channel(colour.B)
-end
-
--- WCAG contrast ratio between two colours, 1 to 21.
-function Theme.contrast(a, b)
-	local la, lb = Theme.luminance(a), Theme.luminance(b)
-	local hi, lo = math.max(la, lb), math.min(la, lb)
-	return (hi + 0.05) / (lo + 0.05)
-end
+Theme.luminance = Contrast.luminance
+Theme.contrast = Contrast.ratio
 
 -- Pairs the design relies on, checked by UiAudit.checkTheme.
 Theme.pairs = table.freeze({
@@ -80,14 +68,7 @@ Theme.pairs = table.freeze({
 })
 
 function Theme.checkTheme()
-	local issues = {}
-	for _, pair in Theme.pairs do
-		local ratio = Theme.contrast(Theme.colour[pair[1]], Theme.colour[pair[2]])
-		if ratio < pair[3] then
-			table.insert(issues, string.format("%s on %s is %.2f:1, needs %.1f:1", pair[1], pair[2], ratio, pair[3]))
-		end
-	end
-	return issues
+	return Contrast.checkPairs(Theme.colour, Theme.pairs)
 end
 
 return table.freeze(Theme)

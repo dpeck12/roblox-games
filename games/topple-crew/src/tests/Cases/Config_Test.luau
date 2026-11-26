@@ -49,6 +49,12 @@ return function(t)
 		expect.truthy(Config.RESULT_SECONDS > 0)
 	end)
 
+	-- The camera starts far enough back to fit SITE_SPAN studs across the screen. The widest site is
+	-- the one whose target zone is furthest out (44 studs, radius 12) plus half the tower (6).
+	t.test("the site span covers the widest site", function()
+		expect.truthy(Config.SITE_SPAN >= 44 + 12 + 6)
+	end)
+
 	-- Config is frozen so no script can change tuning at runtime.
 	t.test("config is read-only", function()
 		expect.throws(function()
