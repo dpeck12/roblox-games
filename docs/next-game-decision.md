@@ -6,6 +6,8 @@ Written for: Dan, and whoever picks up issue #12 once Topple Crew has data. Prep
 
 [game-types-universe.md](game-types-universe.md) and issue #12 both say to wait for a few weeks of real Topple Crew data before choosing. That still holds: the game is hours old, no player has used it, and the analytics in [analytics.md](analytics.md) only report from a published session. Anything chosen today would be a guess. This page does the preparation that does not need data, so the decision, when it comes, is made against rules written in advance rather than argued after the numbers arrive.
 
+**Dan's lean (26 Nov 2026): extend Topple Crew first**, which matches the plan's provisional lean below; the data still decides what comes after.
+
 **Provisional lean, low confidence:** extend Topple Crew first (new sites, a mode, a season) and treat a physics party game as the likely second game if the data shows players coming with friends. Everything below is how to confirm or overturn that.
 
 ## What changed since the shortlist was written
