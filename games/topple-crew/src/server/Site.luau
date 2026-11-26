@@ -259,7 +259,9 @@ function Site.build(previous, index)
 
 	-- The server simulates all debris, so every player sees the same collapse.
 	for _, block in site.blocks do
-		pcall(block.SetNetworkOwner, block, nil)
+		pcall(function()
+			block:SetNetworkOwner(nil)
+		end)
 	end
 
 	return site

@@ -14,7 +14,7 @@ Three kinds of check, all driven from Studio through the connector:
 
 **Run without Studio (also what CI runs):** `lune run tools/test` from the repo root, with rojo and lune on PATH (`rokit install`). It builds the place, reads it with Lune and runs the same `RunUnitTest` and cases as Studio, then exits 1 on any failure. Pass a name to run one file (`lune run tools/test Demolition`). Services Lune lacks are stubs (`Players` is a fake with no-op events), so use the test seams below for anything else.
 
-**Studio only:** `Site_Test` (9 tests) is skipped under Lune, with a printed reason, because it builds real Parts and calls `SetNetworkOwner`. Under Lune that leaves 34 of the 43 tests; run `Site_Test` in Studio after changing `Site.luau`. Add a case to `STUDIO_ONLY` in `tools/test.luau` only when it truly needs the engine.
+**Studio only:** nothing right now: all 51 tests run under Lune (about 0.3 s), `Site_Test` included since `Site` and `Demolition` call `SetNetworkOwner` inside a function in a `pcall` (reading `part.SetNetworkOwner` outside a pcall fails under Lune, which lacks the method). What Lune cannot check is anything needing the engine: physics (`Demolition.watchCollapse`, covered by `tools/settle-rig.luau` in Studio), rendering and remotes. If a future case needs the engine, add it to `STUDIO_ONLY` in `tools/test.luau` with the reason (the runner prints it).
 
 **Run in Studio:** start Play, then in the **Server** datamodel run
 `require(game.ServerStorage.UnitTest.RunUnitTest)()`. Pass a name to run one file, for example `("Demolition")`. Results print as `[PASS]` / `[FAIL]` lines and a `[SUMMARY]` line; zero `[FAIL]` and `[TIMEOUT]` is a pass. Rojo puts the harness in `ServerStorage.UnitTest` (server only, never sent to players).
@@ -28,7 +28,7 @@ Three kinds of check, all driven from Studio through the connector:
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 9 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws |
 
-Total 51, all passing (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
+Total 51, all passing in Studio and under Lune (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
 **Tests check the contract, not the code.** Expected values come from the design doc and comments (for example "more than 1 stud counts as damage, exactly 1 does not"). To prove they can fail, two scoring boundaries were broken on purpose (`>=` to `>` on the star share, `>` to `>=` on café movement); exactly the two boundary tests went red, then the code was restored. Do this again after adding tests for a new rule.
 

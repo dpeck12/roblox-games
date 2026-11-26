@@ -65,7 +65,7 @@ local fakePlayers = {
 -- reason is printed, so the gap is visible and not silent. Run these in Studio
 -- (docs/testing.md).
 local STUDIO_ONLY = {
-	Site_Test = "builds real Parts and calls Part:SetNetworkOwner, which needs the engine",
+	-- (empty: Site_Test runs here now that Site and Demolition call SetNetworkOwner inside a pcall)
 }
 
 local gameProxy = setmetatable({

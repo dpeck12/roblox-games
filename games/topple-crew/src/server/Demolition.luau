@@ -261,7 +261,9 @@ function Demolition.watchCollapse(site)
 			sinceOwnership = 0
 			for _, block in site.blocks do
 				if block.Parent then
-					pcall(block.SetNetworkOwner, block, nil)
+					pcall(function()
+						block:SetNetworkOwner(nil)
+					end)
 				end
 			end
 		end
