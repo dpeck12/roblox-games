@@ -1,152 +1,211 @@
 --[[
 	PlayerData: loads each player's saved data when they join, keeps it in
-	memory while they play, and saves it when they leave, every few minutes,
-	and when the server shuts down.
+	memory while they play, and saves it (via ProfileStore) every few minutes,
+	when they leave and when the server shuts down.
 
-	If loading fails (a DataStore outage, or Studio without API access) the
-	player plays with the defaults and nothing is saved for them. An outage
-	can then never overwrite real progress with a blank save.
+	ProfileStore adds session locking: only one server holds a player's data at
+	a time, so two servers can never save over each other (the cause of lost or
+	duplicated items when a player hops between servers). It also keeps the data
+	in a store of its own, named "<storeName>_Profiles".
 
-	Server only. Usage:
+	Server only. Usage (the same as before ProfileStore):
 		local store = PlayerData.new("MyGame_v1", { coins = 0 })
 		store.onLoaded(function(player, data) ... end)
 		store.start()
 
 		local data = store.get(player) -- nil until loaded
 		data.coins += 10               -- saved automatically later
-]]
 
-local DataStoreService = game:GetService("DataStoreService")
-local Players = game:GetService("Players")
+	Failure behaviour:
+	- If a player's data cannot be started (or the session is taken over by
+	  another server), the player is kicked with a message. They are never
+	  allowed to play on blank data that could later overwrite real progress.
+	- In Studio without API access ProfileStore uses an in-memory mock, so you
+	  can test but nothing is kept between runs.
+
+	Migration: saves made before ProfileStore (raw values at "player_<UserId>"
+	in the DataStore called <storeName>) are copied into the profile once, the
+	first time that player loads. The old entry is never changed or deleted, so
+	rolling back is safe. If the old entry cannot be read outside Studio, the
+	player is kicked and tries again on their next join, because playing on
+	defaults now would overwrite the old save with a blank one later.
+
+	Tests pass fakes through `deps` (see docs/testing.md): profileStore,
+	legacyStore, players, isPresent, isStudio, retrySeconds. In the game, leave
+	`deps` nil.
+]]
 
 local MAX_ATTEMPTS = 3
 local RETRY_SECONDS = 2
-local AUTOSAVE_SECONDS = 120
+
+local KICK_NO_DATA = "Your data could not be loaded, so you were removed to keep your progress safe. Please rejoin."
+local KICK_SESSION_ENDED = "Your data session ended (you may have joined another server). Please rejoin."
 
 local PlayerData = {}
 
-local function deepCopy(value)
-	if type(value) ~= "table" then
-		return value
-	end
-	local copy = {}
-	for k, v in value do
-		copy[k] = deepCopy(v)
-	end
-	return copy
+local function defaultProfileStore(storeName, defaults)
+	local ServerStorage = game:GetService("ServerStorage")
+	local packages = ServerStorage:FindFirstChild("ServerPackages")
+	local module = packages and packages:FindFirstChild("ProfileStore")
+	assert(module, "PlayerData needs wally/ServerPackages/ProfileStore: run `wally install` in wally/")
+	return require(module).New(`{storeName}_Profiles`, defaults)
 end
 
--- Calls fn up to MAX_ATTEMPTS times. Returns (true, result) or (false, nil).
-local function retry(label, fn)
-	for attempt = 1, MAX_ATTEMPTS do
-		local ok, result = pcall(fn)
-		if ok then
-			return true, result
-		end
-		warn(`{label} failed (attempt {attempt} of {MAX_ATTEMPTS}): {result}`)
-		if attempt < MAX_ATTEMPTS then
-			task.wait(RETRY_SECONDS)
-		end
+function PlayerData.new(storeName, defaults, deps)
+	deps = deps or {}
+	local Players = deps.players or game:GetService("Players")
+	local isPresent = deps.isPresent or function(player)
+		return player.Parent == Players
 	end
-	return false, nil
-end
+	local isStudio = deps.isStudio
+	if isStudio == nil then
+		isStudio = game:GetService("RunService"):IsStudio()
+	end
+	local retrySeconds = deps.retrySeconds or RETRY_SECONDS
 
-function PlayerData.new(storeName, defaults)
-	local ok, store = pcall(DataStoreService.GetDataStore, DataStoreService, storeName)
-	if not ok then
-		warn(`PlayerData: DataStore unavailable, progress will not save ({store})`)
-		store = nil
+	local store = deps.profileStore or defaultProfileStore(storeName, defaults)
+
+	-- The pre-ProfileStore DataStore, read only to migrate old saves.
+	local legacyStore = deps.legacyStore -- false means "no old store" (tests)
+	if legacyStore == false then
+		legacyStore = nil
+	elseif legacyStore == nil then
+		local ok, result = pcall(function()
+			return game:GetService("DataStoreService"):GetDataStore(storeName)
+		end)
+		legacyStore = if ok then result else nil
 	end
 
-	local sessions = {} -- [Player] = { data = table, canSave = boolean }
+	local sessions = {} -- [Player] = profile
+	local loading = {} -- [Player] = true while a session is being started
 	local loadedCallbacks = {}
 
-	local function key(player)
-		return `player_{player.UserId}`
+	local function kick(player, message)
+		if isPresent(player) then
+			player:Kick(message)
+		end
 	end
 
-	local function save(player)
-		local session = sessions[player]
-		if not session or not session.canSave then
-			return
+	-- Reads the old save, retrying a few times. Returns (true, value) or (false).
+	local function readLegacy(player)
+		for attempt = 1, MAX_ATTEMPTS do
+			local ok, result = pcall(function()
+				return legacyStore:GetAsync(`player_{player.UserId}`)
+			end)
+			if ok then
+				return true, result
+			end
+			warn(`PlayerData: old save read for {player.Name} failed (attempt {attempt} of {MAX_ATTEMPTS}): {result}`)
+			if attempt < MAX_ATTEMPTS then
+				task.wait(retrySeconds)
+			end
 		end
-		retry(`PlayerData: save {player.Name}`, function()
-			-- The UserId list links the key to the player for data-deletion requests.
-			store:SetAsync(key(player), session.data, { player.UserId })
-		end)
+		return false, nil
+	end
+
+	-- Copies a pre-ProfileStore save into the profile, once. Returns false if the
+	-- caller must not let this player play (old save exists but cannot be read).
+	local function migrate(player, profile)
+		if legacyStore == nil or profile.RobloxMetaData.legacyMigrated then
+			return true
+		end
+		local ok, legacy = readLegacy(player)
+		if not ok then
+			-- Studio without API access always fails here; that is not a real save.
+			return isStudio
+		end
+		if type(legacy) == "table" then
+			for key, value in legacy do
+				profile.Data[key] = value
+			end
+		end
+		profile.RobloxMetaData.legacyMigrated = true
+		return true
 	end
 
 	local function load(player)
-		local data = deepCopy(defaults)
-		local canSave = false
-		if store then
-			local loaded, saved = retry(`PlayerData: load {player.Name}`, function()
-				return store:GetAsync(key(player))
-			end)
-			if loaded then
-				canSave = true
-				if type(saved) == "table" then
-					for k, v in saved do
-						data[k] = v
-					end
-				end
+		if sessions[player] or loading[player] then
+			return
+		end
+		loading[player] = true
+		local profile = store:StartSessionAsync(`{player.UserId}`, {
+			Cancel = function()
+				return not isPresent(player)
+			end,
+		})
+		loading[player] = nil
+
+		if profile == nil then
+			kick(player, KICK_NO_DATA) -- no-op if they already left
+			return
+		end
+
+		profile:AddUserId(player.UserId) -- links the key to the player for data-deletion requests
+		profile:Reconcile() -- fills in keys added to `defaults` since they last played
+
+		if not isPresent(player) then
+			profile:EndSession()
+			return
+		end
+		if not migrate(player, profile) then
+			profile:EndSession()
+			kick(player, KICK_NO_DATA)
+			return
+		end
+		if not isPresent(player) then
+			profile:EndSession()
+			return
+		end
+
+		-- Fires for every end of the session, including our own EndSession on leave
+		-- (release clears sessions[player] first). Only a still-registered session
+		-- ending means another server took it.
+		profile.OnSessionEnd:Connect(function()
+			if sessions[player] ~= profile then
+				return
 			end
-		end
-		if player.Parent ~= Players then
-			return -- left while loading
-		end
-		sessions[player] = { data = data, canSave = canSave }
+			sessions[player] = nil
+			kick(player, KICK_SESSION_ENDED)
+		end)
+		sessions[player] = profile
 		for _, callback in loadedCallbacks do
-			task.spawn(callback, player, data)
+			task.spawn(callback, player, profile.Data)
 		end
 	end
 
 	local function release(player)
-		save(player)
+		local profile = sessions[player]
 		sessions[player] = nil
+		if profile then
+			profile:EndSession() -- saves, then releases the session lock
+		end
 	end
 
 	local api = {}
 
 	function api.get(player)
-		local session = sessions[player]
-		return session and session.data
+		local profile = sessions[player]
+		return profile and profile.Data
 	end
 
 	function api.onLoaded(callback)
 		table.insert(loadedCallbacks, callback)
 	end
 
+	-- Autosave and the save on server shutdown are done by ProfileStore itself.
 	function api.start()
-		Players.PlayerAdded:Connect(load)
+		Players.PlayerAdded:Connect(function(player)
+			task.spawn(load, player)
+		end)
 		Players.PlayerRemoving:Connect(release)
 		for _, player in Players:GetPlayers() do
 			task.spawn(load, player)
 		end
-
-		task.spawn(function()
-			while true do
-				task.wait(AUTOSAVE_SECONDS)
-				for player in sessions do
-					task.spawn(save, player)
-				end
-			end
-		end)
-
-		game:BindToClose(function()
-			local pending = 0
-			for player in sessions do
-				pending += 1
-				task.spawn(function()
-					save(player)
-					pending -= 1
-				end)
-			end
-			while pending > 0 do
-				task.wait()
-			end
-		end)
 	end
+
+	-- Test seams: run the same steps without a Players service.
+	api._load = load
+	api._release = release
 
 	return api
 end

@@ -48,7 +48,7 @@ stylua games packages tools                          # format
 ## Ground rules
 
 - **Server decides.** Anything that matters (progress, currency, scores) is changed on the server. Clients only ask, and the server checks.
-- **Never lose progress.** Save data through `packages/server/PlayerData`. If loading fails it doesn't save, so an outage can't wipe anyone's progress.
+- **Never lose progress.** Save data through `packages/server/PlayerData` (ProfileStore underneath: one server holds a player's data at a time). If a player's data can't be loaded they are kicked, never let to play on blank data that could overwrite their save later.
 - **Phone first.** Most Roblox players are on phones. Test on a real phone and in Studio's device emulator before every publish.
 - **Code in git, maps on Roblox.** Scripts live here. Anything built by hand in Studio is saved with the place on Roblox, not in git.
 - **Original work.** No copies of existing games, their names, characters or art.

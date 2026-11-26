@@ -8,7 +8,7 @@ Written 26 Nov 2026 from a comparison of this repo with the stack Roblox develop
 |---|---|---|
 | Unit tests outside Studio (Lune, Jest-roblox) | **Done with Lune** (`tools/test`, 34 of 43 tests, in CI). Jest-roblox not needed | #15 |
 | Wally | **Done.** Manifest in `wally/` (not the root, see below); CI runs `wally install` | #16 |
-| ProfileStore | Wanted before progression or purchases | #17 |
+| ProfileStore | **Done** behind `PlayerData` (same API), with one-time migration of old saves. Real-engine check still to do | #17 |
 | luau-lsp analyze in CI | **Done** (`tools/typecheck`, in CI). Complements selene, does not replace it: luau-lsp checks types, selene lints | #18 |
 | Lune for repo scripts | Installed and pinned; first script is `tools/test` | #19 |
 | Janitor, Promise, Signal | Not yet; adopt where code leaks or async hurts | #20 |
@@ -57,3 +57,10 @@ An ECS such as Matter or Jecs helps when thousands of entities run the same logi
 - **The manifest must not sit at the repo root.** Wally deletes a `Packages` folder next to the manifest on every install. At the root that is the same folder as our own `packages/` on Windows (names ignore case), and install deleted `packages/server/PlayerData.luau` while this was being set up (restored from git, nothing lost). Do not move it.
 - Rojo maps both folders as optional paths, so builds work before anything is installed. Installed packages are git-ignored; `wally/wally.lock` is committed.
 - Our own server modules stay in `packages/server` (`ServerStorage.Packages`). Wally packages are a different thing from that.
+
+## ProfileStore (#17)
+
+- `PlayerData` keeps its API (`new`, `get`, `onLoaded`, `start`) and now uses `lm-loleris/profilestore@1.0.3` (Apache-2.0, server realm, `wally/ServerPackages`). ProfileStore does the autosave and the save on shutdown.
+- Data lives in a DataStore named `<storeName>_Profiles`, key = UserId. Old saves (`player_<UserId>` in `<storeName>`) are copied in once on first load and never changed or deleted, so rolling back is safe.
+- **Behaviour change:** if a player's data cannot be started, or another server takes their session, they are kicked with a message. Before, they played on defaults and nothing saved. Playing on blank data risks overwriting a real save later.
+- Covered by `PlayerData_Test` (fakes under Lune and Studio). **Not yet checked with the real ProfileStore module in a Studio Play session**; the library is unmodified and Studio without API access uses its mock store.

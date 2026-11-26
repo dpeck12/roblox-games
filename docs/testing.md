@@ -27,8 +27,9 @@ Three kinds of check, all driven from Studio through the connector:
 | `Rest_Test` | 8 | The rest tracker that ends a collapse: drift not speed, jitter counts as rest, leaving the radius restarts the wait |
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 9 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws |
+| `PlayerData_Test` | 12 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
 
-Total 51, all passing in Studio and under Lune (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
+Total 63, all passing in Studio and under Lune (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
 **Tests check the contract, not the code.** Expected values come from the design doc and comments (for example "more than 1 stud counts as damage, exactly 1 does not"). To prove they can fail, two scoring boundaries were broken on purpose (`>=` to `>` on the star share, `>` to `>=` on café movement); exactly the two boundary tests went red, then the code was restored. Do this again after adding tests for a new rule.
 
