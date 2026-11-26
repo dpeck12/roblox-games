@@ -22,7 +22,7 @@ To undo: VR is `vrEnabled` and private servers `privateServerPriceRobux` on `/cl
 
 Checked against the game: three charges per site, a 30-second plan, stars for the target zone, a safe café and a spare charge, a daily contract with a streak, tap on phone and click on computer (`Config.CHARGES_PER_SITE`, `PLAN_SECONDS`, [daily-contract.md](daily-contract.md)). It names no rewards, has no keyword list and no claim the game cannot keep.
 
-**Title:** keep **Topple Crew**. It is marked a working title in the design doc, so search Roblox once for "Topple Crew" to confirm nothing else uses it; Roblox ranks a game with a copied title and visuals lower. An alternative is **Topple Crew: Co-op Demolition**.
+**Title: keep "Topple Crew" (checked 26 Nov 2026).** A Roblox search for "Topple Crew" (through Roblox's own omni-search, 40 results) returns exactly one game with that name: this one. Close neighbours exist, none identical: **Topple Crew: Island Clash** (another creator, universe 10774470868, 0 players and 0 votes), Topple Royale, Topple a Tower, Topple Tower: Tower Smash, Topple a Domino, and Destruction Crew and Demolition Crew. So the plain title is free, but **avoid the "Topple Crew: ..." subtitle form**: "Topple Crew: Co-op Demolition" would sit right beside "Topple Crew: Island Clash" in search, which is the look-alike Roblox ranks lower. The title is still a working title, so a more distinctive name is worth considering before the game has fans; renaming later is possible but loses recognition.
 
 ## Thumbnails and icon (#7)
 
@@ -70,6 +70,6 @@ The seven keys from [tuning.md](tuning.md) are **staged as a draft** at their cu
 
 ## Open
 
-- Check the title is free on Roblox (#28; the description, icon and first thumbnail are live), and take the second and third thumbnails (#7).
+- Take the second and third thumbnails (#7). The description, icon, first thumbnail and title check are done.
 - Under-16 audience deferred (#8).
 - Real-phone and two-player checks (#9, #14, #25).

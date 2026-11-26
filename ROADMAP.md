@@ -37,6 +37,8 @@ Tasks live on the GitHub Project board: https://github.com/users/dpeck12/project
 
 ## Session log
 
+- **2026-11-26 (#28 title check):** Searched Roblox (public omni-search, no login needed; the Roblox site itself showed a Terms-of-Service agree prompt that was left for Dan). Exactly one game is called "Topple Crew": this one. Look-alikes: "Topple Crew: Island Clash" (another creator, 0 players), Topple Royale, Topple a Tower, Destruction Crew, Demolition Crew. Keep the plain title; avoid a "Topple Crew: ..." subtitle. #28 closed.
+
 - **2026-11-26 (icon and thumbnail live):** With Dan's yes, added the 512 icon and the hero thumbnail through Creator Hub in his logged-in Chrome (Places, Icon and Thumbnails pages), verified through the assets API (icon `70623473426657`, one preview `84972237410675`, both moderation-approved). Home Page personalization left empty until there are 2+ thumbnails. See `docs/store-listing.md`.
 
 - **2026-11-26 (thumbnail upload):** With Dan's yes and the approved upload folder, uploaded the hero thumbnail (asset 115856286965076) and icon (105631813686642) as Open Use images; both moderation-approved. Attaching them to the place failed: the Update Asset PATCH needs a multipart form and the connector only sends one with a real asset file. The place still has no icon or thumbnails; Dan to upload the two files in Creator Hub (steps in `docs/store-listing.md`).
