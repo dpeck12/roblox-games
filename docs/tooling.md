@@ -29,7 +29,7 @@ rokit add UpliftGames/wally
 rokit add JohnnyMorganz/luau-lsp
 ```
 
-CI runs `rokit install`, so check that it also trusts them there before pushing a changed `rokit.toml`.
+CI trusts each pinned tool by name in `.github/workflows/ci.yml` before `rokit install` (CI had never passed before this; see commits for #19). When `rokit.toml` gains a tool, add its `owner/name` to that loop or CI fails on trust.
 
 ## UI library: no (#21)
 
