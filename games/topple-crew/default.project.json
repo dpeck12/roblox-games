@@ -10,6 +10,9 @@
     "ServerStorage": {
       "Packages": {
         "$path": "../../packages/server"
+      },
+      "UnitTest": {
+        "$path": "src/tests"
       }
     },
     "ServerScriptService": {
