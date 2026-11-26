@@ -15,6 +15,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Progress = require(script.Parent.Progress)
+local Tuning = require(script.Parent.Tuning)
 
 local PLAYER_ATTR = Config.PLAYER_ATTR
 
@@ -94,7 +95,7 @@ function Contract.new(deps)
 				continue
 			end
 			Progress.recordRound(data, siteName, result.stars)
-			if siteName == self.dailyName and result.stars >= Config.CONTRACT_STARS then
+			if siteName == self.dailyName and result.stars >= Tuning.get("CONTRACT_STARS") then
 				local done, streak = Progress.completeContract(data, self.day)
 				if done then
 					table.insert(completed, player)

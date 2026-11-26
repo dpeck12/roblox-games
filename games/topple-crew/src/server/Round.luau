@@ -12,6 +12,7 @@ local Contract = require(script.Parent.Contract)
 local Demolition = require(script.Parent.Demolition)
 local Progress = require(script.Parent.Progress)
 local Site = require(script.Parent.Site)
+local Tuning = require(script.Parent.Tuning)
 
 local PHASE = Config.PHASE
 local ATTR = Config.ATTR
@@ -85,8 +86,6 @@ function Round.start()
 		end
 	end)
 
-	set(ATTR.ChargesMax, Config.CHARGES_PER_SITE)
-
 	Players.PlayerAdded:Connect(Analytics.playerJoined)
 	for _, player in Players:GetPlayers() do
 		Analytics.playerJoined(player)
@@ -108,6 +107,11 @@ function Round.start()
 	local roundNumber = 0
 	while true do
 		roundNumber += 1
+		-- New tuning values apply from here, so a round never changes rules halfway through.
+		Tuning.refresh()
+		set(ATTR.ChargesMax, Tuning.get("CHARGES_PER_SITE"))
+		set(ATTR.ContractStars, Tuning.get("CONTRACT_STARS"))
+		set(ATTR.StarShare, Tuning.get("TARGET_SHARE_FOR_STAR"))
 		site = Site.build(site, roundNumber + siteOffset)
 		local dailyName = Site.nameAt(Progress.featuredIndex(Progress.dayNumber(os.time()), Site.count()))
 		set(ATTR.DailySite, dailyName)
@@ -120,13 +124,15 @@ function Round.start()
 		-- Plan ends when someone presses DETONATE, when everyone has planted
 		-- (after a short grace so they can add more), or when the timer runs
 		-- out with at least one charge planted. Either way a 3-2-1 countdown runs first.
-		local planEnd = os.clock() + Config.PLAN_SECONDS
+		local planSeconds = Tuning.get("PLAN_SECONDS")
+		local graceSeconds = Tuning.get("ALL_PLANTED_GRACE_SECONDS")
+		local planEnd = os.clock() + planSeconds
 		local allPlantedAt = nil
 		repeat
 			task.wait()
 			if #site.charges > 0 and everyoneHasPlanted() then
 				allPlantedAt = allPlantedAt or os.clock()
-				if os.clock() >= allPlantedAt + Config.ALL_PLANTED_GRACE_SECONDS then
+				if os.clock() >= allPlantedAt + graceSeconds then
 					detonateRequested = true
 				end
 			else
@@ -138,12 +144,12 @@ function Round.start()
 				else
 					-- Nothing planted yet: give the crew another full window instead of
 					-- blasting the moment the first charge goes in.
-					planEnd = os.clock() + Config.PLAN_SECONDS
+					planEnd = os.clock() + planSeconds
 				end
 			end
 		until detonateRequested
 
-		for count = Config.COUNTDOWN_SECONDS, 1, -1 do
+		for count = Tuning.get("COUNTDOWN_SECONDS"), 1, -1 do
 			set(ATTR.Countdown, count)
 			task.wait(1)
 		end
@@ -162,7 +168,7 @@ function Round.start()
 		Analytics.roundScored(site.name, result, planters)
 		contract.roundScored(site.name, result, planters)
 
-		task.wait(Config.RESULT_SECONDS)
+		task.wait(Tuning.get("RESULT_SECONDS"))
 	end
 end
 

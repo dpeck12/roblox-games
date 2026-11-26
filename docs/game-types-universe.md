@@ -225,7 +225,7 @@ Portfolio today: **Topple Crew** (co-op physics demolition) and a practice obby.
 6. Can a first playable be built in 2-3 weeks, then play-tested with 4-6 friends (the go / no-go rule)?
 7. Does it avoid art, content or live-ops volume you cannot keep up with?
 
-**Suggested next step.** Do not start a second game until Topple Crew has real retention data. Then pick between a Topple Crew extension, a physics party game and a 1 vs all game. All three share tech and audience, and they score best here.
+**Suggested next step.** Do not start a second game until Topple Crew has real retention data. The plan for making that choice, with decision rules written in advance, is [next-game-decision.md](next-game-decision.md). Then pick between a Topple Crew extension, a physics party game and a 1 vs all game. All three share tech and audience, and they score best here.
 
 ---
 

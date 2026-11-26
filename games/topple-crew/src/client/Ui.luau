@@ -368,11 +368,16 @@ function Ui.mount(onDetonate, parent, onInvite)
 		end
 	end
 
+	-- The target share can be tuned by the server (server/Tuning), so read its attribute.
+	local function starShare()
+		return ReplicatedStorage:GetAttribute(Config.ATTR.StarShare) or Config.TARGET_SHARE_FOR_STAR
+	end
+
 	function api.showResult(outcome)
 		local percent = math.round(outcome.onTarget * 100)
 		if outcome.stars == 0 then
 			title.Text = "So close"
-			detail.Text = `{percent}% on target, need {math.round(Config.TARGET_SHARE_FOR_STAR * 100)}%`
+			detail.Text = `{percent}% on target, need {math.round(starShare() * 100)}%`
 		else
 			title.Text = if outcome.cafeSafe then "Café saved!" else "Nice drop!"
 			local cafeText = if outcome.cafeSafe then "café safe" else "café hit"

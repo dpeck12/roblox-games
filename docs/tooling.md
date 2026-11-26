@@ -14,7 +14,7 @@ Written 26 Nov 2026 from a comparison of this repo with the stack Roblox develop
 | Janitor, Promise, Signal | **No for now** (audited 26 Nov 2026, see below); Wally is ready when needed | #20 |
 | UI library (Fusion, react-lua) | **No** (see below) | #21 |
 | ECS (Matter, Jecs) | **No** (see below) | #22 |
-| ConfigService, AnalyticsService, Open Cloud | Analytics done; ConfigService later (see below) | #23 |
+| ConfigService, AnalyticsService, Open Cloud | Analytics done; **ConfigService done** for seven round and scoring values ([tuning.md](tuning.md)) | #23 |
 
 ## What is in place today
 
@@ -48,7 +48,7 @@ An ECS such as Matter or Jecs helps when thousands of entities run the same logi
 ## ConfigService and analytics (#23)
 
 - **AnalyticsService:** done. One funnel (4 steps) and one custom event (`RoundScored`). Not logged: economy events, because the game has no currency yet. When coins or purchases arrive, add resource events (source and sink) in `Analytics.luau`.
-- **ConfigService:** not used. The natural first use is the star thresholds and the plan timer in `Config.luau`, so they can be tuned from the `RoundScored` data without a publish. Do this after the first real players give data, and keep the in-code values as the default if the config call fails.
+- **ConfigService:** in use since 26 Nov 2026 for seven round and scoring values (`Tuning.luau`, see [tuning.md](tuning.md)). The `Config.luau` values stay as the fallback.
 - **Open Cloud:** not needed yet. It becomes useful for developer products and game passes once there is something to sell.
 
 ## Wally layout (#16)

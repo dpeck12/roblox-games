@@ -38,6 +38,12 @@ local function dailyInfo()
 	return get(ATTR.DailySite), streak, done
 end
 
+-- Stars needed for the daily contract. The server can tune it (server/Tuning), so read its
+-- attribute; Config is the fallback until the first round sets it.
+local function contractStars()
+	return ReplicatedStorage:GetAttribute(Config.ATTR.ContractStars) or Config.CONTRACT_STARS
+end
+
 -- The line under the status chip while planning. nil when there is no daily site yet.
 local function contractLine()
 	local site, streak, done = dailyInfo()
@@ -48,7 +54,7 @@ local function contractLine()
 	if done then
 		return `Daily contract done{streakText}`
 	end
-	return `Daily: {Config.CONTRACT_STARS} stars on {site}{streakText}` -- short, so it fits a phone held upright
+	return `Daily: {contractStars()} stars on {site}{streakText}` -- short, so it fits a phone held upright
 end
 
 -- The small line at the bottom of the results card.
@@ -60,7 +66,7 @@ local function footerLine()
 	if done then
 		return if streak > 1 then `Daily done · {streak}-day streak` else "Daily contract done"
 	end
-	return `Daily: {Config.CONTRACT_STARS} stars on {site}`
+	return `Daily: {contractStars()} stars on {site}`
 end
 
 -- "Invite friends" only shows when Roblox says this player can send invites.

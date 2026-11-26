@@ -39,6 +39,8 @@ Config.ATTR = table.freeze({
 	CafeSafe = "ResultCafeSafe",
 	Spare = "ResultSpare",
 	DailySite = "DailySite", -- name of today's contract site
+	ContractStars = "ContractStars", -- stars needed for the daily contract (tunable, see server/Tuning)
+	StarShare = "StarShare", -- share of the tower that must land on target for a star (tunable)
 })
 
 -- Attributes the server sets on each Player for their own HUD.
@@ -58,6 +60,8 @@ Config.REMOTES = table.freeze({
 	Invite = "Invite", -- client -> server: the player opened the friend-invite prompt (analytics only)
 })
 
+-- Defaults for the tuning numbers below. server/Tuning.luau can override them live from
+-- ConfigService (docs/tuning.md); these are what the game uses if it cannot.
 Config.CHARGES_PER_SITE = 3
 Config.PLAN_SECONDS = 30 -- planning time; the blast starts when this runs out with a charge planted
 Config.COUNTDOWN_SECONDS = 3

@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Tuning = require(script.Parent.Tuning)
 
 local PULVERISE_RADIUS = 4.5 -- blocks this close to a charge are destroyed (hidden by the flash)
 local CUT_RADIUS = 6.5 -- welds broken within this distance of a charge
@@ -76,7 +77,7 @@ function Demolition.toggleCharge(site, block, position)
 		end
 	end
 
-	if #site.charges >= Config.CHARGES_PER_SITE then
+	if #site.charges >= Tuning.get("CHARGES_PER_SITE") then
 		return false
 	end
 
@@ -309,10 +310,10 @@ function Demolition.score(site)
 		end
 	end
 
-	local spare = Config.CHARGES_PER_SITE - #site.charges
+	local spare = Tuning.get("CHARGES_PER_SITE") - #site.charges
 
 	local stars = 0
-	if onTarget >= Config.TARGET_SHARE_FOR_STAR then
+	if onTarget >= Tuning.get("TARGET_SHARE_FOR_STAR") then
 		stars = 1 + (if cafeSafe then 1 else 0) + (if spare > 0 then 1 else 0)
 	end
 
