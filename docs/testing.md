@@ -12,7 +12,7 @@ Three kinds of check, all driven from Studio through the connector:
 
 ## Unit tests
 
-**Run without Studio (also what CI runs):** `lune run tools/test` from the repo root, with rojo and lune on PATH (`rokit install`). It builds the place, reads it with Lune and runs the same `RunUnitTest` and cases as Studio, then exits 1 on any failure. Pass a name to run one file (`lune run tools/test Demolition`). Services Lune lacks are stubs (`Players` is a fake with no-op events), so use the test seams below for anything else.
+**Run without Studio (also what CI runs):** `lune run tools/test` from the repo root (`GAME=practice-obby lune run tools/test` for another game), with rojo and lune on PATH (`rokit install`). It builds the place, reads it with Lune and runs the same `RunUnitTest` and cases as Studio, then exits 1 on any failure. Pass a name to run one file (`lune run tools/test Demolition`). Services Lune lacks are stubs (`Players` is a fake with no-op events), so use the test seams below for anything else.
 
 **Studio only:** nothing right now: all 51 tests run under Lune (about 0.3 s), `Site_Test` included since `Site` and `Demolition` call `SetNetworkOwner` inside a function in a `pcall` (reading `part.SetNetworkOwner` outside a pcall fails under Lune, which lacks the method). What Lune cannot check is anything needing the engine: physics (`Demolition.watchCollapse`, covered by `tools/settle-rig.luau` in Studio), rendering and remotes. If a future case needs the engine, add it to `STUDIO_ONLY` in `tools/test.luau` with the reason (the runner prints it).
 
@@ -26,13 +26,13 @@ Three kinds of check, all driven from Studio through the connector:
 | `Demolition_Test` | 11 | Star rules: target share, café damage, spare charge, boundaries, empty tower, height ignored |
 | `Progress_Test` | 13 | Daily contract rules: UTC day number, featured site cycle, streak start, extend, restart after a missed day, best stars |
 | `Contract_Test` | 10 | Who gets credit (planters only, today's site, enough stars, once a day), HUD attributes, late-loading data |
-| `Framing_Test` | 9 | Camera start zoom: landscape keeps 60, portrait zooms out, visible width covers the site, clamps |
-| `Rest_Test` | 8 | The rest tracker that ends a collapse: drift not speed, jitter counts as rest, leaving the radius restarts the wait |
+| `Cases/Kit/*` (Contrast 9, Framing 9, Rest 8, AnalyticsKit 7) | 33 | The shared kit ([kit.md](kit.md)); runs in every game that maps it, so also against practice-obby in CI |
+| `Cases/Kit/*` | 33 | The shared kit ([kit.md](kit.md)): `Contrast` 9, `Framing` 9, `Rest` 8 (the rest tracker that ends a collapse by drift, not speed), `AnalyticsKit` 7. Runs in every game that maps the kit; CI also runs it against practice-obby (`GAME=practice-obby lune run tools/test`) |
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 9 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws |
 | `PlayerData_Test` | 13 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
 
-Total 100, all passing under Lune (63 on `main` plus the 27 daily-contract and invite tests; the new files reach Studio through Rojo, so run the suite there after connecting) (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
+Total 125 for Topple Crew (92 of its own plus the 33 kit tests), all passing under Lune; the new files reach Studio through Rojo, so run the suite there after connecting (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
 **Tests check the contract, not the code.** Expected values come from the design doc and comments (for example "more than 1 stud counts as damage, exactly 1 does not"). To prove they can fail, two scoring boundaries were broken on purpose (`>=` to `>` on the star share, `>` to `>=` on café movement); exactly the two boundary tests went red, then the code was restored. Do this again after adding tests for a new rule.
 

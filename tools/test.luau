@@ -23,14 +23,16 @@ local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local task = require("@lune/task")
 
-local PLACE_PATH = "build/topple-crew.rbxl"
+-- Which game to build and test: GAME=practice-obby lune run tools/test (default topple-crew).
+local GAME = process.env.GAME or "topple-crew"
+local PLACE_PATH = `build/{GAME}.rbxl`
 local filter = process.args[1]
 
 local function rojoBuild()
 	if not fs.isDir("build") then
 		fs.writeDir("build")
 	end
-	local result = process.exec("rojo", { "build", "games/topple-crew", "-o", PLACE_PATH })
+	local result = process.exec("rojo", { "build", `games/{GAME}`, "-o", PLACE_PATH })
 	if not result.ok then
 		print(result.stderr)
 		process.exit(1)

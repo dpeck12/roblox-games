@@ -33,6 +33,8 @@ jobs:
         run: lune run tools/typecheck
       - name: Unit tests (Lune, no Studio)
         run: lune run tools/test
+      - name: Kit tests against a second game (practice-obby)
+        run: GAME=practice-obby lune run tools/test
       - name: Build both places
         run: |
           mkdir -p build

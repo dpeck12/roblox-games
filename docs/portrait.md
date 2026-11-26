@@ -17,7 +17,7 @@ Written for: whoever decides how Topple Crew handles phone orientation, or chang
 
 Roblox's camera field of view is vertical. At the default start distance (60 studs) a phone held sideways shows about 160 studs across the screen, but held upright only about 43. A site is about 62 studs from the tower to the far edge of the farthest target zone, so in portrait the target zone was cut off at the screen edge (32 of 277 site parts off screen on the Skyline site) and the tower ran off the top.
 
-The fix is `Framing.startZoom` ([Framing.luau](../games/topple-crew/src/shared/Framing.luau)): the camera starts far enough back for a 70 stud wide site to fit the screen's aspect ratio, never closer than before (60) and never past the camera's maximum zoom (128). The client calls it when the character spawns and again when the screen turns. On an iPhone 16 held upright (aspect 0.46) it chooses about 108 studs; in Studio's 391 x 758 portrait viewport 97 studs; in landscape it still returns 60.
+The fix is `Framing.startZoom` ([Framing.luau](../packages/shared/Framing.luau), part of the shared kit, see [kit.md](kit.md)): the camera starts far enough back for a 70 stud wide site to fit the screen's aspect ratio, never closer than before (60) and never past the camera's maximum zoom (128). The client calls it when the character spawns and again when the screen turns. On an iPhone 16 held upright (aspect 0.46) it chooses about 108 studs; in Studio's 391 x 758 portrait viewport 97 studs; in landscape it still returns 60.
 
 Re-measured in portrait Play on the same viewport: **0 of 277 site parts off screen**, both edges of the target zone visible, all 36 café blocks visible.
 

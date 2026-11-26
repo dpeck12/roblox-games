@@ -14,7 +14,7 @@ local StarterGui = game:GetService("StarterGui")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local Theme = require(ReplicatedStorage.Shared.Theme)
-local UiAudit = require(ReplicatedStorage.Shared.UiAudit)
+local UiAudit = require(ReplicatedStorage.Kit.UiAudit)
 local Ui = require(StarterPlayer.StarterPlayerScripts.Client.Ui)
 
 -- Display names from StudioDeviceSimulatorService:GetDeviceInfoAsync. Keep one

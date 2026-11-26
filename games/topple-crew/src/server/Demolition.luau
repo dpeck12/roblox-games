@@ -9,9 +9,11 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local RestTracker = require(ServerStorage.Packages.RestTracker)
 local Tuning = require(script.Parent.Tuning)
 
 local PULVERISE_RADIUS = 4.5 -- blocks this close to a charge are destroyed (hidden by the flash)
@@ -179,34 +181,9 @@ function Demolition.detonate(site)
 	return positions
 end
 
--- Decides when things have come to rest by how far they drift, not how fast
--- they move. update(key, position, dt) returns true once `key` has stayed within
--- `radius` studs of where it began waiting for `seconds`; leaving the radius
--- restarts the wait. A big welded chunk can rock in place with bursts of speed
--- while going nowhere (issue #24); judging by speed alone never lets it settle.
-function Demolition.newRestTracker(radius, seconds)
-	local state = setmetatable({}, { __mode = "k" }) -- [key] = { anchor, held }
-	local tracker = {}
-	function tracker:update(key, position, dt)
-		local entry = state[key]
-		if not entry then
-			state[key] = { anchor = position, held = 0 }
-			return false
-		end
-		if (position - entry.anchor).Magnitude <= radius then
-			entry.held += dt
-		else
-			entry.anchor = position
-			entry.held = 0
-		end
-		return entry.held >= seconds
-	end
-	return tracker
-end
-
 -- Runs physics checks until the site settles, then freezes it in place.
 function Demolition.watchCollapse(site)
-	local rest = Demolition.newRestTracker(REST_RADIUS, SETTLED_SECONDS)
+	local rest = RestTracker.new(REST_RADIUS, SETTLED_SECONDS)
 	local previousVelocity = {} -- [assembly root] = Vector3
 	local elapsed = 0
 	local stillFor = 0

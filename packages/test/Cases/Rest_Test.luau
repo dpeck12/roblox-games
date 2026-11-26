@@ -1,9 +1,9 @@
--- Tests for Demolition.newRestTracker: decides when a chunk of blocks has come to rest.
+-- Tests for Packages.RestTracker (the kit): decides when a chunk of blocks has come to rest.
 -- Contract: a key is "rested" once its position has stayed within `radius` studs of where it
 -- started waiting for `seconds`. Speed does not matter, only drift, so a chunk that jitters in
 -- place (the Tall site's rocking chunk, issue #24) still settles. Leaving the radius restarts the wait.
 return function(t)
-	local Demolition = require(game:GetService("ServerScriptService").Server.Demolition)
+	local RestTracker = require(game:GetService("ServerStorage").Packages.RestTracker)
 	local expect = t.expect
 
 	local RADIUS = 0.75
@@ -11,7 +11,7 @@ return function(t)
 	local DT = 0.1
 
 	local function tracker()
-		return Demolition.newRestTracker(RADIUS, SECONDS)
+		return RestTracker.new(RADIUS, SECONDS)
 	end
 
 	-- No history yet, so a brand new key is never rested.

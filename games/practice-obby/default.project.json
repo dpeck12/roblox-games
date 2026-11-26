@@ -6,6 +6,9 @@
       "Packages": {
         "$path": { "optional": "../../wally/Packages" }
       },
+      "Kit": {
+        "$path": "../../packages/shared"
+      },
       "Shared": {
         "$path": "src/shared"
       }
@@ -16,6 +19,18 @@
       },
       "ServerPackages": {
         "$path": { "optional": "../../wally/ServerPackages" }
+      },
+      "UnitTest": {
+        "$className": "Folder",
+        "RunUnitTest": {
+          "$path": "../../packages/test/RunUnitTest.luau"
+        },
+        "Cases": {
+          "$className": "Folder",
+          "Kit": {
+            "$path": "../../packages/test/Cases"
+          }
+        }
       }
     },
     "ServerScriptService": {

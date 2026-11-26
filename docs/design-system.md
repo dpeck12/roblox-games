@@ -34,7 +34,7 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 | `Theme.radius` | card 20, pill fully round |
 | Motion | 0.15 to 0.25 s ease-out; stars pop in one at a time |
 
-## Hard minimums (`Theme.min`, enforced by [UiAudit](display-testing.md))
+## Hard minimums (`Theme.min` is the kit's `Limits`, shared by every game; enforced by [UiAudit](display-testing.md), see [kit.md](kit.md))
 
 | Rule | Limit |
 |---|---|
