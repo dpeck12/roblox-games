@@ -2,38 +2,64 @@
 
 Living handoff doc. Update it at the end of every session so work can resume after a crash.
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-11-26 (end of day)
 
-## Where things stand
+## Where things stand (end of 26 Nov 2026)
 
-- **Repo:** `c:\Users\DanPeck\roblox-games`, default branch `main`.
-- **Active branch:** `topple-crew-week2-countdown` (local, not pushed).
-  - Latest commit `4d0a671` — "Topple Crew: 30s plan timer, 3-2-1 countdown and two sites".
-- **Tooling:** selene, stylua and rojo live in `C:\Users\DanPeck\.rokit\bin` (not on PATH in bash). Use full paths.
-- **Checks that pass:** selene (0 errors), stylua `--check`, `rojo build` for `topple-crew` and `practice-obby`.
+- **Repo:** `c:\Users\DanPeck\roblox-games`, branch `main`, clean and pushed. CI runs lint, format, Wally install, type-check (luau-lsp), the Lune unit tests for Topple Crew and the kit tests against practice-obby, then builds both places.
+- **Tests:** 132 for Topple Crew (including 33 kit tests) and 33 kit tests for practice-obby, all passing; run with `lune run tools/test` (and `GAME=practice-obby lune run tools/test`). Device matrix: 60 to 63 checks, 0 failing, both orientations (Studio only, `tools/device-matrix.luau`).
+- **Tooling:** rojo, selene, stylua, lune, wally and luau-lsp are pinned in `rokit.toml` and live in `C:\Users\DanPeck\.rokit\bin` (not on PATH in bash: use full paths or PowerShell).
+- **Not decided on purpose:** the next game (#12) waits for real retention data.
 
-## Board
+### What is live and what is not
 
-Tasks live on the GitHub Project board: https://github.com/users/dpeck12/projects/2 (see `CLAUDE.md`). The board is the source of truth for what is next; this file is the narrative.
+| | Status |
+|---|---|
+| **Published game code** | **Behind the repo.** Everything built on 26 Nov (portrait, daily contract, invites, shared kit, ProfileStore saving, live tuning, analytics, tap feedback, settle fix) is in `main` and in an open Studio session but **has not been saved or published**. The live game still runs the version published on the morning of 26 Nov |
+| **Live settings changed on 26 Nov (with Dan's yes)** | VR off; private servers free; description set; 512 icon and one detail-page thumbnail added (both moderation-approved) |
+| **Staged, not published** | The seven live-tuning keys, as a Creator Hub config draft at their defaults (no effect until the place and the draft are both published) |
+| **Left empty on purpose** | Home Page thumbnail personalization (needs 2+ thumbnails); under-16 audience (#8) |
 
-## Games
+### Before publishing (#35)
 
-| Game | Status | Docs |
+1. Test on a **real phone** first (#9): upright and sideways, tap to plant, DETONATE reach, the invite button.
+2. In the Topple Crew Studio place, delete the old pasted copies `ReplicatedStorage.Shared.UiAudit` and `Shared.Framing` after syncing with Rojo (`rojo serve games/topple-crew --port 34873`, then connect the plugin), so nothing requires a stale copy. Make sure the Wally packages are installed (`wally install` in `wally/`), or ProfileStore is missing and progress will not save.
+3. Save and publish the place, then publish the config draft in Creator Hub, Configs.
+4. After publishing, read the analytics ([docs/analytics.md](docs/analytics.md)): funnel, `RoundScored`, `ContractCompleted`, `InviteTapped`, `CollapseTimed`.
+
+### Loose ends on this machine
+
+- Close the Studio window `kit-check.rbxl` **without saving** (it holds throwaway scratch scripts and edits), then delete the folder `C:\Users\DanPeck\roblox-games-kit`.
+- Roblox.com in Dan's Chrome shows an "Updated Agreements" prompt; only Dan should click it.
+
+## Open work (the board is the source of truth)
+
+| Issue | What | Waiting on |
 |---|---|---|
-| practice-obby | Practice project, done | — |
-| topple-crew | Published 2026-11-26, available to players 16+ | [docs/games/topple-crew.md](docs/games/topple-crew.md), [games/topple-crew/README.md](games/topple-crew/README.md) |
+| #35 | Publish the place, then the config draft | Dan, after the phone test |
+| #9 | Real-phone tap test and thumb reach | Dan, a phone |
+| #14 | Two-player test: results card on both clients | Dan, two Studio clients |
+| #25 | Real low-end phone frame rate and 8-player server load | Dan, hardware |
+| #31 | ProfileStore on a published test server: old-save migration, cross-server takeover | Dan, a published test place and two sessions |
+| #33 | Play 3 to 4 top games per finalist type | Dan, just before the decision |
+| #8 | Open to under-16s (Plus, ID, two-step) | Deferred by Dan until retention data |
+| #7 | Thumbnails 2 (charges visible) and 3 (the cafe), then Home Page personalization | A retry of the capture, or Dan takes them |
+| #12 | Pick the next game | Retention data; Dan leans "extend Topple Crew first" ([docs/next-game-decision.md](docs/next-game-decision.md)); revisit 10 Dec 2026 or at 7 days of 100+ daily players |
 
-## Topple Crew: next steps
+## Where to find things
 
-1. ~~Play-test the Tall site~~ **Partly done (2026-11-24, Studio MCP):** the round switches to the Tall site on round 2 (target at z=36). Still to check by eye: that the target zone sits on the ground.
-2. ~~Test the 30s plan timer and 3-2-1 countdown~~ **Done:** with nothing planted, the plan stayed open past 30s with no countdown. With one charge planted, the countdown ran 3-2-1, then collapse and score. Stars came out 0 from a single charge, which is expected.
-   - Studio note: Rojo must connect to **34873** (34872 serves practice-obby).
-3. **Push the branch and open a PR** to `main` once 1–2 pass. Use the PR template in the repo if there is one.
-4. **Still to build (from the design doc):**
-   - ~~Detonate early when everyone has planted~~ **Built (2026-11-24, not yet play-tested):** `Round.luau` tracks who added a charge; once every player has planted, the blast starts after `Config.ALL_PLANTED_GRACE_SECONDS` (5s). Solo play means the first charge starts that 5s timer.
-   - ~~Site rotation to 6 sites for week 3~~ **Built (2026-11-24, not yet play-tested):** `Site.luau` now has Classic, Tall, Wide, Far, Protected and Skyline. Estimated blocks per site: 196–276, under the 300 budget. Still to check in Studio: each target zone sits on the ground, and the Protected café holds up at its closer spot.
-   - Results card: confirm both clients show it at the same time in a 2-player test.
-   - Real-finger tap test on a phone.
+- **Design and look:** [docs/design-system.md](docs/design-system.md), [docs/portrait.md](docs/portrait.md), [docs/games/topple-crew.md](docs/games/topple-crew.md)
+- **Testing and quality:** [docs/testing.md](docs/testing.md), [docs/display-testing.md](docs/display-testing.md), [docs/performance.md](docs/performance.md)
+- **Retention, analytics, tuning:** [docs/analytics.md](docs/analytics.md), [docs/daily-contract.md](docs/daily-contract.md), [docs/tuning.md](docs/tuning.md), [docs/growth-research.md](docs/growth-research.md)
+- **Store listing and settings:** [docs/store-listing.md](docs/store-listing.md) (thumbnail drafts are in `docs/store/`)
+- **Reuse and the next game:** [docs/kit.md](docs/kit.md), [docs/next-game-decision.md](docs/next-game-decision.md), [docs/tooling.md](docs/tooling.md)
+
+## How to resume
+
+1. `git status` and `git log --oneline -5`, then `git fetch`: other sessions have worked in this repo at the same time (twice they duplicated each other's work). Check the board for In Progress items before starting, and use a git worktree if the shared tree is mid-change.
+2. Read the board: `gh project item-list 2 --owner dpeck12 --limit 100`.
+3. Run `lune run tools/test` before and after any change; run the device matrix after any UI change.
+4. The Studio connector can lose its session id when Studio restarts: call `list_roblox_studios` for the current one.
 
 ## Session log
 
