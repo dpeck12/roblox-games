@@ -108,8 +108,9 @@ end
 
 -- Builds the HUD. onDetonate is called when DETONATE is pressed. `parent` is
 -- where the ScreenGui goes (default: the local player's PlayerGui); the device
--- matrix passes StarterGui so it can audit the HUD in Edit mode.
-function Ui.mount(onDetonate, parent)
+-- matrix passes StarterGui so it can audit the HUD in Edit mode. `onInvite` is
+-- called when "Invite friends" on the results card is tapped.
+function Ui.mount(onDetonate, parent, onInvite)
 	local gui = new("ScreenGui", {
 		Name = "Hud",
 		ResetOnSpawn = false,
@@ -157,6 +158,25 @@ function Ui.mount(onDetonate, parent)
 			VerticalAlignment = Enum.VerticalAlignment.Center,
 			Padding = UDim.new(0, 6),
 		}),
+	})
+
+	-- Daily contract line, just under the chip. Shown while planning.
+	local contract, contractSurface = card({
+		Name = "Contract",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, SPACE.sm + SPACE.xs + 48 + SHADOW_OFFSET * 2 + SPACE.xs),
+		Size = UDim2.fromOffset(420, 30),
+		Radius = UDim.new(Theme.radius.pill, 0),
+		Parent = gui,
+	})
+	contract.Visible = false
+	contract.GroupTransparency = 1
+	local contractText = label({
+		Name = "Text",
+		Size = UDim2.fromScale(1, 1),
+		TextSize = TEXT_SIZE.caption,
+		TextColor3 = C.textMuted,
+		Parent = contractSurface,
 	})
 
 	-- DETONATE (bottom right, in thumb reach).
@@ -256,6 +276,26 @@ function Ui.mount(onDetonate, parent)
 		Parent = resultSurface,
 	})
 	footer.TextTransparency = 0.2
+	local inviteButton = new("TextButton", {
+		Name = "Invite",
+		Text = "Invite friends",
+		FontFace = BOLD,
+		TextSize = TEXT_SIZE.body,
+		TextColor3 = C.text,
+		BackgroundColor3 = C.track,
+		AutoButtonColor = false,
+		Size = UDim2.fromOffset(200, 48),
+		LayoutOrder = 5,
+		Visible = false,
+		Parent = resultSurface,
+	}, { corner(UDim.new(Theme.radius.pill, 0)) })
+	local RESULT_HEIGHT = 220
+	local INVITE_EXTRA = 56 -- button 48 + gap 8
+	inviteButton.Activated:Connect(function()
+		if onInvite then
+			onInvite()
+		end
+	end)
 
 	local api = { gui = gui }
 
@@ -265,6 +305,25 @@ function Ui.mount(onDetonate, parent)
 			chipText.Text = text
 		end
 		fade(chip, text ~= nil)
+	end
+
+	-- Pass nil to hide the daily contract line.
+	function api.setContract(text)
+		if text then
+			contractText.Text = text
+		end
+		fade(contract, text ~= nil)
+	end
+
+	-- Replaces the small line at the bottom of the results card.
+	function api.setFooter(text)
+		footer.Text = text
+	end
+
+	-- Shows or hides "Invite friends" on the results card (and sizes the card to fit).
+	function api.setInviteAvailable(available)
+		inviteButton.Visible = available
+		result.Size = UDim2.fromOffset(340, RESULT_HEIGHT + (if available then INVITE_EXTRA else 0) + SHADOW_OFFSET * 2)
 	end
 
 	function api.setCharges(planted, max)

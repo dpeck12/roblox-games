@@ -6,6 +6,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SocialService = game:GetService("SocialService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -20,6 +21,7 @@ local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local plantCharge = remotes:WaitForChild(Config.REMOTES.PlantCharge)
 local detonate = remotes:WaitForChild(Config.REMOTES.Detonate)
 local blast = remotes:WaitForChild(Config.REMOTES.Blast)
+local inviteTapped = remotes:WaitForChild(Config.REMOTES.Invite)
 
 local player = Players.LocalPlayer
 
@@ -27,19 +29,77 @@ local function get(attribute)
 	return ReplicatedStorage:GetAttribute(attribute)
 end
 
+-- Daily contract text. The server sets DailySite on ReplicatedStorage and the
+-- player's own streak and done flag as attributes on the Player.
+local function dailyInfo()
+	local streak = player:GetAttribute(Config.PLAYER_ATTR.DailyStreak) or 0
+	local done = player:GetAttribute(Config.PLAYER_ATTR.DailyDone) == true
+	return get(ATTR.DailySite), streak, done
+end
+
+-- The line under the status chip while planning. nil when there is no daily site yet.
+local function contractLine()
+	local site, streak, done = dailyInfo()
+	if not site then
+		return nil
+	end
+	local streakText = if streak > 0 then ` · {streak}-day streak` else ""
+	if done then
+		return `Daily contract done{streakText}`
+	end
+	return `Daily contract: {Config.CONTRACT_STARS} stars on {site}{streakText}`
+end
+
+-- The small line at the bottom of the results card.
+local function footerLine()
+	local site, streak, done = dailyInfo()
+	if not site then
+		return "Next site in a moment"
+	end
+	if done then
+		return if streak > 1 then `Daily done · {streak}-day streak` else "Daily contract done"
+	end
+	return `Daily: {Config.CONTRACT_STARS} stars on {site}`
+end
+
+-- "Invite friends" only shows when Roblox says this player can send invites.
+local inviteAllowed = false
+task.spawn(function()
+	local ok, can = pcall(SocialService.CanSendGameInviteAsync, SocialService, player)
+	inviteAllowed = ok and can == true
+end)
+
 local render
 
 local ui
-ui = Ui.mount(function()
-	-- Respond at once; the server's countdown follows a moment later on a slow
-	-- connection. render() puts the real state back if nothing changes.
-	ui.setDetonate("disabled")
-	ui.setStatus("Here we go…")
-	task.delay(2, function()
-		render()
-	end)
-	detonate:FireServer()
-end)
+ui = Ui.mount(
+	function()
+		-- Respond at once; the server's countdown follows a moment later on a slow
+		-- connection. render() puts the real state back if nothing changes.
+		ui.setDetonate("disabled")
+		ui.setStatus("Here we go…")
+		task.delay(2, function()
+			render()
+		end)
+		detonate:FireServer()
+	end,
+	nil,
+	function()
+		-- Roblox's own invite prompt; the server only counts it (analytics).
+		pcall(SocialService.PromptGameInvite, SocialService, player)
+		inviteTapped:FireServer()
+	end
+)
+
+-- Refreshes only the contract line and the results footer (not the whole HUD, so
+-- the stars do not replay when the streak arrives a moment after the result).
+local function renderContract()
+	local phase = get(ATTR.Phase)
+	ui.setContract(if phase == PHASE.Plan then contractLine() else nil)
+	if phase == PHASE.Score then
+		ui.setFooter(footerLine())
+	end
+end
 
 function render()
 	local phase = get(ATTR.Phase)
@@ -68,12 +128,18 @@ function render()
 			cafeSafe = get(ATTR.CafeSafe) == true,
 			spare = get(ATTR.Spare) or 0,
 		})
+		ui.setInviteAvailable(inviteAllowed)
 	end
+	renderContract()
 end
 
 for _, attribute in { ATTR.Phase, ATTR.ChargesPlanted, ATTR.ChargesMax, ATTR.Countdown } do
 	ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(render)
 end
+for _, attribute in { Config.PLAYER_ATTR.DailyStreak, Config.PLAYER_ATTR.DailyDone } do
+	player:GetAttributeChangedSignal(attribute):Connect(renderContract)
+end
+ReplicatedStorage:GetAttributeChangedSignal(ATTR.DailySite):Connect(renderContract)
 render()
 
 -- The charge marker already on this block, if any. Markers sit on a block's

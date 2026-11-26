@@ -15,10 +15,12 @@ Roblox already reports joins, session length, DAU, retention, revenue, crashes a
 | Onboarding funnel | step 3 `First Round Scored` | A round scores and they planted in it | |
 | Onboarding funnel | step 4 `Planted In Two Rounds` | They have planted in 2 scored rounds | |
 | Custom | `RoundScored` | Each round, once per player in the server | value = stars (0 to 3); CustomField01 = site (Classic, Tall, Wide, Far, Protected, Skyline); CustomField02 = `Planted` or `Watched`; CustomField03 = `CafeSafe` or `CafeHit` |
+| Custom | `ContractCompleted` | A player finishes today's daily contract ([daily-contract.md](daily-contract.md)) | value = streak in days; CustomField01 = site |
+| Custom | `InviteTapped` | A player opens the friend-invite prompt (at most once per player per 5 s) | value = 1 |
 
 Steps are player actions, not engine moments, so a drop between them means something. Steps are kept per server session; Roblox counts each player once per step.
 
-Limits used: 1 funnel of the 10 allowed, 1 custom event name of 100, 0 currencies (the game has no economy yet).
+Limits used: 1 funnel of the 10 allowed, 3 custom event names of 100, 0 currencies (the game has no economy yet).
 
 ## What to look at first
 

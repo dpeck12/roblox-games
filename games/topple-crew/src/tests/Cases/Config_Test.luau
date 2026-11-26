@@ -20,6 +20,14 @@ return function(t)
 		expect.truthy(allUnique(Config.REMOTES))
 	end)
 
+	-- Round.luau reaches each remote as remotes.<Key>, but the remote is created under its value,
+	-- so a key that differs from its value gives nil at runtime (found with the Invite remote).
+	t.test("every remote key equals its name", function()
+		for key, name in Config.REMOTES do
+			expect.equal(key, name)
+		end
+	end)
+
 	-- Two attributes with one name would overwrite each other.
 	t.test("attribute names are unique", function()
 		expect.truthy(allUnique(Config.ATTR))

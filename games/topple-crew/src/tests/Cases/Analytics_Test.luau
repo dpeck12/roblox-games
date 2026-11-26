@@ -139,4 +139,49 @@ return function(t)
 		Analytics.chargePlanted(players[1])
 		Analytics.roundScored("Classic", RESULT, { [players[1]] = true })
 	end)
+
+	-- The contract event carries the streak as its value and the site as a field.
+	t.test("contractCompleted logs the streak and the site", function()
+		local players, _, events = setup(1)
+		Analytics.contractCompleted(players[1], 3, "Wide")
+		expect.equal(#events, 1)
+		expect.equal(events[1].name, "ContractCompleted")
+		expect.equal(events[1].value, 3)
+		expect.equal(events[1].fields[FIELD1], "Wide")
+	end)
+
+	-- The invite remote comes from the client, so repeats inside the cooldown are dropped.
+	t.test("inviteTapped is rate limited per player", function()
+		local players, _, events = setup(2)
+		local now = 100
+		Analytics.clock = function()
+			return now
+		end
+		Analytics.inviteTapped(players[1])
+		Analytics.inviteTapped(players[1]) -- same instant
+		now += 4.9
+		Analytics.inviteTapped(players[1]) -- still inside the cooldown
+		expect.equal(#events, 1)
+		now += 0.2 -- 5.1 s after the first
+		Analytics.inviteTapped(players[1])
+		expect.equal(#events, 2)
+		Analytics.inviteTapped(players[2]) -- another player is independent
+		expect.equal(#events, 3)
+		expect.equal(events[1].name, "InviteTapped")
+		Analytics.clock = nil
+	end)
+
+	-- Analytics must never break the game: a failing service does not raise from the new events.
+	t.test("the new events survive a failing service", function()
+		local players = setup(1)
+		Analytics.service.LogCustomEvent = function()
+			error("boom")
+		end
+		Analytics.contractCompleted(players[1], 1, "Tall")
+		Analytics.clock = function()
+			return 1000
+		end
+		Analytics.inviteTapped(players[1])
+		Analytics.clock = nil
+	end)
 end

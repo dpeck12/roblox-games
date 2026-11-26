@@ -23,14 +23,20 @@ local STEPS = {
 }
 
 local EVENT_ROUND_SCORED = "RoundScored"
+local EVENT_CONTRACT_COMPLETED = "ContractCompleted"
+local EVENT_INVITE_TAPPED = "InviteTapped"
+local INVITE_COOLDOWN_SECONDS = 5 -- one invite event per player per this long; the remote is client-triggered
 
 -- Test seams: tests replace these with fakes. In the game they stay nil.
 Analytics.service = nil
 Analytics.players = nil
+Analytics.clock = nil -- replaces os.clock in tests
 
 local function service()
 	return Analytics.service or AnalyticsService
 end
+
+local lastInvite = {} -- [player] = clock time of the last invite event
 
 local state = {} -- [player] = { reached = {[step]=true}, roundsPlanted = number }
 
@@ -92,8 +98,32 @@ function Analytics.roundScored(siteName, result, planters)
 	end
 end
 
+-- Call when a player finishes today's contract. value = their streak in days.
+function Analytics.contractCompleted(player, streak, siteName)
+	safely("ContractCompleted", function()
+		service():LogCustomEvent(player, EVENT_CONTRACT_COMPLETED, streak, {
+			[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = siteName,
+		})
+	end)
+end
+
+-- Call when a player opens the friend-invite prompt. Ignored if the same player
+-- did it less than INVITE_COOLDOWN_SECONDS ago (the remote comes from the client).
+function Analytics.inviteTapped(player)
+	local now = (Analytics.clock or os.clock)()
+	local last = lastInvite[player]
+	if last and now - last < INVITE_COOLDOWN_SECONDS then
+		return
+	end
+	lastInvite[player] = now
+	safely("InviteTapped", function()
+		service():LogCustomEvent(player, EVENT_INVITE_TAPPED, 1)
+	end)
+end
+
 Players.PlayerRemoving:Connect(function(player)
 	state[player] = nil
+	lastInvite[player] = nil
 end)
 
 return Analytics

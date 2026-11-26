@@ -60,6 +60,28 @@ local STATES = {
 		end,
 	},
 	{
+		name = "plan-contract",
+		settle = 0.6,
+		apply = function(ui)
+			ui.setCharges(1, 3)
+			ui.setStatus("Plant more, or detonate")
+			ui.setDetonate("ready")
+			ui.setContract("Daily contract: 2 stars on Protected · 12-day streak") -- the longest text it will show
+		end,
+	},
+	{
+		name = "result-invite",
+		settle = 1.0,
+		apply = function(ui)
+			ui.setStatus(nil)
+			ui.setDetonate("hidden")
+			ui.setContract(nil)
+			ui.setFooter("Daily done · 12-day streak")
+			ui.setInviteAvailable(true)
+			ui.showResult({ stars = 3, onTarget = 0.66, cafeSafe = true, spare = 12 })
+		end,
+	},
+	{
 		name = "result-3-stars",
 		settle = 1.0, -- the stars pop in one by one
 		apply = function(ui)

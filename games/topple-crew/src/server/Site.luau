@@ -177,6 +177,11 @@ function Site.count()
 	return #SITES
 end
 
+-- Name of the site at a 1-based index (wraps like Site.build does).
+function Site.nameAt(index)
+	return SITES[(index - 1) % #SITES + 1].name
+end
+
 -- Removes the previous site and builds a fresh one of the given index (1-based).
 function Site.build(previous, index)
 	local layout = SITES[(index - 1) % #SITES + 1]

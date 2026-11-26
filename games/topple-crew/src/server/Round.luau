@@ -8,7 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Analytics = require(script.Parent.Analytics)
+local Contract = require(script.Parent.Contract)
 local Demolition = require(script.Parent.Demolition)
+local Progress = require(script.Parent.Progress)
 local Site = require(script.Parent.Site)
 
 local PHASE = Config.PHASE
@@ -90,10 +92,26 @@ function Round.start()
 		Analytics.playerJoined(player)
 	end
 
+	remotes.Invite.OnServerEvent:Connect(Analytics.inviteTapped)
+
+	-- Daily contract: one site per UTC day. The first round of every server is
+	-- today's site, then the usual rotation continues.
+	local contract
+	local contractStore = Contract.openStore(function(player, data)
+		if contract then
+			contract.playerLoaded(player, data)
+		end
+	end)
+	contract = Contract.new({ players = Players, analytics = Analytics, store = contractStore })
+	local siteOffset = Progress.featuredIndex(Progress.dayNumber(os.time()), Site.count()) - 1
+
 	local roundNumber = 0
 	while true do
 		roundNumber += 1
-		site = Site.build(site, roundNumber)
+		site = Site.build(site, roundNumber + siteOffset)
+		local dailyName = Site.nameAt(Progress.featuredIndex(Progress.dayNumber(os.time()), Site.count()))
+		set(ATTR.DailySite, dailyName)
+		contract.beginRound(os.time(), dailyName)
 		detonateRequested = false
 		table.clear(planters)
 		set(ATTR.ChargesPlanted, 0)
@@ -142,6 +160,7 @@ function Round.start()
 		set(ATTR.Spare, result.spare)
 		setPhase(PHASE.Score)
 		Analytics.roundScored(site.name, result, planters)
+		contract.roundScored(site.name, result, planters)
 
 		task.wait(Config.RESULT_SECONDS)
 	end

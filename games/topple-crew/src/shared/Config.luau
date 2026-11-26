@@ -38,6 +38,13 @@ Config.ATTR = table.freeze({
 	OnTarget = "ResultOnTarget",
 	CafeSafe = "ResultCafeSafe",
 	Spare = "ResultSpare",
+	DailySite = "DailySite", -- name of today's contract site
+})
+
+-- Attributes the server sets on each Player for their own HUD.
+Config.PLAYER_ATTR = table.freeze({
+	DailyStreak = "DailyStreak", -- days in a row with the daily contract done
+	DailyDone = "DailyDone", -- true once today's contract is done
 })
 
 -- Every block players can plant on has this attribute ("tower" or "cafe").
@@ -48,6 +55,7 @@ Config.REMOTES = table.freeze({
 	PlantCharge = "PlantCharge", -- client -> server: (block, hitPosition)
 	Detonate = "Detonate", -- client -> server
 	Blast = "Blast", -- server -> clients: ({Vector3}) for effects
+	Invite = "Invite", -- client -> server: the player opened the friend-invite prompt (analytics only)
 })
 
 Config.CHARGES_PER_SITE = 3
@@ -56,5 +64,6 @@ Config.COUNTDOWN_SECONDS = 3
 Config.ALL_PLANTED_GRACE_SECONDS = 5 -- once everyone has planted, wait this long for more charges before the countdown
 Config.TARGET_SHARE_FOR_STAR = 0.4 -- share of the tower's remaining blocks that must land in the target zone
 Config.RESULT_SECONDS = 6
+Config.CONTRACT_STARS = 2 -- stars needed on the daily site to finish the daily contract
 
 return table.freeze(Config)
