@@ -26,7 +26,6 @@ Three kinds of check, all driven from Studio through the connector:
 | `Demolition_Test` | 11 | Star rules: target share, café damage, spare charge, boundaries, empty tower, height ignored |
 | `Progress_Test` | 13 | Daily contract rules: UTC day number, featured site cycle, streak start, extend, restart after a missed day, best stars |
 | `Contract_Test` | 10 | Who gets credit (planters only, today's site, enough stars, once a day), HUD attributes, late-loading data |
-| `Cases/Kit/*` (Contrast 9, Framing 9, Rest 8, AnalyticsKit 7) | 33 | The shared kit ([kit.md](kit.md)); runs in every game that maps it, so also against practice-obby in CI |
 | `Cases/Kit/*` | 33 | The shared kit ([kit.md](kit.md)): `Contrast` 9, `Framing` 9, `Rest` 8 (the rest tracker that ends a collapse by drift, not speed), `AnalyticsKit` 7. Runs in every game that maps the kit; CI also runs it against practice-obby (`GAME=practice-obby lune run tools/test`) |
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 9 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws |
