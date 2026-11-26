@@ -36,14 +36,24 @@ A custom thumbnail is required for any homepage recommendation, so this is the f
 
 Screenshots staged and captured in Studio are viewport resolution (about 1450 x 965), so for 1920 x 1080 they need re-rendering or upscaling.
 
-## Thumbnail attempt (26 Nov 2026)
+## Thumbnail drafts (26 Nov 2026)
 
-What was tried through the Studio connector, and what came of it:
+Made through the Studio connector; **drafts for Dan to approve, nothing uploaded.**
 
-- **One usable draft still:** [draft-hud-shot.jpg](store/draft-hud-shot.jpg) (1443 x 965): the planning view with three charges placed and DETONATE lit. It shows the HUD, not the charges or a collapse. It is a draft, not final art, and is below the 1920 x 1080 spec.
-- **The topple shot could not be captured.** `screen_capture` takes several seconds to return, so by then the round had finished (twice it caught the results card). Slowing the collapse with low gravity and a longer planning window did not close the gap enough.
-- **Video did not work either.** `video_capture` produced a 30 s, 1280 x 864 clip, but with black borders that change from frame to frame (the Studio viewport resizing under the recorder), and the 30 s cap ended before the tower fell. A clip recorded just before DETONATE might work; not retried.
-- **Recommendation:** take the three shots yourself in Studio (Play, a normal-size window, the in-Studio screenshot or Windows Game Bar for a clip), using the brief above. I can stage the scene (plant the charges, hold the round open) so you only have to press capture.
+| File | What | Size | Use |
+|---|---|---|---|
+| [thumbnail-1-topple-1920x1080.jpg](store/thumbnail-1-topple-1920x1080.jpg) | The tower mid-topple, falling toward the mint target zone, blocks flying, no HUD, avatar hidden | 1920 x 1080 (upscaled from 1383 x 778, lightly sharpened) | Thumbnail 1 (the hero) |
+| [hero-topple-1383x778.jpg](store/hero-topple-1383x778.jpg) | The same frame, as captured | 1383 x 778 | Source, if you would rather upscale it yourself |
+| [icon-draft-512.jpg](store/icon-draft-512.jpg) | A square crop of that frame: tower, debris, target, no text | 512 x 512 | Icon draft. The brief asked for an orange charge as well; this frame has none |
+| [draft-hud-shot.jpg](store/draft-hud-shot.jpg) | Planning view, three charges placed (orange dots), DETONATE lit, "Daily: 2 stars on Skyline" | 1443 x 965 | Thumbnail 2 draft; below the spec and it shows the HUD, not the charges |
+
+**How the hero shot was made, so it can be repeated:** the capture tool returns several seconds late, so the topple was missed three times (it caught the results card). What worked: set the device to HD 1080 in the simulator (renders 1920 x 1079), run a round with the three base charges, set the camera to a fixed side-on position with the HUD and avatar hidden, and have the server call `RunService:Pause()` 1.6 s after the collapse starts (with gravity lowered to 40 for the collapse so the topple lasts longer). With the simulation frozen the screenshot cannot miss, and the camera can be re-aimed and re-shot at the same instant. `RunService:Run()` resumes.
+
+**Still missing:**
+- **Thumbnail 3** (the saved café with players) and a **better thumbnail 2** with the charges visible. The same pause trick was tried for the charge close-up but the capture ignored the scripted camera and the round was not actually frozen when the camera was set during planning (the HUD advanced to "Blast in 1…"), so it was dropped. The café is not in the topple frame because it sits behind the tower.
+- **Native 1920 x 1080 detail.** The hero is an upscale of a 1383 x 778 capture; the art is flat colour so it holds up, but it is softer than a native render.
+- **Video.** `video_capture` clips had black borders that shifted frame to frame and a 30 s cap, so no clip.
+- **Approval.** Look at the images before anything is uploaded. Upload is Creator Hub, Thumbnails (or I can do it through Open Cloud once you say yes).
 
 ## Live tuning keys (#35)
 
