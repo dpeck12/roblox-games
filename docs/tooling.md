@@ -7,7 +7,7 @@ Written 26 Nov 2026 from a comparison of this repo with the stack Roblox develop
 | Tool | Decision | Board |
 |---|---|---|
 | Unit tests outside Studio (Lune, Jest-roblox) | **Done with Lune** (`tools/test`, 34 of 43 tests, in CI). Jest-roblox not needed | #15 |
-| Wally | Wanted, but only once a library needs it | #16 |
+| Wally | **Done.** Manifest in `wally/` (not the root, see below); CI runs `wally install` | #16 |
 | ProfileStore | Wanted before progression or purchases | #17 |
 | luau-lsp analyze in CI | **Done** (`tools/typecheck`, in CI). Complements selene, does not replace it: luau-lsp checks types, selene lints | #18 |
 | Lune for repo scripts | Installed and pinned; first script is `tools/test` | #19 |
@@ -50,3 +50,10 @@ An ECS such as Matter or Jecs helps when thousands of entities run the same logi
 - **AnalyticsService:** done. One funnel (4 steps) and one custom event (`RoundScored`). Not logged: economy events, because the game has no currency yet. When coins or purchases arrive, add resource events (source and sink) in `Analytics.luau`.
 - **ConfigService:** not used. The natural first use is the star thresholds and the plan timer in `Config.luau`, so they can be tuned from the `RoundScored` data without a publish. Do this after the first real players give data, and keep the in-code values as the default if the config call fails.
 - **Open Cloud:** not needed yet. It becomes useful for developer products and game passes once there is something to sell.
+
+## Wally layout (#16)
+
+- Manifest: `wally/wally.toml`. Add `[dependencies]` (client and server, installed to `wally/Packages`, mapped to `ReplicatedStorage.Packages`) and `[server-dependencies]` (`wally/ServerPackages`, mapped to `ServerStorage.ServerPackages`). Run `wally install` in `wally/`.
+- **The manifest must not sit at the repo root.** Wally deletes a `Packages` folder next to the manifest on every install. At the root that is the same folder as our own `packages/` on Windows (names ignore case), and install deleted `packages/server/PlayerData.luau` while this was being set up (restored from git, nothing lost). Do not move it.
+- Rojo maps both folders as optional paths, so builds work before anything is installed. Installed packages are git-ignored; `wally/wally.lock` is committed.
+- Our own server modules stay in `packages/server` (`ServerStorage.Packages`). Wally packages are a different thing from that.

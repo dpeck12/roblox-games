@@ -14,3 +14,7 @@ sourcemap.json
 # Local env
 .env
 .env.*
+
+# Wally packages are installed by `wally install` (in wally/). Rojo treats the folders as optional.
+wally/Packages/
+wally/ServerPackages/

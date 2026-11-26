@@ -1,0 +1,18 @@
+[package]
+name = "dpeck12/roblox-games"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+# Packages from the Wally registry. Run `wally install` in this folder (CI does too).
+#   [dependencies]         go to wally/Packages (ReplicatedStorage.Packages, client and server)
+#   [server-dependencies]  go to wally/ServerPackages (ServerStorage.ServerPackages, server only)
+#
+# This manifest lives in wally/ and not at the repo root on purpose. Wally wipes a folder
+# called Packages next to the manifest on every install. At the root that folder is the
+# same one as our own packages/ on Windows and macOS (names ignore case), and install would
+# delete our code.
+[dependencies]
+
+[server-dependencies]

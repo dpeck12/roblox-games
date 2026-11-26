@@ -23,6 +23,8 @@ jobs:
           done
       - name: Install tools from rokit.toml
         run: rokit install
+      - name: Install Wally packages
+        run: cd wally && wally install
       - name: Lint
         run: selene games packages tools
       - name: Format check

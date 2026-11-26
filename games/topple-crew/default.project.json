@@ -3,6 +3,9 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
+      "Packages": {
+        "$path": { "optional": "../../wally/Packages" }
+      },
       "Shared": {
         "$path": "src/shared"
       }
@@ -10,6 +13,9 @@
     "ServerStorage": {
       "Packages": {
         "$path": "../../packages/server"
+      },
+      "ServerPackages": {
+        "$path": { "optional": "../../wally/ServerPackages" }
       },
       "UnitTest": {
         "$path": "src/tests"
