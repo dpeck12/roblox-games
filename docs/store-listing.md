@@ -51,6 +51,6 @@ The seven keys from [tuning.md](tuning.md) are **staged as a draft** at their cu
 
 ## Open
 
-- Paste the description, check the title (#28), and confirm or add the thumbnails and icon (#7).
+- Check the title is free on Roblox (#28; the description is live), and take the thumbnails and icon (#7).
 - Under-16 audience deferred (#8).
 - Real-phone and two-player checks (#9, #14, #25).
