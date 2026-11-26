@@ -6,7 +6,7 @@ Written for: Dan, to paste into Creator Hub, and for whoever changes the listing
 
 | Setting | Found | Now | Why |
 |---|---|---|---|
-| Description | **Empty** | **Still empty: paste the text below** (#28) | Roblox uses it for search and to judge whether the game matches what it says |
+| Description | **Empty** | **Set on 26 Nov** through Open Cloud (on the root *place*; the universe endpoint ignores it) and read back (#28) | Roblox uses it for search and to judge whether the game matches what it says |
 | VR enabled | **Yes** | **No** (changed by Open Cloud on 26 Nov, with Dan's yes) | The game has no VR controls; a VR player would get a broken first minute and a bad first-play bounce |
 | Private servers | Not set | **Free** (price 0, changed by Open Cloud on 26 Nov, with Dan's yes) | Intentional co-play is an important ranking signal (#30) |
 | Audience | 16+ | Unchanged. Under-16 later (#8) | Needs Roblox Plus, ID verification and two-step verification; revisit when retention data shows it is worth it |
@@ -16,7 +16,7 @@ Written for: Dan, to paste into Creator Hub, and for whoever changes the listing
 
 To undo: VR is `vrEnabled` and private servers `privateServerPriceRobux` on `/cloud/v2/universes/10778848769` (PATCH with an `updateMask`), or the same settings in Creator Hub.
 
-## Description (paste into Creator Hub, Experience, Description)
+## Description (live since 26 Nov 2026)
 
 > Plant charges with your crew, hit DETONATE, and drop the whole tower onto the target — without flattening the café next door. Topple Crew is a co-op physics demolition puzzle: every round is a new building, three charges and 30 seconds to plan. Land the tower on the target, save the café and keep a charge spare for 3 stars. There is a new site every day, so finish the daily contract to build a streak. Play solo or with friends: tap on phone, click on computer.
 
@@ -35,6 +35,19 @@ A custom thumbnail is required for any homepage recommendation, so this is the f
 | Video (optional) | Free, 3 uploads a month, real gameplay only, no voice-over or promo text | A 10 to 15 second round: plant, countdown, collapse, stars |
 
 Screenshots staged and captured in Studio are viewport resolution (about 1450 x 965), so for 1920 x 1080 they need re-rendering or upscaling.
+
+## Thumbnail attempt (26 Nov 2026)
+
+What was tried through the Studio connector, and what came of it:
+
+- **One usable draft still:** [draft-hud-shot.jpg](store/draft-hud-shot.jpg) (1443 x 965): the planning view with three charges placed and DETONATE lit. It shows the HUD, not the charges or a collapse. It is a draft, not final art, and is below the 1920 x 1080 spec.
+- **The topple shot could not be captured.** `screen_capture` takes several seconds to return, so by then the round had finished (twice it caught the results card). Slowing the collapse with low gravity and a longer planning window did not close the gap enough.
+- **Video did not work either.** `video_capture` produced a 30 s, 1280 x 864 clip, but with black borders that change from frame to frame (the Studio viewport resizing under the recorder), and the 30 s cap ended before the tower fell. A clip recorded just before DETONATE might work; not retried.
+- **Recommendation:** take the three shots yourself in Studio (Play, a normal-size window, the in-Studio screenshot or Windows Game Bar for a clip), using the brief above. I can stage the scene (plant the charges, hold the round open) so you only have to press capture.
+
+## Live tuning keys (#35)
+
+The seven keys from [tuning.md](tuning.md) are **staged as a draft** at their current defaults (30, 3, 3, 5, 0.4, 6, 2), through Open Cloud on 26 Nov 2026 and read back. Nothing is published, so the game still uses `Config.luau`; publish the draft in Creator Hub, Configs, when you want a value to apply. Before the draft was staged the config repository did not exist (404).
 
 ## Open
 
