@@ -13,6 +13,14 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+      - name: Trust the tools pinned in rokit.toml
+        # Rokit will not install a tool until it is trusted. Trust only these
+        # named tools (add a line here when rokit.toml gains one); do not use
+        # --no-trust-check, which would trust anything a change adds.
+        run: |
+          for tool in rojo-rbx/rojo Kampfkarren/selene JohnnyMorganz/StyLua lune-org/lune; do
+            rokit trust "$tool"
+          done
       - name: Install tools from rokit.toml
         run: rokit install
       - name: Lint
