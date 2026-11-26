@@ -37,6 +37,8 @@ Tasks live on the GitHub Project board: https://github.com/users/dpeck12/project
 
 ## Session log
 
+- **2026-11-26 (thumbnail upload):** With Dan's yes and the approved upload folder, uploaded the hero thumbnail (asset 115856286965076) and icon (105631813686642) as Open Use images; both moderation-approved. Attaching them to the place failed: the Update Asset PATCH needs a multipart form and the connector only sends one with a real asset file. The place still has no icon or thumbnails; Dan to upload the two files in Creator Hub (steps in `docs/store-listing.md`).
+
 - **2026-11-26 (thumbnails, second attempt):** Got a hero shot by pausing the simulation (`RunService:Pause()`) 1.6 s into a slow-gravity collapse and photographing the frozen frame: `docs/store/thumbnail-1-topple-1920x1080.jpg` (upscaled from 1383x778) and a 512 icon draft. Planning-view charge close-up and the cafe shot are still missing. Drafts only, nothing uploaded; Dan to approve. See `docs/store-listing.md`.
 
 - **2026-11-26 (Dan's go-aheads):** Publish deferred until a real-phone test (#9). Description set on the root place through Open Cloud and read back (the universe endpoint silently ignores `description`). The seven tuning keys staged as a draft at their defaults (nothing published). Thumbnails: one draft HUD still saved (`docs/store/draft-hud-shot.jpg`); the topple shot and a video clip could not be captured through the Studio connector (capture latency; black, shifting borders in recordings), so Dan should take the shots. See `docs/store-listing.md`. The scratch window `kit-check.rbxl` still holds throwaway edits (long timers, slow gravity): close without saving.
