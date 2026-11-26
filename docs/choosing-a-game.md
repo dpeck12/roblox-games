@@ -1,6 +1,6 @@
 # Choosing what to build
 
-The Practice Obby is for learning. This doc is for picking the first real game.
+The Practice Obby is for learning. This doc is for picking the first real game. For the wider map of Roblox game types and a shortlist for the next game, see [game-types-universe.md](game-types-universe.md).
 
 ## Four questions
 
