@@ -11,7 +11,7 @@ Written 26 Nov 2026 from a comparison of this repo with the stack Roblox develop
 | ProfileStore | **Done** behind `PlayerData` (same API), with one-time migration of old saves. Real-engine check still to do | #17 |
 | luau-lsp analyze in CI | **Done** (`tools/typecheck`, in CI). Complements selene, does not replace it: luau-lsp checks types, selene lints | #18 |
 | Lune for repo scripts | Installed and pinned; first script is `tools/test` | #19 |
-| Janitor, Promise, Signal | Not yet; adopt where code leaks or async hurts | #20 |
+| Janitor, Promise, Signal | **No for now** (audited 26 Nov 2026, see below); Wally is ready when needed | #20 |
 | UI library (Fusion, react-lua) | **No** (see below) | #21 |
 | ECS (Matter, Jecs) | **No** (see below) | #22 |
 | ConfigService, AnalyticsService, Open Cloud | Analytics done; ConfigService later (see below) | #23 |
@@ -64,3 +64,16 @@ An ECS such as Matter or Jecs helps when thousands of entities run the same logi
 - Data lives in a DataStore named `<storeName>_Profiles`, key = UserId. Old saves (`player_<UserId>` in `<storeName>`) are copied in once on first load and never changed or deleted, so rolling back is safe.
 - **Behaviour change:** if a player's data cannot be started, or another server takes their session, they are kicked with a message. Before, they played on defaults and nothing saved. Playing on blank data risks overwriting a real save later.
 - Covered by `PlayerData_Test` (fakes under Lune and Studio). **Not yet checked with the real ProfileStore module in a Studio Play session**; the library is unmodified and Studio without API access uses its mock store.
+
+## Janitor, Promise and Signal: not yet (#20)
+
+Audit of every `Connect`, `Once`, `task.delay` and `Destroy` in Topple Crew (client and server, 26 Nov 2026):
+
+- Every long-lived connection (Players, remotes, input, attribute changes) is made once at startup and lives for the whole session. Nothing is connected per round, so nothing accumulates.
+- Short-lived things clean themselves up: `Effects.shake` disconnects when it ends, ghost charges use `Once` plus `Debris`, markers and blocks are destroyed by the code that makes them.
+- No multi-step async flow exists (no purchases, teleports or HTTP). Remotes plus `task.delay` are enough, so Promise would add a style without removing complexity.
+- Modules call each other directly (Round to Analytics), so there is no event publishing that a Signal library would clean up.
+
+Two small things seen, neither worth a library: starting `shake` twice within its 0.3 s resets the camera offset when the first one ends, and a ghost charge whose tap the server rejects leaves a `Once` listener until the next charge count change (it cleans itself then).
+
+**Adopt when:** a game makes objects per round that own several connections (enemies, round-scoped UI) so a cleanup object saves real code (Janitor: `howmanysmall/janitor`); a flow chains several async steps that can fail (Promise: `evaera/promise`); or modules need to publish events to several listeners (Signal: `sleitnick/signal`). Add the name under `[dependencies]` in `wally/wally.toml`, run `wally install` in `wally/`, and add a test that shows the cleanup.
