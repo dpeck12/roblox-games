@@ -18,7 +18,7 @@ jobs:
         # named tools (add a line here when rokit.toml gains one); do not use
         # --no-trust-check, which would trust anything a change adds.
         run: |
-          for tool in rojo-rbx/rojo Kampfkarren/selene JohnnyMorganz/StyLua lune-org/lune; do
+          for tool in rojo-rbx/rojo Kampfkarren/selene JohnnyMorganz/StyLua lune-org/lune UpliftGames/wally JohnnyMorganz/luau-lsp; do
             rokit trust "$tool"
           done
       - name: Install tools from rokit.toml
@@ -27,6 +27,8 @@ jobs:
         run: selene games packages tools
       - name: Format check
         run: stylua --check games packages tools
+      - name: Type check (luau-lsp)
+        run: lune run tools/typecheck
       - name: Unit tests (Lune, no Studio)
         run: lune run tools/test
       - name: Build both places

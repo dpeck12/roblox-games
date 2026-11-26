@@ -9,7 +9,7 @@ Written 26 Nov 2026 from a comparison of this repo with the stack Roblox develop
 | Unit tests outside Studio (Lune, Jest-roblox) | **Done with Lune** (`tools/test`, 34 of 43 tests, in CI). Jest-roblox not needed | #15 |
 | Wally | Wanted, but only once a library needs it | #16 |
 | ProfileStore | Wanted before progression or purchases | #17 |
-| luau-lsp analyze in CI | Wanted | #18 |
+| luau-lsp analyze in CI | **Done** (`tools/typecheck`, in CI). Complements selene, does not replace it: luau-lsp checks types, selene lints | #18 |
 | Lune for repo scripts | Installed and pinned; first script is `tools/test` | #19 |
 | Janitor, Promise, Signal | Not yet; adopt where code leaks or async hurts | #20 |
 | UI library (Fusion, react-lua) | **No** (see below) | #21 |
