@@ -62,7 +62,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 |---|---|
 | Blocks per site | about 300 |
 | Moving blocks at once | about 300, settling to under 50 within about 5 s |
-| Particles per explosion | 40 |
+| Particles per charge | 40 (up to 120 when three charges blast together) |
 | Textures and meshes | none during the prototype |
 | Target | 60 fps on a mid-range phone, smooth server with 8 players |
 

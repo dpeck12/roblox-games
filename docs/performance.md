@@ -1,0 +1,54 @@
+# Performance
+
+Written for: whoever changes sites, blocks or effects in Topple Crew and needs to know if it is still within budget.
+
+Budgets come from [games/topple-crew.md](games/topple-crew.md). Measured 26 Nov 2026 in Studio, one player, all six sites played for real with the heaviest plan (3 charges spread along the target-side base, then DETONATE). Raw numbers below; the method is at the end so it can be repeated.
+
+## Budgets against results
+
+| Budget | Limit | Result | Status |
+|---|---|---|---|
+| Blocks per site | about 300 | 181 to 262 blocks at the blast (277 parts at most, with café and target) | Within |
+| Moving blocks at once | about 300 | Peak 145 to 246 | Within |
+| Settle to under 50 moving within about 5 s | 5 s | 1.7 s Classic, 0.3 s Wide, 1.7 s Far, 2.3 s Protected, 1.7 s Skyline. **Tall: 8.5 s** (see below) | Tall misses |
+| Particles per explosion | 40 | 40 per charge, so up to 120 for a 3-charge detonation, each living 0.4 to 0.8 s | Unclear, see below |
+| Server smoothness | no hitches | Heartbeat 60 Hz in every collapse (average 16.6 to 16.9 ms, 95th percentile 18.3 to 19.2 ms) | Within |
+| 60 fps on a mid-range phone | 60 fps | **Not measured** (needs a real phone) | Open |
+| Smooth server with 8 players | 8 players | **Not measured** (one player here) | Open |
+
+### Per site
+
+| # | Site | Blocks at blast | Peak moving | Under 50 moving after | Collapse length | Server heartbeat max |
+|---|---|---|---|---|---|---|
+| 1 | Classic | 214 | 178 | 1.7 s | 3.3 s | 48.8 ms |
+| 2 | Tall | 197 | 161 | 8.5 s | 10.0 s (the cap) | 37.1 ms |
+| 3 | Wide | 181 | 145 | 0.3 s | 2.0 s | 19.7 ms |
+| 4 | Far | 190 | 153 | 1.7 s | 3.8 s | 23.0 ms |
+| 5 | Protected | 246 | 246 | 2.3 s | 4.0 s | 43.1 ms |
+| 6 | Skyline | 262 | 225 | 1.7 s | 4.0 s | 51.7 ms |
+
+"Moving" is a loose block faster than 1 stud/s. In Protected every block moved at some point because a big welded chunk slid as one body; one chunk moving is cheap, so this is not a load problem.
+
+## Rendering
+
+From `SceneAnalysisService` on the client at the start of a round: **9,425 triangles and 9 draw calls** (opaque 9,388 and 5, sky 37 and 4). Roblox's rough guide for 60 fps on most devices is 800,000 triangles and 600 draw calls, so the scene uses about 1% of the triangles and 1.5% of the draw calls. This is one camera view of a flat-colour scene with no textures or meshes; it will not become the bottleneck. About 1,280 instances on the client (252 3D objects, 550 physics welds and constraints, 146 scripts, 121 UI); script memory 1.9 MB.
+
+## Findings
+
+1. **The Tall site's collapse runs to the 10 s cap.** The tower is down and still by 3 s, then one 86-block welded chunk keeps rocking in and out of "still" (it reads as moving 86 blocks at 3.8, 4.6, 5.1 to 5.4, 5.7 to 6.0, 6.4 and 8.5 s). The settle rule needs 1.5 s below 1 stud/s, which never holds, so `watchCollapse` ends on `MAX_COLLAPSE_SECONDS`. Players watch about 7 idle seconds before the results card. It is a time cost, not a frame cost. Tracked as an issue.
+2. **The blast frame is the heaviest moment.** Server heartbeat spikes to 37 to 52 ms once, on the frame that destroys the blocks next to each charge, cuts welds and applies impulses (Classic, Tall, Protected, Skyline); Wide and Far stay under 25 ms. It is a single frame and the physics recovers straight away. Worth re-checking with 8 players, where one 50 ms server frame lands on everyone.
+3. **The particle budget needs a decision.** The doc says 40 particles per explosion. The code emits 40 per charge (`SPARKS = 40` in `Effects.luau`) and up to three charges blast together, so 120 in one burst. At 0.4 to 0.8 s each and a few hundred particles being trivial for phones either way, the practical answer is that this is fine; the doc should say "40 per charge".
+4. **Client frame time cannot be measured in Studio here.** The Studio client renders at about 15 fps even when idle (66.7 ms per frame idle, 67.3 ms during a collapse), so there is no signal about phones. Client memory in Studio (3.3 GB) is likewise Studio's, not the game's.
+
+## Not measured
+
+- Frame rate and memory on a real low-end phone (Roblox's built-in MicroProfiler and the performance stats on a device). `needs-human`, tracked as an issue.
+- Eight players: server heartbeat with eight sets of network ownership, and eight sets of blast effects.
+- Other camera angles for triangles (the Roblox tool sweeps a hotspot grid; this is the default view only).
+
+## Method (to repeat)
+
+1. Start Play. In the **Server** datamodel run a sampler that, once per 0.1 s during Collapse, counts blocks in `workspace.Site` that are unanchored with `AssemblyLinearVelocity.Magnitude > 1`, and records `Heartbeat` delta times per phase.
+2. In the **Client** datamodel, per round: wait for a clean Plan phase, pick the three base blocks of `Site.Tower` nearest `TargetZone` (at least 4 studs apart), fire `PlantCharge` for each, fire `Detonate`, wait for `Phase = Score`.
+3. Read the sampler's per-round record from the Server datamodel. Settle time is the last sample with 50 or more moving blocks.
+4. Scene numbers: `SceneAnalysisService:GetTriangleCompositionAsync()` and `GetInstanceCompositionAsync()` in the Client datamodel, in a Plan phase. The `.Sizes` table holds `Triangles` and `Drawcalls`.
