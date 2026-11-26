@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Analytics = require(script.Parent.Analytics)
 local Demolition = require(script.Parent.Demolition)
 local Site = require(script.Parent.Site)
 
@@ -71,6 +72,7 @@ function Round.start()
 			set(ATTR.ChargesPlanted, #site.charges)
 			if #site.charges > before then
 				planters[player] = true
+				Analytics.chargePlanted(player)
 			end
 		end
 	end)
@@ -82,6 +84,11 @@ function Round.start()
 	end)
 
 	set(ATTR.ChargesMax, Config.CHARGES_PER_SITE)
+
+	Players.PlayerAdded:Connect(Analytics.playerJoined)
+	for _, player in Players:GetPlayers() do
+		Analytics.playerJoined(player)
+	end
 
 	local roundNumber = 0
 	while true do
@@ -134,6 +141,7 @@ function Round.start()
 		set(ATTR.CafeSafe, result.cafeSafe)
 		set(ATTR.Spare, result.spare)
 		setPhase(PHASE.Score)
+		Analytics.roundScored(site.name, result, planters)
 
 		task.wait(Config.RESULT_SECONDS)
 	end
