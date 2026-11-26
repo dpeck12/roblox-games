@@ -7,7 +7,7 @@ Roblox games, written in Luau in VS Code and synced into Roblox Studio with Rojo
 | 0 | Practice Obby | [games/practice-obby](games/practice-obby) | Learn the full pipeline: code, Studio, saving, publishing | Playable |
 | 1 | Topple Crew (working title) | [games/topple-crew](games/topple-crew) | Co-op physics demolition, see [design](docs/games/topple-crew.md). Chosen from [usage data](docs/choosing-a-game.md) | Week 1: one site playable |
 
-New here? Start with [docs/getting-started.md](docs/getting-started.md).
+New here? Start with [docs/getting-started.md](docs/getting-started.md). Testing UI on every screen size: [docs/display-testing.md](docs/display-testing.md). Look and tokens: [docs/design-system.md](docs/design-system.md).
 
 ## Layout
 
@@ -19,7 +19,8 @@ games/<name>/
   src/shared/            Modules both sides use (ReplicatedStorage)
 packages/
   server/                Server modules shared by every game (ServerStorage.Packages)
-docs/                    Setup, workflow, choosing what to build
+tools/                   Studio test runners (device matrix)
+docs/                    Setup, workflow, design system, display testing
 ```
 
 Rojo file names decide what each file becomes in Roblox:
@@ -40,8 +41,8 @@ rokit install                                         # install pinned rojo, sel
 mkdir build                                           # first time only
 rojo build games/practice-obby -o build/practice-obby.rbxl   # build a place file to open in Studio
 rojo serve games/practice-obby                        # live-sync code into Studio
-selene games packages                                 # lint
-stylua games packages                                 # format
+selene games packages tools                          # lint
+stylua games packages tools                          # format
 ```
 
 ## Ground rules

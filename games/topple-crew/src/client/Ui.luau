@@ -9,18 +9,20 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Theme = require(ReplicatedStorage.Shared.Theme)
 
-local C = Config.COLOURS
+local C = Theme.colour
 
 local FONT_FAMILY = "rbxasset://fonts/families/BuilderSans.json"
 local BOLD = Font.new(FONT_FAMILY, Enum.FontWeight.Bold)
 local MEDIUM = Font.new(FONT_FAMILY, Enum.FontWeight.Medium)
-local TEXT_SIZE = { title = 28, body = 18, small = 14 }
+local TEXT_SIZE = Theme.textSize
 
 local QUICK = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local POP = TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
 local SHADOW_OFFSET = 4
+local SPACE = Theme.space
 
 local Ui = {}
 
@@ -54,7 +56,7 @@ end
 local function label(props)
 	props.BackgroundTransparency = 1
 	props.FontFace = props.FontFace or MEDIUM
-	props.TextColor3 = props.TextColor3 or C.ink
+	props.TextColor3 = props.TextColor3 or C.text
 	props.TextSize = props.TextSize or TEXT_SIZE.body
 	return new("TextLabel", props)
 end
@@ -82,7 +84,7 @@ local function card(props)
 	local surface = new(props.SurfaceClass or "Frame", {
 		Name = "Surface",
 		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
-		BackgroundColor3 = props.Colour or C.card,
+		BackgroundColor3 = props.Colour or C.surface,
 		ZIndex = 2,
 		Parent = group,
 	}, { corner(props.Radius) })
@@ -104,22 +106,26 @@ local function fade(group, visible)
 	end
 end
 
--- Builds the HUD. onDetonate is called when DETONATE is pressed.
-function Ui.mount(onDetonate)
+-- Builds the HUD. onDetonate is called when DETONATE is pressed. `parent` is
+-- where the ScreenGui goes (default: the local player's PlayerGui); the device
+-- matrix passes StarterGui so it can audit the HUD in Edit mode.
+function Ui.mount(onDetonate, parent)
 	local gui = new("ScreenGui", {
 		Name = "Hud",
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+		-- Keep the HUD out of notches, rounded corners and home bars.
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		Parent = parent or Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
 
 	-- Status chip (top centre): a short line of text and the charge dots.
 	local chip, chipSurface = card({
 		Name = "Chip",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 12),
+		Position = UDim2.new(0.5, 0, 0, SPACE.sm + SPACE.xs),
 		Size = UDim2.fromOffset(340, 48),
-		Radius = UDim.new(1, 0),
+		Radius = UDim.new(Theme.radius.pill, 0),
 		Parent = gui,
 	})
 	padding(0, 20).Parent = chipSurface
@@ -157,10 +163,10 @@ function Ui.mount(onDetonate)
 	local detonate, button = card({
 		Name = "Detonate",
 		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -24, 1, -24),
+		Position = UDim2.new(1, -SPACE.lg, 1, -SPACE.lg),
 		Size = UDim2.fromOffset(128, 128),
-		Radius = UDim.new(1, 0),
-		Colour = C.accent,
+		Radius = UDim.new(Theme.radius.pill, 0),
+		Colour = C.primary,
 		SurfaceClass = "TextButton",
 		Parent = gui,
 	})
@@ -168,7 +174,7 @@ function Ui.mount(onDetonate)
 	button.Text = "DETONATE"
 	button.FontFace = BOLD
 	button.TextSize = TEXT_SIZE.body
-	button.TextColor3 = C.card
+	button.TextColor3 = C.onPrimary
 	local buttonScale = new("UIScale", { Parent = button })
 	local detonateEnabled = false
 	button.Activated:Connect(function()
@@ -186,7 +192,7 @@ function Ui.mount(onDetonate)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.45),
 		Size = UDim2.fromOffset(340, 220),
-		Radius = UDim.new(0, 20),
+		Radius = UDim.new(0, Theme.radius.card),
 		Parent = gui,
 	})
 	result.Visible = false
@@ -219,11 +225,12 @@ function Ui.mount(onDetonate)
 			Text = "★",
 			FontFace = BOLD,
 			TextSize = 48,
-			TextColor3 = C.empty,
+			TextColor3 = C.track,
 			Size = UDim2.fromOffset(52, 52),
 			LayoutOrder = i,
 			Parent = starRow,
 		})
+		star:SetAttribute("AuditSkip", "contrast") -- decorative; the title says the result
 		stars[i] = { label = star, scale = new("UIScale", { Parent = star }) }
 	end
 	local title = label({
@@ -235,22 +242,22 @@ function Ui.mount(onDetonate)
 	})
 	local detail = label({
 		TextSize = TEXT_SIZE.body,
-		TextColor3 = C.muted,
+		TextColor3 = C.textMuted,
 		Size = UDim2.new(1, 0, 0, 22),
 		LayoutOrder = 3,
 		Parent = resultSurface,
 	})
 	local footer = label({
 		Text = "Next site in a moment",
-		TextSize = TEXT_SIZE.small,
-		TextColor3 = C.muted,
+		TextSize = TEXT_SIZE.caption,
+		TextColor3 = C.textMuted,
 		Size = UDim2.new(1, 0, 0, 18),
 		LayoutOrder = 4,
 		Parent = resultSurface,
 	})
 	footer.TextTransparency = 0.2
 
-	local api = {}
+	local api = { gui = gui }
 
 	-- Pass nil to hide the chip.
 	function api.setStatus(text)
@@ -284,7 +291,7 @@ function Ui.mount(onDetonate)
 		end)
 		for i, frame in frames do
 			frame.Visible = i <= max
-			TweenService:Create(frame, QUICK, { BackgroundColor3 = if i <= planted then C.accent else C.empty }):Play()
+			TweenService:Create(frame, QUICK, { BackgroundColor3 = if i <= planted then C.primary else C.track }):Play()
 		end
 		dots.Visible = max > 0
 	end
@@ -313,7 +320,7 @@ function Ui.mount(onDetonate)
 		end
 
 		for i, star in stars do
-			star.label.TextColor3 = if i <= outcome.stars then C.accent else C.empty
+			star.label.TextColor3 = if i <= outcome.stars then C.primary else C.track
 			star.scale.Scale = 0
 		end
 		resultScale.Scale = 0.9

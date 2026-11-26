@@ -2,7 +2,7 @@
 
 Living handoff doc. Update it at the end of every session so work can resume after a crash.
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-11-26
 
 ## Where things stand
 
@@ -12,12 +12,16 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 - **Tooling:** selene, stylua and rojo live in `C:\Users\DanPeck\.rokit\bin` (not on PATH in bash). Use full paths.
 - **Checks that pass:** selene (0 errors), stylua `--check`, `rojo build` for `topple-crew` and `practice-obby`.
 
+## Board
+
+Tasks live on the GitHub Project board: https://github.com/users/dpeck12/projects/2 (see `CLAUDE.md`). The board is the source of truth for what is next; this file is the narrative.
+
 ## Games
 
 | Game | Status | Docs |
 |---|---|---|
 | practice-obby | Practice project, done | — |
-| topple-crew | Week 2 of 3 | [docs/games/topple-crew.md](docs/games/topple-crew.md), [games/topple-crew/README.md](games/topple-crew/README.md) |
+| topple-crew | Published 2026-11-26, available to players 16+ | [docs/games/topple-crew.md](docs/games/topple-crew.md), [games/topple-crew/README.md](games/topple-crew/README.md) |
 
 ## Topple Crew: next steps
 
@@ -32,6 +36,8 @@ Living handoff doc. Update it at the end of every session so work can resume aft
    - Real-finger tap test on a phone.
 
 ## Session log
+
+- **2026-11-26 (published; display testing and design system):** Creator Hub shows Topple Crew available to players 16+. Added the framework adopted from browser-games: `tools/device-matrix.luau` (9 simulated devices x 5 HUD states, run in Studio Edit mode through the connector), `UiAudit` (off-screen, edge, text size, text fit, tap size, overlap, contrast), `Theme.luau` design tokens and `docs/display-testing.md`, `docs/design-system.md`. First run: 45 checks. The only failures were a false positive (star labels still scaling in; fixed with a per-state settle time). The audit was then tested by breaking the HUD on purpose and caught all four injected bugs. The checks found two real contrast failures that looked fine by eye: white on the orange DETONATE button (2.85:1, label now dark) and muted grey text (3.3:1, now `#6B7280`). HUD now uses `ScreenInsets = DeviceSafeInsets`. CI also lints and formats `tools/`. Studio blocks localhost HTTP, so new code goes in through the connector, not a local server. Board created with 10 issues (#1 done). Not tested here: the real game in Play mode after the colour change (only the HUD in Edit mode), portrait (game is landscape only), real phone.
 
 - **2026-11-24:** Fixed a crash in `Round.luau` (missing site index) and stale constants in `Site.luau`. Committed to `topple-crew-week2-countdown`. Created this roadmap.
 - **2026-11-24 (Studio play-test):** One-player run in Studio (Rojo already on 34873, code matched). Early detonate: 5s grace after the first charge, then 3-2-1, then collapse. Classic target is on the ground (y=0.05 over ground top y=0). Round 2 switches to Tall (target z=36, radius 14). Not yet checked: two-player early detonate, Wide/Far/Protected/Skyline targets, and the Protected café at its closer spot.

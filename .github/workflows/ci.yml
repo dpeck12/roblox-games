@@ -16,9 +16,9 @@ jobs:
       - name: Install tools from rokit.toml
         run: rokit install
       - name: Lint
-        run: selene games packages
+        run: selene games packages tools
       - name: Format check
-        run: stylua --check games packages
+        run: stylua --check games packages tools
       - name: Build both places
         run: |
           mkdir -p build

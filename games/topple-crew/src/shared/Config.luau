@@ -2,19 +2,23 @@
 
 local Config = {}
 
--- Soft minimal palette (see docs/games/topple-crew.md, "Look and feel").
+local Theme = require(script.Parent.Theme)
+
+-- Old colour names kept for the server's world-building code. New code should
+-- read Theme.colour roles (see docs/design-system.md).
+local colour = Theme.colour
 Config.COLOURS = table.freeze({
-	wood = Color3.fromHex("E9C99A"),
-	brick = Color3.fromHex("E88F7E"),
-	steel = Color3.fromHex("7D94B5"),
-	ground = Color3.fromHex("F4F1EA"),
-	target = Color3.fromHex("8FD6B4"),
-	cafe = Color3.fromHex("F6D776"),
-	accent = Color3.fromHex("FF6A3D"),
-	ink = Color3.fromHex("2B2D33"),
-	muted = Color3.fromHex("8A8F99"),
-	empty = Color3.fromHex("E3E0D9"),
-	card = Color3.fromHex("FFFFFF"),
+	wood = colour.wood,
+	brick = colour.brick,
+	steel = colour.steel,
+	ground = colour.ground,
+	target = colour.target,
+	cafe = colour.cafe,
+	accent = colour.primary,
+	ink = colour.text,
+	muted = colour.textMuted,
+	empty = colour.track,
+	card = colour.surface,
 })
 
 -- Round phases, stored in ReplicatedStorage's "Phase" attribute.
