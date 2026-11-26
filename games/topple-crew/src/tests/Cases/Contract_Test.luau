@@ -54,6 +54,53 @@ return function(t)
 		return { stars = n, cafeSafe = true }
 	end
 
+	-- A published build once lacked ProfileStore: PlayerData.new asserts, and that error killed
+	-- the whole round loop. Saving is a bonus, never a reason for the game not to run.
+	t.test("openStore falls back to memory when saving cannot start", function()
+		local store = Contract.openStore(function() end, function()
+			return {
+				new = function()
+					error("PlayerData needs ProfileStore")
+				end,
+			}
+		end)
+		expect.truthy(store)
+		expect.equal(store.get({}), nil) -- a working store: nobody loaded yet
+	end)
+
+	-- No PlayerData module in the place at all is the same: play, just do not save.
+	t.test("openStore falls back to memory when there is no PlayerData", function()
+		local store = Contract.openStore(function() end, function()
+			return nil
+		end)
+		expect.truthy(store)
+	end)
+
+	-- When saving works it is used as is, and told to start.
+	t.test("openStore uses and starts the saved store when it works", function()
+		local started, loadedCallback = false, nil
+		local saved = {
+			get = function() end,
+			onLoaded = function(callback)
+				loadedCallback = callback
+			end,
+			start = function()
+				started = true
+			end,
+		}
+		local callback = function() end
+		local store = Contract.openStore(callback, function()
+			return {
+				new = function()
+					return saved
+				end,
+			}
+		end)
+		expect.equal(store, saved)
+		expect.truthy(started)
+		expect.equal(loadedCallback, callback)
+	end)
+
 	-- Before anyone has played, the HUD sees a streak of 0 and nothing done.
 	t.test("beginRound publishes an empty state", function()
 		local contract, players = setup(1)

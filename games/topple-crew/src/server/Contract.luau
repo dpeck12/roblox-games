@@ -26,19 +26,32 @@ local Contract = {}
 -- progress with a blank save after a load failure). Without it, or in a Studio run
 -- without API access, progress lives in memory for the session. Swap this one
 -- function if saving moves to another package (issue #17).
-function Contract.openStore(onLoaded)
+-- Finds the PlayerData module in the place, or nil if the place does not have it.
+local function defaultPlayerDataLoader()
 	local packages = ServerStorage:FindFirstChild("Packages")
 	local module = packages and packages:FindFirstChild("PlayerData")
-	if module then
-		local ok, PlayerData = pcall(require, module)
-		if ok then
-			local store = PlayerData.new("ToppleCrew_v1", Progress.defaults())
-			store.onLoaded(onLoaded)
-			store.start()
-			return store
+	return module and require(module) or nil
+end
+
+-- `loadPlayerData` is a test seam (a function returning a PlayerData-like module, or nil).
+function Contract.openStore(onLoaded, loadPlayerData)
+	-- All of saving is in one pcall: a missing module, a missing ProfileStore (PlayerData asserts
+	-- on it) or any error while starting. Saving is a bonus: the game must run without it, with
+	-- progress in memory for the session, and say so in the log.
+	local ok, saved = pcall(function()
+		local PlayerData = (loadPlayerData or defaultPlayerDataLoader)()
+		if not PlayerData then
+			return nil
 		end
-		warn(`Contract: PlayerData failed to load, progress will not be saved ({PlayerData})`)
+		local store = PlayerData.new("ToppleCrew_v1", Progress.defaults())
+		store.onLoaded(onLoaded)
+		store.start()
+		return store
+	end)
+	if ok and saved then
+		return saved
 	end
+	warn(`Contract: progress will not be saved this session ({if ok then "no PlayerData in this place" else saved})`)
 
 	local sessions = {}
 	local function join(player)
