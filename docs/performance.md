@@ -10,7 +10,7 @@ Budgets come from [games/topple-crew.md](games/topple-crew.md). Measured 26 Nov 
 |---|---|---|---|
 | Blocks per site | about 300 | 181 to 262 blocks at the blast (277 parts at most, with café and target) | Within |
 | Moving blocks at once | about 300 | Peak 145 to 246 | Within |
-| Settle to under 50 moving within about 5 s | 5 s | 1.7 s Classic, 0.3 s Wide, 1.7 s Far, 2.3 s Protected, 1.7 s Skyline. **Tall: 8.5 s** (see below) | Tall misses |
+| Settle to under 50 moving within about 5 s | 5 s | 1.7 s Classic, 0.3 s Wide, 1.7 s Far, 2.3 s Protected, 1.7 s Skyline. Tall was 8.5 s, fixed (see below) | Within |
 | Particles per explosion | 40 | 40 per charge, so up to 120 for a 3-charge detonation, each living 0.4 to 0.8 s | Unclear, see below |
 | Server smoothness | no hitches | Heartbeat 60 Hz in every collapse (average 16.6 to 16.9 ms, 95th percentile 18.3 to 19.2 ms) | Within |
 | 60 fps on a mid-range phone | 60 fps | **Not measured** (needs a real phone) | Open |
@@ -35,7 +35,7 @@ From `SceneAnalysisService` on the client at the start of a round: **9,425 trian
 
 ## Findings
 
-1. **The Tall site's collapse runs to the 10 s cap.** The tower is down and still by 3 s, then one 86-block welded chunk keeps rocking in and out of "still" (it reads as moving 86 blocks at 3.8, 4.6, 5.1 to 5.4, 5.7 to 6.0, 6.4 and 8.5 s). The settle rule needs 1.5 s below 1 stud/s, which never holds, so `watchCollapse` ends on `MAX_COLLAPSE_SECONDS`. Players watch about 7 idle seconds before the results card. It is a time cost, not a frame cost. Tracked as an issue.
+1. **The Tall site's collapse ran to the 10 s cap (fixed, #24).** The tower was down and still by 3 s, then one 86-block welded chunk kept rocking in and out of "still" (moving 86 blocks at 3.8, 4.6, 5.1 to 5.4, 5.7 to 6.0, 6.4 and 8.5 s), so the settle rule (1.5 s below 1 stud/s) never held. Fix: a chunk now counts as at rest once it has stayed within 0.75 studs of where it was for 1.5 s, whatever its speed (`Demolition.newRestTracker`, 8 unit tests). The rocking is intermittent and did not recur in two later Tall runs, so a repro rig was built (`tools/settle-rig.luau`: a welded slab nudged every 0.7 s): **10.0 s before, 2.2 s after**, with the quiet control unchanged at 1.5 s. Replaying all six sites afterwards: collapse 3.1, 4.2, 2.1, 3.6, 4.0 and 3.9 s (no site slower than the audit), scores in the usual range.
 2. **The blast frame is the heaviest moment.** Server heartbeat spikes to 37 to 52 ms once, on the frame that destroys the blocks next to each charge, cuts welds and applies impulses (Classic, Tall, Protected, Skyline); Wide and Far stay under 25 ms. It is a single frame and the physics recovers straight away. Worth re-checking with 8 players, where one 50 ms server frame lands on everyone.
 3. **The particle budget needs a decision.** The doc says 40 particles per explosion. The code emits 40 per charge (`SPARKS = 40` in `Effects.luau`) and up to three charges blast together, so 120 in one burst. At 0.4 to 0.8 s each and a few hundred particles being trivial for phones either way, the practical answer is that this is fine; the doc should say "40 per charge".
 4. **Client frame time cannot be measured in Studio here.** The Studio client renders at about 15 fps even when idle (66.7 ms per frame idle, 67.3 ms during a collapse), so there is no signal about phones. Client memory in Studio (3.3 GB) is likewise Studio's, not the game's.

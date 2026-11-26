@@ -37,6 +37,8 @@ Tasks live on the GitHub Project board: https://github.com/users/dpeck12/project
 
 ## Session log
 
+- **2026-11-26 (#24 Tall settle):** Cause: the collapse ended only when every chunk's speed stayed under 1 stud/s for 1.5 s, and a big welded chunk can rock in place with bursts of speed, so it ran to the 10 s cap. Now a chunk is at rest once it stays within 0.75 studs for 1.5 s (`Demolition.newRestTracker`, tests written first and seen failing). The rocking is intermittent, so `tools/settle-rig.luau` reproduces it: 10.0 s before, 2.2 s after. All six sites replayed with no slower collapse. 51 unit tests pass. Studio place still unsaved and unpublished.
+
 - **2026-11-26 (#3 performance audit):** Played all six sites with 3 charges each. All within the block (181-262) and moving-block (peak 145-246) budgets; server heartbeat held 60 Hz in every collapse; scene is 9,425 triangles and 9 draw calls. Misses: the Tall site takes 8.5 s to settle (an 86-block chunk rocks until the 10 s cap; new bug issue), and the blast frame spikes the server to 37-52 ms once. Particle budget clarified to 40 per charge. Phone frame rate and 8-player load are not measurable here (Studio client renders at 15 fps idle; new `needs-human` issue). See `docs/performance.md`.
 
 - **2026-11-26 (#13 tap feedback):** Tapping now shows a ghost charge at once (replaced by the server's marker, 486 ms later on 3G), dims a charge being removed, says "All charges used" when full, and DETONATE responds at the press. Checked with real mouse clicks under the 3G preset; network knobs reset to 0 afterwards. Code is in the open Studio session only (not saved or published).

@@ -29,6 +29,7 @@ local CRUMBLE_DEPTH = 3.5 -- studs above a chunk's lowest point that break off o
 
 local SETTLED_SPEED = 1 -- studs/s: below this a block counts as still
 local SETTLED_SECONDS = 1.5
+local REST_RADIUS = 0.75 -- studs: a chunk that stays this close to where it was for SETTLED_SECONDS is at rest, however much it jitters
 local MAX_COLLAPSE_SECONDS = 10
 local OWNERSHIP_REFRESH_SECONDS = 0.5
 
@@ -177,8 +178,34 @@ function Demolition.detonate(site)
 	return positions
 end
 
+-- Decides when things have come to rest by how far they drift, not how fast
+-- they move. update(key, position, dt) returns true once `key` has stayed within
+-- `radius` studs of where it began waiting for `seconds`; leaving the radius
+-- restarts the wait. A big welded chunk can rock in place with bursts of speed
+-- while going nowhere (issue #24); judging by speed alone never lets it settle.
+function Demolition.newRestTracker(radius, seconds)
+	local state = setmetatable({}, { __mode = "k" }) -- [key] = { anchor, held }
+	local tracker = {}
+	function tracker:update(key, position, dt)
+		local entry = state[key]
+		if not entry then
+			state[key] = { anchor = position, held = 0 }
+			return false
+		end
+		if (position - entry.anchor).Magnitude <= radius then
+			entry.held += dt
+		else
+			entry.anchor = position
+			entry.held = 0
+		end
+		return entry.held >= seconds
+	end
+	return tracker
+end
+
 -- Runs physics checks until the site settles, then freezes it in place.
 function Demolition.watchCollapse(site)
+	local rest = Demolition.newRestTracker(REST_RADIUS, SETTLED_SECONDS)
 	local previousVelocity = {} -- [assembly root] = Vector3
 	local elapsed = 0
 	local stillFor = 0
@@ -209,7 +236,10 @@ function Demolition.watchCollapse(site)
 		local nextVelocity = {}
 		for root, chunk in chunks do
 			local velocity = root.AssemblyLinearVelocity
-			fastest = math.max(fastest, velocity.Magnitude)
+			-- A chunk that has stayed put for the settle time is at rest, even if it still twitches.
+			if not rest:update(root, root.AssemblyCenterOfMass, dt) then
+				fastest = math.max(fastest, velocity.Magnitude)
+			end
 			local before = previousVelocity[root]
 			if before and #chunk > 1 and (velocity - before).Magnitude > IMPACT_BREAK_SPEED then
 				local lowest = math.huge
