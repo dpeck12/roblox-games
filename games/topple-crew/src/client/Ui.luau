@@ -165,10 +165,11 @@ function Ui.mount(onDetonate, parent, onInvite)
 		Name = "Contract",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, SPACE.sm + SPACE.xs + 48 + SHADOW_OFFSET * 2 + SPACE.xs),
-		Size = UDim2.fromOffset(420, 30),
+		Size = UDim2.new(1, -SPACE.lg, 0, 30), -- a screen wide on a narrow phone, up to 420 on a wide one
 		Radius = UDim.new(Theme.radius.pill, 0),
 		Parent = gui,
 	})
+	new("UISizeConstraint", { MaxSize = Vector2.new(420, math.huge), Parent = contract })
 	contract.Visible = false
 	contract.GroupTransparency = 1
 	local contractText = label({

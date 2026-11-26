@@ -45,7 +45,7 @@ The list is `DEVICES` at the top of the runner. Names are the display names from
 | HD 1080 | 1919 x 1079 | Desktop |
 | Xbox One | 1919 x 1079 | Console (not a launch target; catches large-screen scaling) |
 
-Portrait runs only if `StarterGui.ScreenOrientation` allows it. Topple Crew is `LandscapeSensor`, so portrait is skipped. If that changes, the runner picks it up with no edit.
+Portrait runs only if `StarterGui.ScreenOrientation` allows it. Topple Crew is `Sensor` (both orientations, see [portrait.md](portrait.md)), so the runner checks every device in landscape and portrait. Desktop profiles cannot rotate and stay landscape (the simulator refuses; wrap that in the runner if it shows as an error).
 
 To add a device, add its name to `DEVICES`. To add a HUD state (a new panel, a new status line), add an entry to `STATES` that drives the real `Ui` api the way `init.client.luau` does, and a `settle` time if it animates.
 

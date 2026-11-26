@@ -26,6 +26,11 @@
         "$path": "src/server"
       }
     },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": "Sensor"
+      }
+    },
     "StarterPlayer": {
       "$properties": {
         "CharacterUseJumpPower": true,

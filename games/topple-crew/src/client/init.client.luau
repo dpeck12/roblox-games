@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Framing = require(ReplicatedStorage.Shared.Framing)
 local Effects = require(script.Effects)
 local Ui = require(script.Ui)
 
@@ -47,7 +48,7 @@ local function contractLine()
 	if done then
 		return `Daily contract done{streakText}`
 	end
-	return `Daily contract: {Config.CONTRACT_STARS} stars on {site}{streakText}`
+	return `Daily: {Config.CONTRACT_STARS} stars on {site}{streakText}` -- short, so it fits a phone held upright
 end
 
 -- The small line at the bottom of the results card.
@@ -212,10 +213,20 @@ blast.OnClientEvent:Connect(Effects.blast)
 
 -- Start each life zoomed out far enough to see the whole site. Forcing the
 -- minimum zoom for one frame moves the camera out, then players can zoom freely.
-local START_ZOOM = 60
+-- The distance depends on the screen: held upright, a phone shows far less width, so
+-- the camera starts further back to keep the target zone on screen (Framing, docs/portrait.md).
+local MIN_START_ZOOM = 60
 local function zoomOut()
+	local camera = Workspace.CurrentCamera
+	local size = camera.ViewportSize
+	local zoom = Framing.startZoom(
+		size.X / math.max(size.Y, 1),
+		camera.FieldOfView,
+		MIN_START_ZOOM,
+		player.CameraMaxZoomDistance
+	)
 	local normalMin = player.CameraMinZoomDistance
-	player.CameraMinZoomDistance = START_ZOOM
+	player.CameraMinZoomDistance = zoom
 	task.wait(0.1)
 	player.CameraMinZoomDistance = normalMin
 end
@@ -223,3 +234,16 @@ player.CharacterAdded:Connect(zoomOut)
 if player.Character then
 	task.spawn(zoomOut)
 end
+
+-- Turning the phone changes the aspect ratio: frame the site again (once things settle).
+local reframing = false
+Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+	if reframing then
+		return
+	end
+	reframing = true
+	task.delay(0.4, function()
+		reframing = false
+		zoomOut()
+	end)
+end)

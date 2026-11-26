@@ -26,12 +26,13 @@ Three kinds of check, all driven from Studio through the connector:
 | `Demolition_Test` | 11 | Star rules: target share, café damage, spare charge, boundaries, empty tower, height ignored |
 | `Progress_Test` | 13 | Daily contract rules: UTC day number, featured site cycle, streak start, extend, restart after a missed day, best stars |
 | `Contract_Test` | 10 | Who gets credit (planters only, today's site, enough stars, once a day), HUD attributes, late-loading data |
+| `Framing_Test` | 9 | Camera start zoom: landscape keeps 60, portrait zooms out, visible width covers the site, clamps |
 | `Rest_Test` | 8 | The rest tracker that ends a collapse: drift not speed, jitter counts as rest, leaving the radius restarts the wait |
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 9 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws |
 | `PlayerData_Test` | 12 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
 
-Total 90, all passing under Lune (63 on `main` plus the 27 daily-contract and invite tests; the new files reach Studio through Rojo, so run the suite there after connecting) (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
+Total 99, all passing under Lune (63 on `main` plus the 27 daily-contract and invite tests; the new files reach Studio through Rojo, so run the suite there after connecting) (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
 **Tests check the contract, not the code.** Expected values come from the design doc and comments (for example "more than 1 stud counts as damage, exactly 1 does not"). To prove they can fail, two scoring boundaries were broken on purpose (`>=` to `>` on the star share, `>` to `>=` on café movement); exactly the two boundary tests went red, then the code was restored. Do this again after adding tests for a new rule.
 

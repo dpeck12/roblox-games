@@ -19,7 +19,7 @@ Roblox ranks games partly on **play days per user** across day 1, days 2 to 7 an
 
 | Where | Text |
 |---|---|
-| Under the status chip while planning | `Daily contract: 2 stars on Skyline`, with ` · 3-day streak` when they have one; `Daily contract done · 3-day streak` once finished |
+| Under the status chip while planning | `Daily: 2 stars on Skyline`, with ` · 3-day streak` when they have one; `Daily contract done · 3-day streak` once finished |
 | Bottom line of the results card | `Daily: 2 stars on Skyline`; `Daily done · 3-day streak`; `Next site in a moment` if there is no daily site |
 | After finishing | The streak arrives a moment after the results, so the footer updates in place without replaying the stars |
 

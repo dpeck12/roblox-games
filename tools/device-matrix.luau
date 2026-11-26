@@ -66,7 +66,7 @@ local STATES = {
 			ui.setCharges(1, 3)
 			ui.setStatus("Plant more, or detonate")
 			ui.setDetonate("ready")
-			ui.setContract("Daily contract: 2 stars on Protected · 12-day streak") -- the longest text it will show
+			ui.setContract("Daily: 2 stars on Protected · 12-day streak") -- the longest text it will show
 		end,
 	},
 	{
