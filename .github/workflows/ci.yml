@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Rokit (pinned toolchain)
         run: |
-          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | sh
+          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
       - name: Install tools from rokit.toml
         run: rokit install
