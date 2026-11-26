@@ -65,9 +65,13 @@ A second 3G round with a different outcome (on target 0.275, previous round 0) s
 
 ### Findings
 
-1. **No immediate feedback on a tap.** The charge marker is made by the server, so on 3G there are about 0.45 s between a tap and anything happening on screen, and the same again for DETONATE. It works, but feels dead on a slow phone. Fix: show a local pulse or ghost marker on tap, replaced by the real one when confirmed. Tracked as an issue.
+1. **No immediate feedback on a tap (fixed, #13).** The charge marker is made by the server, so on 3G there were about 450 ms between a tap and anything on screen. Now a tap shows a ghost charge at once, a tap on an existing charge dims it at once, a tap with no charges left says "All charges used", and DETONATE changes the status to "Here we go…" and dims the button at once. Re-measured on 3G with real mouse clicks: ghost at the tap, real marker 486 ms later (the ghost is removed in the same instant); a remove-tap dims the marker immediately and the server removes it 466 ms later; DETONATE feedback at the press, countdown "Blast in 3…" 468 ms later. If the server disagrees, the ghost or dimmed marker times out after 1.2 s.
 2. **The countdown and results are safe under bad conditions.** Nothing to change.
 3. **A single 4G sample took 334 ms** against a 152 ms median: jitter, not loss. Expected at 4G jitter of 20 to 30 ms.
+
+### Driving the game with the mouse tool
+
+`user_mouse_input` coordinates are screen positions, which sit about 50 px above where `WorldToViewportPoint` puts a block (the Roblox top-bar inset). Do not compute the click from a block's viewport position: scan `camera:ScreenPointToRay` over a grid for a hit on a block with the `Role` attribute, and click that point. In a solo session the round detonates 5 s after the first plant, so plant-then-remove tests must finish inside that.
 
 ### Not tested
 

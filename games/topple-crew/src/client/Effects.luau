@@ -84,6 +84,53 @@ local function shake()
 	end)
 end
 
+-- Instant feedback for a tap, before the server confirms. The real marker is
+-- made by the server, so on a slow connection it can arrive half a second late.
+local PENDING_SECONDS = 1.2 -- give up on the server this long after the tap
+local MARKER_SIZE = 1.6 -- keep equal to Demolition's marker
+
+-- A ghost charge where you tapped. It goes away when the server's charge count
+-- changes (the real marker is there), or after PENDING_SECONDS if it never does.
+function Effects.pendingPlant(position)
+	local ghost = Instance.new("Part")
+	ghost.Name = "GhostCharge"
+	ghost.Shape = Enum.PartType.Ball
+	ghost.Anchored = true
+	ghost.CanCollide = false
+	ghost.CanQuery = false
+	ghost.CanTouch = false
+	ghost.CastShadow = false
+	ghost.Material = Enum.Material.Neon
+	ghost.Color = Config.COLOURS.accent
+	ghost.Size = Vector3.one * MARKER_SIZE * 1.4
+	ghost.Transparency = 0.45
+	ghost.Position = position
+	ghost.Parent = Workspace
+	TweenService:Create(
+		ghost,
+		TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+		{ Size = Vector3.one * MARKER_SIZE }
+	):Play()
+	local function clear()
+		if ghost.Parent then
+			ghost:Destroy()
+		end
+	end
+	ReplicatedStorage:GetAttributeChangedSignal(Config.ATTR.ChargesPlanted):Once(clear)
+	Debris:AddItem(ghost, PENDING_SECONDS)
+end
+
+-- Dims a charge marker you tapped to remove. The server destroys it when it
+-- agrees; if it never does, the marker comes back after PENDING_SECONDS.
+function Effects.pendingRemove(marker)
+	marker.Transparency = 0.75
+	task.delay(PENDING_SECONDS, function()
+		if marker.Parent then
+			marker.Transparency = 0
+		end
+	end)
+end
+
 function Effects.blast(positions)
 	for _, position in positions do
 		glow(position)

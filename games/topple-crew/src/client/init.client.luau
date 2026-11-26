@@ -27,11 +27,21 @@ local function get(attribute)
 	return ReplicatedStorage:GetAttribute(attribute)
 end
 
-local ui = Ui.mount(function()
+local render
+
+local ui
+ui = Ui.mount(function()
+	-- Respond at once; the server's countdown follows a moment later on a slow
+	-- connection. render() puts the real state back if nothing changes.
+	ui.setDetonate("disabled")
+	ui.setStatus("Here we go…")
+	task.delay(2, function()
+		render()
+	end)
 	detonate:FireServer()
 end)
 
-local function render()
+function render()
 	local phase = get(ATTR.Phase)
 	local planted = get(ATTR.ChargesPlanted) or 0
 	local max = get(ATTR.ChargesMax) or 0
@@ -66,6 +76,39 @@ for _, attribute in { ATTR.Phase, ATTR.ChargesPlanted, ATTR.ChargesMax, ATTR.Cou
 end
 render()
 
+-- The charge marker already on this block, if any. Markers sit on a block's
+-- surface, so one whose position is on the block's faces belongs to it.
+local function chargeOn(block)
+	local site = Workspace:FindFirstChild("Site")
+	if not site then
+		return nil
+	end
+	local half = block.Size / 2 + Vector3.one * 0.1
+	for _, child in site:GetChildren() do
+		if child.Name == "Charge" then
+			local offset = block.CFrame:PointToObjectSpace(child.Position)
+			if math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y and math.abs(offset.Z) <= half.Z then
+				return child
+			end
+		end
+	end
+	return nil
+end
+
+-- Show what the tap will do straight away, before the server answers. The
+-- server still decides: if it disagrees, the ghost or dimmed marker times out.
+local function showTapFeedback(block, position)
+	local existing = chargeOn(block)
+	if existing then
+		Effects.pendingRemove(existing)
+	elseif (get(ATTR.ChargesPlanted) or 0) >= (get(ATTR.ChargesMax) or 0) then
+		ui.setStatus("All charges used")
+		task.delay(1.8, render)
+	else
+		Effects.pendingPlant(position)
+	end
+end
+
 local function tryPlant(screenPosition)
 	if get(ATTR.Phase) ~= PHASE.Plan then
 		return
@@ -77,6 +120,7 @@ local function tryPlant(screenPosition)
 	params.FilterDescendantsInstances = { player.Character }
 	local hit = Workspace:Raycast(ray.Origin, ray.Direction * 1000, params)
 	if hit and hit.Instance:GetAttribute(Config.ROLE_ATTRIBUTE) then
+		showTapFeedback(hit.Instance, hit.Position)
 		plantCharge:FireServer(hit.Instance, hit.Position)
 	end
 end
