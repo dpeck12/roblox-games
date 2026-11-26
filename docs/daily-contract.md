@@ -60,7 +60,7 @@ That brings the game to 3 custom event names of the 100 allowed. See [analytics.
 
 ## Not checked
 
-- Saving across sessions for real (Studio has no DataStore access here): the load fails safely, but a save and reload has not been seen. Check on the published game.
+- Saving across sessions against a real DataStore (Studio has none): the same `PlayerData` and ProfileStore were checked saving and reloading in a Studio mock (see [testing.md](testing.md)), but the Topple Crew progress data itself has not been saved and reloaded on a published server.
 - The invite prompt itself, and the button appearing, on a real device.
 - A real 2-star finish on today's site by play (it scored 0 on Skyline in the performance audit); the path was driven through the real code instead.
 - Whether the contract changes behaviour: needs players and a week or two of data.

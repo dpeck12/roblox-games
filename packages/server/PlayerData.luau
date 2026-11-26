@@ -128,12 +128,20 @@ function PlayerData.new(storeName, defaults, deps)
 			return
 		end
 		loading[player] = true
-		local profile = store:StartSessionAsync(`{player.UserId}`, {
-			Cancel = function()
-				return not isPresent(player)
-			end,
-		})
+		-- ProfileStore returns nil when it gives up, but it THROWS if a session for this key is
+		-- already active on this server. Treat both as "no data": kick, never play unsaved.
+		local started, profile = pcall(function()
+			return store:StartSessionAsync(`{player.UserId}`, {
+				Cancel = function()
+					return not isPresent(player)
+				end,
+			})
+		end)
 		loading[player] = nil
+		if not started then
+			warn(`PlayerData: could not start a session for {player.Name}: {profile}`)
+			profile = nil
+		end
 
 		if profile == nil then
 			kick(player, KICK_NO_DATA) -- no-op if they already left

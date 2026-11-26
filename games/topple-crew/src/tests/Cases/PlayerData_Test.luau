@@ -192,6 +192,33 @@ return function(t)
 		expect.equal(api.get(player), nil)
 	end)
 
+	-- The real ProfileStore throws (not nil) if a session for the key is already active on this
+	-- server (seen in Studio, issue #29). That must not escape: the player is kicked like any
+	-- other load failure, and a later attempt is not blocked by a stuck "loading" flag.
+	t.test("a store that throws when starting a session kicks the player and can be retried", function()
+		local profile = newProfile({})
+		local failing = true
+		local store = { requests = 0 }
+		function store:StartSessionAsync()
+			self.requests += 1
+			if failing then
+				error("Profile is already loaded in this session")
+			end
+			return profile
+		end
+		local api = build({ profileStore = store })
+		local player = newPlayer(12)
+		api._load(player)
+		expect.truthy(player.kicked)
+		expect.equal(api.get(player), nil)
+		failing = false
+		player.kicked = nil
+		api._load(player) -- not blocked by the earlier failure
+		expect.equal(store.requests, 2)
+		expect.equal(player.kicked, nil)
+		expect.truthy(api.get(player))
+	end)
+
 	t.test("a player who leaves while loading gets their session released", function()
 		local profile = newProfile({})
 		local store = newStore(profile)

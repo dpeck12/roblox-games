@@ -30,9 +30,9 @@ Three kinds of check, all driven from Studio through the connector:
 | `Rest_Test` | 8 | The rest tracker that ends a collapse: drift not speed, jitter counts as rest, leaving the radius restarts the wait |
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 9 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws |
-| `PlayerData_Test` | 12 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
+| `PlayerData_Test` | 13 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
 
-Total 99, all passing under Lune (63 on `main` plus the 27 daily-contract and invite tests; the new files reach Studio through Rojo, so run the suite there after connecting) (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
+Total 100, all passing under Lune (63 on `main` plus the 27 daily-contract and invite tests; the new files reach Studio through Rojo, so run the suite there after connecting) (26 Nov 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
 **Tests check the contract, not the code.** Expected values come from the design doc and comments (for example "more than 1 stud counts as damage, exactly 1 does not"). To prove they can fail, two scoring boundaries were broken on purpose (`>=` to `>` on the star share, `>` to `>=` on café movement); exactly the two boundary tests went red, then the code was restored. Do this again after adding tests for a new rule.
 
@@ -87,3 +87,19 @@ A second 3G round with a different outcome (on target 0.275, previous round 0) s
 - **Two players.** Whether both clients see the results card at the same moment needs a Studio session with two clients (Test tab, Clients and Servers). One client cannot show a difference between two. Tracked as a `needs-human` issue.
 - Loss above 0.5%, and bandwidth limits: the simulator cannot do either.
 - Real mobile networks and real phones.
+
+## ProfileStore, checked for real in Studio (#29, 26 Nov 2026)
+
+`PlayerData` is tested with fakes under Lune; this is the check with the real module. Method: `rojo build games/practice-obby -o build/practice-obby.rbxl` (it contains the pinned ProfileStore 1.0.3 from `wally/ServerPackages` and the real `PlayerData`), open that file in a second Studio window (it is a build artifact, not the published place, so it is safe to edit), Play, drive it from the Server datamodel. Studio has no API access, so ProfileStore ran its in-memory mock ("Roblox API services unavailable - data will not be saved").
+
+| Check | Result |
+|---|---|
+| The game's own load at join | Real module loaded; player joined with stage 0; no errors |
+| Walking onto checkpoints 2 then 5 in the obby | Stage 2, then 5 |
+| Load defaults, change data, end the session (what leaving does), start a new session | Saved values came back (`stage = 7`, an extra key kept); releasing did not kick the player |
+| A key added to the defaults later | Filled in; the saved value was not overwritten |
+| Leave and rejoin straight away (new Player object, same user) | Loads at once with the saved value, no kick |
+| Second session for the same key on the same server | **Found a bug:** the real ProfileStore *throws* here, and `PlayerData.load` did not catch it, so the player was neither kicked nor given a session. Fixed (the error is caught, a warning is logged, the player is kicked like any other failed load) with a test written first. Re-checked with the real module: the duplicate is kicked, the first holder is untouched |
+
+**Not checkable here** (needs a published server, tracked as an issue): the one-time migration of old saves from a real DataStore, and a real session takeover between two servers (it depends on MessagingService and the DataStore). The Lune tests cover the logic of both with fakes.
+
