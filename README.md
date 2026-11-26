@@ -19,6 +19,8 @@ games/<name>/
   src/shared/            Modules both sides use (ReplicatedStorage)
 packages/
   server/                Server modules shared by every game (ServerStorage.Packages)
+packages/shared            Shared kit, client side: contrast, limits, UiAudit, framing (ReplicatedStorage.Kit; see docs/kit.md)
+packages/test              Shared test harness and the kit tests
 tools/                   Studio test runners (device matrix)
 docs/                    Setup, workflow, design system, display testing
 ```

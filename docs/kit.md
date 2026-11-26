@@ -52,6 +52,14 @@ Moving these would have meant guessing at a second game's needs, so they stay as
 - `Limits` are the floor for all games. Loosen one only with a written reason in the commit.
 - Do not move something in on speculation. Wait until a second game actually needs it; this extraction moved only what Topple Crew already proved and nothing else.
 
+## Checked in Studio (a build of this branch opened in a second window, not the published place)
+
+- The place has `ReplicatedStorage.Kit` (Contrast, Framing, Limits, UiAudit), `ScreenOrientation = Sensor` from the project file, and none of the old `Shared.UiAudit` or `Shared.Framing`; `Theme.min` is the kit's `Limits`.
+- Device matrix on the kit's `UiAudit`: 60 checks (5 devices, both orientations, 6 states), 0 failing; a deliberately broken HUD (30 px button, 10 px text) still caught `tap-size`, `text-size` and `text-fit`.
+- Play in portrait: the kit's `Framing` put the camera 97 studs back and 0 of 277 site parts were off screen. A full round ran: the kit's `AnalyticsKit` logged the 3 funnel steps and the `RoundScored` event, and the collapse used `RestTracker`. The settle rig gave 2.9 s for the rocking slab and 1.5 s for the control.
+- **Found and fixed by this check:** with ProfileStore missing (this build had no Wally install), `PlayerData.new` asserted and, because `Contract.openStore` only guarded the `require`, the whole round loop died. Start-up of saving is now one pcall with an in-memory fallback and a warning, with three tests written first. Not caused by the kit, but only a runtime check found it.
+- One Skyline collapse in that session took 11.1 s (the cap is 10 s); the next three rounds took 5.5, 4.0 and 2.3 s. The moved code is identical and the rig is healthy, so it looks like the intermittent rocking of #24 on another site, but that is a guess. Tracked as an issue.
+
 ## Checked
 
 - All 125 tests pass under Lune for Topple Crew, and the 33 kit tests pass against practice-obby. The 12 existing Analytics tests passed unchanged after the refactor, which is the evidence `AnalyticsKit` behaves as the old module did.
@@ -61,5 +69,5 @@ Moving these would have meant guessing at a second game's needs, so they stay as
 ## Not checked, or known gaps
 
 - `UiAudit` has no unit test of its own: it needs real GUI sizes. It is covered by the device matrix and by the deliberate-breakage check made when it was written.
-- Studio runtime: see the last section of this file for what was run in Studio.
+- Only the paths a Studio run exercised are runtime-checked (below). Not seen: a real phone, and the kit in a published place.
 - **The published place still holds the old pasted copies** (`ReplicatedStorage.Shared.UiAudit`, `Shared.Framing`, and the earlier Studio-only edits). Rojo adds the new `Kit` folder but does not remove scripts it does not know about; after the next sync, delete those two leftovers in Studio so nothing requires a stale copy.
