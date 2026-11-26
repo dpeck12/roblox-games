@@ -6,11 +6,11 @@ Written 26 Nov 2026 from a comparison of this repo with the stack Roblox develop
 
 | Tool | Decision | Board |
 |---|---|---|
-| Unit tests outside Studio (Lune, Jest-roblox) | Wanted. Studio tests exist (43); CI cannot run them yet | #15 |
+| Unit tests outside Studio (Lune, Jest-roblox) | **Done with Lune** (`tools/test`, 34 of 43 tests, in CI). Jest-roblox not needed | #15 |
 | Wally | Wanted, but only once a library needs it | #16 |
 | ProfileStore | Wanted before progression or purchases | #17 |
 | luau-lsp analyze in CI | Wanted | #18 |
-| Lune for repo scripts | Wanted; also unlocks #15 | #19 |
+| Lune for repo scripts | Installed and pinned; first script is `tools/test` | #19 |
 | Janitor, Promise, Signal | Not yet; adopt where code leaks or async hurts | #20 |
 | UI library (Fusion, react-lua) | **No** (see below) | #21 |
 | ECS (Matter, Jecs) | **No** (see below) | #22 |
@@ -22,10 +22,9 @@ Rojo, Rokit (rojo, selene, stylua pinned), luau-lsp in VS Code, CI that lints, f
 
 ## Blocked on tool trust
 
-Rokit asks you to trust each new tool before it installs. The items that need new tools (#15, #16, #18, #19) cannot start until these are trusted on this machine:
+Lune is trusted and pinned. Wally and luau-lsp still need trusting on this machine before #16 and #18 can start:
 
 ```
-rokit add lune-org/lune
 rokit add UpliftGames/wally
 rokit add JohnnyMorganz/luau-lsp
 ```

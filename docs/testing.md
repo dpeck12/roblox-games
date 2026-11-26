@@ -12,7 +12,11 @@ Three kinds of check, all driven from Studio through the connector:
 
 ## Unit tests
 
-**Run:** start Play, then in the **Server** datamodel run
+**Run without Studio (also what CI runs):** `lune run tools/test` from the repo root, with rojo and lune on PATH (`rokit install`). It builds the place, reads it with Lune and runs the same `RunUnitTest` and cases as Studio, then exits 1 on any failure. Pass a name to run one file (`lune run tools/test Demolition`). Services Lune lacks are stubs (`Players` is a fake with no-op events), so use the test seams below for anything else.
+
+**Studio only:** `Site_Test` (9 tests) is skipped under Lune, with a printed reason, because it builds real Parts and calls `SetNetworkOwner`. Under Lune that leaves 34 of the 43 tests; run `Site_Test` in Studio after changing `Site.luau`. Add a case to `STUDIO_ONLY` in `tools/test.luau` only when it truly needs the engine.
+
+**Run in Studio:** start Play, then in the **Server** datamodel run
 `require(game.ServerStorage.UnitTest.RunUnitTest)()`. Pass a name to run one file, for example `("Demolition")`. Results print as `[PASS]` / `[FAIL]` lines and a `[SUMMARY]` line; zero `[FAIL]` and `[TIMEOUT]` is a pass. Rojo puts the harness in `ServerStorage.UnitTest` (server only, never sent to players).
 
 | File | Tests | Covers |
