@@ -184,4 +184,47 @@ return function(t)
 		Analytics.inviteTapped(players[1])
 		Analytics.clock = nil
 	end)
+
+	-- Collapse-length buckets (issue #36): how long the physics took, so a collapse that ran to the
+	-- cap shows up in the data. Boundaries are the budget (about 5 s) and the 10 s cap.
+	t.test("collapseBucket sorts a collapse by length, and the cap wins", function()
+		expect.equal(Analytics.collapseBucket(2, false), "Under5")
+		expect.equal(Analytics.collapseBucket(4.99, false), "Under5")
+		expect.equal(Analytics.collapseBucket(5, false), "5to8")
+		expect.equal(Analytics.collapseBucket(7.99, false), "5to8")
+		expect.equal(Analytics.collapseBucket(8, false), "8to10")
+		expect.equal(Analytics.collapseBucket(9.9, false), "8to10")
+		expect.equal(Analytics.collapseBucket(3, true), "Cap") -- hitting the cap is what matters, not the number
+		expect.equal(Analytics.collapseBucket(10.1, true), "Cap")
+	end)
+
+	-- Roblox allows only three custom fields and RoundScored uses them all, so the duration is its own
+	-- event: CollapseTimed, once per ROUND (not per player), value = seconds, field 1 = site, field 2 = bucket.
+	t.test("collapseTimed logs one event per round with seconds, site and bucket", function()
+		local players, _, events = setup(3)
+		for _, p in players do
+			Analytics.playerJoined(p)
+		end
+		Analytics.collapseTimed("Skyline", 6.24, false)
+		expect.equal(#events, 1) -- three players in the server, one event
+		expect.equal(events[1].name, "CollapseTimed")
+		expect.near(events[1].value, 6.2, 1e-9) -- rounded to a tenth
+		expect.equal(events[1].fields[Enum.AnalyticsCustomFieldKeys.CustomField01.Name], "Skyline")
+		expect.equal(events[1].fields[Enum.AnalyticsCustomFieldKeys.CustomField02.Name], "5to8")
+	end)
+
+	-- A capped collapse is labelled Cap whatever its number says.
+	t.test("collapseTimed labels a capped collapse", function()
+		local players, _, events = setup(1)
+		Analytics.playerJoined(players[1])
+		Analytics.collapseTimed("Tall", 10.2, true)
+		expect.equal(events[1].fields[Enum.AnalyticsCustomFieldKeys.CustomField02.Name], "Cap")
+	end)
+
+	-- No player to attach it to (everyone left): nothing is logged and nothing errors.
+	t.test("collapseTimed with nobody in the server logs nothing", function()
+		local _, _, events = setup(0)
+		Analytics.collapseTimed("Tall", 4, false)
+		expect.equal(#events, 0)
+	end)
 end

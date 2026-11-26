@@ -182,6 +182,7 @@ function Demolition.detonate(site)
 end
 
 -- Runs physics checks until the site settles, then freezes it in place.
+-- Returns (seconds it took, true if it hit MAX_COLLAPSE_SECONDS).
 function Demolition.watchCollapse(site)
 	local rest = RestTracker.new(REST_RADIUS, SETTLED_SECONDS)
 	local previousVelocity = {} -- [assembly root] = Vector3
@@ -261,6 +262,9 @@ function Demolition.watchCollapse(site)
 			block.Anchored = true
 		end
 	end
+
+	-- How long it took, and whether it ran to the cap and was frozen mid-motion (issue #36).
+	return elapsed, elapsed >= MAX_COLLAPSE_SECONDS
 end
 
 -- Returns { stars, onTarget (0-1), cafeSafe, spare }.

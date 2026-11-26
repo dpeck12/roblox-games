@@ -40,6 +40,19 @@ From `SceneAnalysisService` on the client at the start of a round: **9,425 trian
 3. **The particle budget needs a decision.** The doc says 40 particles per explosion. The code emits 40 per charge (`SPARKS = 40` in `Effects.luau`) and up to three charges blast together, so 120 in one burst. At 0.4 to 0.8 s each and a few hundred particles being trivial for phones either way, the practical answer is that this is fine; the doc should say "40 per charge".
 4. **Client frame time cannot be measured in Studio here.** The Studio client renders at about 15 fps even when idle (66.7 ms per frame idle, 67.3 ms during a collapse), so there is no signal about phones. Client memory in Studio (3.3 GB) is likewise Studio's, not the game's.
 
+## Collapse length under real plans (#36, 26 Nov 2026)
+
+The 3-base-charge plan used in the audit is tidy. Real players plant anywhere, so the collapse was re-measured with a recorder that mirrors the settle logic frame by frame (scratch scripts in a throwaway Studio window, not in the repo), forcing every round to Skyline.
+
+| Plan | Samples | Collapse |
+|---|---|---|
+| 3 charges at the base nearest the target (the audit plan) | 12 | 3.7 to 5.2 s |
+| 3 charges on random blocks anywhere on the tower | 10 | 4.9 to 8.2 s (typically 7 to 8 when charges are high up) |
+
+None of the 22 reached the 10 s cap; the one 11.1 s Skyline round seen earlier has not recurred. What the timelines show: nothing is stuck or rocking. With high charges the big chunks settle almost at once, and single blocks flung at up to 108 studs/s keep sliding and bouncing for 5 to 6.5 s; when the big chunk lands it can crumble and launch more (one block left at 86 studs/s at the 5 s mark). The 1.5 s stillness requirement then adds on. That tail is real physics, and a heavier late crumble is a plausible route to the cap, so the 11.1 s round is most likely the upper tail of this distribution, but that is not proven.
+
+**What changed:** nothing in the settle rule. Shortening it would mean freezing blocks that are still flying (floating blocks) or removing them (changing scores). Instead, collapse length is now measured in production: `Demolition.watchCollapse` returns the seconds and whether it hit the cap, and Round logs a `CollapseTimed` event per round ([analytics.md](analytics.md)). If real play shows capped rounds are more than a rare event, the options are a debris grace period (end once the big chunks rest and only single blocks remain, then freeze those that are low and slow) or per-chunk settling, each with a test and a replay of all six sites.
+
 ## Not measured
 
 - Frame rate and memory on a real low-end phone (Roblox's built-in MicroProfiler and the performance stats on a device). `needs-human`, tracked as an issue.

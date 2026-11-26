@@ -157,7 +157,7 @@ function Round.start()
 
 		setPhase(PHASE.Collapse)
 		remotes.Blast:FireAllClients(Demolition.detonate(site))
-		Demolition.watchCollapse(site)
+		local collapseSeconds, collapseCapped = Demolition.watchCollapse(site)
 
 		local result = Demolition.score(site)
 		set(ATTR.Stars, result.stars)
@@ -166,6 +166,7 @@ function Round.start()
 		set(ATTR.Spare, result.spare)
 		setPhase(PHASE.Score)
 		Analytics.roundScored(site.name, result, planters)
+		Analytics.collapseTimed(site.name, collapseSeconds, collapseCapped)
 		contract.roundScored(site.name, result, planters)
 
 		task.wait(Tuning.get("RESULT_SECONDS"))

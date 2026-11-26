@@ -31,6 +31,7 @@ local STEPS = {
 local EVENT_ROUND_SCORED = "RoundScored"
 local EVENT_CONTRACT_COMPLETED = "ContractCompleted"
 local EVENT_INVITE_TAPPED = "InviteTapped"
+local EVENT_COLLAPSE_TIMED = "CollapseTimed"
 local INVITE_COOLDOWN_SECONDS = 5 -- one invite event per player per this long; the remote is client-triggered
 
 local kit = AnalyticsKit.new(Analytics, STEPS)
@@ -67,6 +68,34 @@ function Analytics.roundScored(siteName, result, planters)
 			if entry.roundsPlanted >= 2 then
 				kit.markStep(player, 4)
 			end
+		end
+	end
+end
+
+-- How long a collapse took to settle, as a label: under the 5 s budget, up to 8 s, up to the 10 s cap,
+-- or "Cap" if it ran to the cap and was frozen where it stood (issue #36).
+function Analytics.collapseBucket(seconds, capped)
+	if capped then
+		return "Cap"
+	elseif seconds < 5 then
+		return "Under5"
+	elseif seconds < 8 then
+		return "5to8"
+	end
+	return "8to10"
+end
+
+-- Call once per round with how long the collapse took (Demolition.watchCollapse). Logged once per round,
+-- not per player: Roblox gives only three custom fields and RoundScored uses them all, and a duration is a
+-- property of the round. Attached to the first player in the server; nothing is logged if there is none.
+function Analytics.collapseTimed(siteName, seconds, capped)
+	for _, player in kit.players():GetPlayers() do
+		if kit.entry(player) then
+			kit.logCustom(player, EVENT_COLLAPSE_TIMED, math.round(seconds * 10) / 10, {
+				[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = siteName,
+				[Enum.AnalyticsCustomFieldKeys.CustomField02.Name] = Analytics.collapseBucket(seconds, capped),
+			})
+			return
 		end
 	end
 end
