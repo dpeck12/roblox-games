@@ -53,3 +53,10 @@ ConfigService experiments enrol each **player** separately. These values are rou
 2. Add it to `SPEC` in `Tuning.luau` with a key, a range and `integer = true` if it must be whole.
 3. Read it with `Tuning.get("NAME")` on the server, once per round if the round loop uses it. Never read it from the client; send it as an attribute (see `ContractStars`).
 4. `Tuning_Test` checks that every entry exists in `Config`, has its default inside its range and has a unique key. Add the key to the table above.
+
+## Checked in Studio
+
+26 Nov 2026 (#34), a Play session's Server datamodel with the real ConfigService and `SetTestingValue`: 16 of 16 checks passed. With nothing set, the real `GetConfigAsync` returned the defaults with no warning. A valid value (`planSeconds` 15, `targetShareForStar` 0.25, `chargesPerSite` 5) was **not** applied until `Tuning.refresh()`, then was. A change made mid-round waited for the next refresh. Invalid values (2.5 charges, share 5, "two" stars) were ignored with exactly one warning each and did not warn again on the next refresh. A valid neighbour (`resultSeconds` 8) still applied, and clearing the testing values returned everything to the defaults. Nothing was left in the place.
+
+- **ConfigService only works on a server.** In Edit mode it throws "ConfigService is only available in the game server", and `Tuning` then falls back to the defaults with one warning (also confirmed). Test it in a Play session's Server datamodel.
+- **Not exercised in the engine:** the round loop and the HUD text (the `StarShare` and `ContractStars` attributes), because the open place does not have the current game code. The numbers they use are covered by the module checks above and by unit tests; confirm the full flow on the first publish.
