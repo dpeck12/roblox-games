@@ -49,7 +49,14 @@ Made through the Studio connector; **drafts for Dan to approve, nothing uploaded
 
 **How the hero shot was made, so it can be repeated:** the capture tool returns several seconds late, so the topple was missed three times (it caught the results card). What worked: set the device to HD 1080 in the simulator (renders 1920 x 1079), run a round with the three base charges, set the camera to a fixed side-on position with the HUD and avatar hidden, and have the server call `RunService:Pause()` 1.6 s after the collapse starts (with gravity lowered to 40 for the collapse so the topple lasts longer). With the simulation frozen the screenshot cannot miss, and the camera can be re-aimed and re-shot at the same instant. `RunService:Run()` resumes.
 
-**Uploaded to Roblox, not yet attached (26 Nov 2026, with Dan's yes):** both images are Image assets owned by Dan, set to Open Use and approved by moderation: the thumbnail is `assets/115856286965076` and the icon is `assets/105631813686642`. Attaching them (the place's `icon` and `previews` fields, `PATCH /assets/v1/assets/72333323853992`) failed: the endpoint needs a multipart form, and the Studio connector only sends one when a real asset file is attached, which for a Place would be read as new place content, so that was not attempted. The place currently still has no icon and no thumbnails. **To finish, in Creator Hub:** the experience, Places, the start place, upload `docs/store/icon-draft-512.jpg` as the Icon and `docs/store/thumbnail-1-topple-1920x1080.jpg` as a Thumbnail (alt text: "A tower mid-topple, falling onto a mint target zone with blocks flying"). The two uploaded assets are harmless and can be left or deleted.
+**Live on the experience (26 Nov 2026, with Dan's yes).** The icon and the detail-page thumbnail were added through Creator Hub in Dan's logged-in Chrome (the Open Cloud route could not attach them, see below), then read back through the assets API and checked for moderation:
+
+| What | Where | Asset | Moderation |
+|---|---|---|---|
+| Icon | Place icon | `assets/70623473426657` (Roblox's hosted copy of `icon-draft-512.jpg`) | Approved |
+| Thumbnail 1 | Experience Detail Page, the only entry in `previews` | `assets/84972237410675` (`thumbnail-1-topple-1920x1080.jpg`) | Approved |
+
+The Home Page tab (thumbnail personalization) was **deliberately left empty**: Roblox says it starts only with two or more thumbnails and begins its own statistics, so it should be set up once the charge and café shots exist. Earlier Open Cloud uploads of the same two images exist as unattached assets (`115856286965076` thumbnail, `105631813686642` icon); they are harmless and can be ignored. Attaching through Open Cloud failed because the Update Asset PATCH needs a multipart form and the Studio connector only sends one when a real asset file is attached.
 
 **Still missing:**
 - **Thumbnail 3** (the saved café with players) and a **better thumbnail 2** with the charges visible. The same pause trick was tried for the charge close-up but the capture ignored the scripted camera and the round was not actually frozen when the camera was set during planning (the HUD advanced to "Blast in 1…"), so it was dropped. The café is not in the topple frame because it sits behind the tower.
@@ -63,6 +70,6 @@ The seven keys from [tuning.md](tuning.md) are **staged as a draft** at their cu
 
 ## Open
 
-- Check the title is free on Roblox (#28; the description is live), and take the thumbnails and icon (#7).
+- Check the title is free on Roblox (#28; the description, icon and first thumbnail are live), and take the second and third thumbnails (#7).
 - Under-16 audience deferred (#8).
 - Real-phone and two-player checks (#9, #14, #25).

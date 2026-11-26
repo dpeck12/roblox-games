@@ -37,6 +37,8 @@ Tasks live on the GitHub Project board: https://github.com/users/dpeck12/project
 
 ## Session log
 
+- **2026-11-26 (icon and thumbnail live):** With Dan's yes, added the 512 icon and the hero thumbnail through Creator Hub in his logged-in Chrome (Places, Icon and Thumbnails pages), verified through the assets API (icon `70623473426657`, one preview `84972237410675`, both moderation-approved). Home Page personalization left empty until there are 2+ thumbnails. See `docs/store-listing.md`.
+
 - **2026-11-26 (thumbnail upload):** With Dan's yes and the approved upload folder, uploaded the hero thumbnail (asset 115856286965076) and icon (105631813686642) as Open Use images; both moderation-approved. Attaching them to the place failed: the Update Asset PATCH needs a multipart form and the connector only sends one with a real asset file. The place still has no icon or thumbnails; Dan to upload the two files in Creator Hub (steps in `docs/store-listing.md`).
 
 - **2026-11-26 (thumbnails, second attempt):** Got a hero shot by pausing the simulation (`RunService:Pause()`) 1.6 s into a slow-gravity collapse and photographing the frozen frame: `docs/store/thumbnail-1-topple-1920x1080.jpg` (upscaled from 1383x778) and a 512 icon draft. Planning-view charge close-up and the cafe shot are still missing. Drafts only, nothing uploaded; Dan to approve. See `docs/store-listing.md`.
