@@ -10,9 +10,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local C = Config.COLOURS
 
+local TARGET_RIM = 0.8 -- studs: how wide the target's edge ring is
 local TOWER_BLOCK = 3 -- studs
 local TOWER_BAND = 4 -- layers per colour band
 
@@ -245,20 +247,27 @@ function Site.build(previous, index)
 		site.cafeStart[block] = block.Position
 	end
 
-	local target = Instance.new("Part")
-	target.Name = "TargetZone"
-	target.Shape = Enum.PartType.Cylinder
-	target.Anchored = true
-	target.CanCollide = false
-	target.CanQuery = false
-	target.CanTouch = false
-	target.CastShadow = false
-	target.Size = Vector3.new(0.2, layout.targetRadius * 2, layout.targetRadius * 2)
-	target.CFrame = CFrame.new(layout.targetCentre + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	target.Color = C.target
-	target.Material = Enum.Material.SmoothPlastic
-	target.Transparency = 0.25
-	target.Parent = folder
+	-- The target: a ring in the edge colour whose outer edge is exactly the scoring radius, with the softer fill
+	-- sitting on top of it. The fill alone was 1.35:1 against the ground, so the one thing a player aims at was
+	-- nearly invisible; the ring is 3.8:1 (docs/design-system.md, world legibility).
+	local function disc(name, radius, height, colour)
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Shape = Enum.PartType.Cylinder
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Size = Vector3.new(0.2, radius * 2, radius * 2)
+		part.CFrame = CFrame.new(layout.targetCentre + Vector3.new(0, height, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		part.Color = colour
+		part.Material = Enum.Material.SmoothPlastic
+		part.Parent = folder
+		return part
+	end
+	disc("TargetZone", layout.targetRadius, 0.05, Theme.colour.targetEdge)
+	disc("TargetFill", layout.targetRadius - TARGET_RIM, 0.07, Theme.colour.target)
 
 	folder.Parent = Workspace
 

@@ -19,10 +19,20 @@ local BOLD = Font.new(FONT_FAMILY, Enum.FontWeight.Bold)
 local MEDIUM = Font.new(FONT_FAMILY, Enum.FontWeight.Medium)
 local TEXT_SIZE = Theme.textSize
 
-local QUICK = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local POP = TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local function tweenInfo(motion)
+	return TweenInfo.new(motion.time, motion.style, motion.direction)
+end
+local QUICK = tweenInfo(Theme.motion.quick)
+local POP = tweenInfo(Theme.motion.pop)
+local PULSE = TweenInfo.new(
+	Theme.motion.pulse.time,
+	Theme.motion.pulse.style,
+	Theme.motion.pulse.direction,
+	-1, -- repeat for ever
+	true -- and back
+)
 
-local SHADOW_OFFSET = 4
+local SHADOW_OFFSET = Theme.elevation.offset
 local SPACE = Theme.space
 local TIP_HEIGHT = 36 -- two lines of caption text on the results card
 
@@ -79,7 +89,7 @@ local function card(props)
 		Position = UDim2.fromOffset(0, SHADOW_OFFSET),
 		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
 		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.88,
+		BackgroundTransparency = Theme.elevation.shadowTransparency,
 		ZIndex = 1,
 		Parent = group,
 	}, { corner(props.Radius) })
@@ -117,8 +127,9 @@ function Ui.mount(onDetonate, parent, onInvite)
 		Name = "Hud",
 		ResetOnSpawn = false,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		-- Keep the HUD out of notches, rounded corners and home bars.
-		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		-- Keep the HUD out of notches, rounded corners and home bars, and out from under Roblox's own top bar
+		-- (menu, chat, headset): DeviceSafeInsets alone let the status chip slide under it on narrow screens.
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
 		Parent = parent or Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
 
@@ -373,11 +384,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 	local pulseTween = nil
 	function api.setDetonatePulse(on)
 		if on and not pulseTween then
-			pulseTween = TweenService:Create(
-				pulseScale,
-				TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-				{ Scale = 1.08 }
-			)
+			pulseTween = TweenService:Create(pulseScale, PULSE, { Scale = 1.08 })
 			pulseTween:Play()
 		elseif not on and pulseTween then
 			pulseTween:Cancel()
@@ -394,7 +401,11 @@ function Ui.mount(onDetonate, parent, onInvite)
 			fade(detonate, false)
 		else
 			detonate.Visible = true
-			TweenService:Create(detonate, QUICK, { GroupTransparency = if detonateEnabled then 0 else 0.55 }):Play()
+			-- A disabled DETONATE is grey with its normal dark label, not a faded orange: the faded one put
+			-- the label at 1.6:1 against its background and the player could not read what the button was.
+			detonate.GroupTransparency = 0
+			TweenService:Create(button, QUICK, { BackgroundColor3 = if detonateEnabled then C.primary else C.disabled })
+				:Play()
 		end
 	end
 

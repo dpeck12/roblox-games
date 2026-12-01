@@ -36,5 +36,33 @@ return function(t)
 		expect.throws(function()
 			Theme.colour.primary = Color3.new(0, 0, 0)
 		end)
+		expect.throws(function()
+			Theme.motion.quick.time = 5
+		end)
+	end)
+
+	-- Motion is a token too: every UI change animates in 0.15 to 0.25 s (docs/design-system.md), the
+	-- attention pulse is slower, and nothing may be so long that it makes the HUD feel sluggish.
+	t.test("motion tokens are in range", function()
+		for _, name in { "quick", "pop" } do
+			local motion = Theme.motion[name]
+			expect.truthy(motion.time >= 0.15 and motion.time <= 0.25, name)
+		end
+		expect.truthy(Theme.motion.pulse.time >= 0.4 and Theme.motion.pulse.time <= 1)
+		for name, motion in Theme.motion do
+			expect.truthy(motion.style and motion.direction, name)
+		end
+	end)
+
+	t.test("elevation tokens exist and the shadow is soft", function()
+		expect.truthy(Theme.elevation.offset >= 2 and Theme.elevation.offset <= 8)
+		expect.truthy(Theme.elevation.shadowTransparency >= 0.8 and Theme.elevation.shadowTransparency < 1)
+	end)
+
+	-- Disabled controls get their own colour, not a faded copy of the enabled one: fading the orange
+	-- DETONATE to 45% opacity made its label 1.6:1 against it.
+	t.test("the disabled colour is not just a faded primary", function()
+		expect.truthy(Theme.colour.disabled ~= Theme.colour.primary)
+		expect.truthy(Theme.contrast(Theme.colour.text, Theme.colour.disabled) >= Theme.min.contrast)
 	end)
 end

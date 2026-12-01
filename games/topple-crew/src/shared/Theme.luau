@@ -22,6 +22,7 @@ Theme.colour = table.freeze({
 	primary = Color3.fromHex("FF6A3D"), -- the one bright colour: DETONATE, charges, stars
 	onPrimary = Color3.fromHex("2B2D33"), -- label on primary; white on this orange is only 2.8:1
 	track = Color3.fromHex("E3E0D9"), -- empty dots and stars (decorative, exempt from contrast)
+	disabled = Color3.fromHex("E3E0D9"), -- a control that cannot be used now; its label is `text` (10:1), not a faded one
 	-- World materials
 	wood = Color3.fromHex("E9C99A"),
 	brick = Color3.fromHex("E88F7E"),
@@ -29,6 +30,9 @@ Theme.colour = table.freeze({
 	ground = Color3.fromHex("F4F1EA"),
 	target = Color3.fromHex("8FD6B4"),
 	cafe = Color3.fromHex("F6D776"),
+	-- World effects and edges
+	targetEdge = Color3.fromHex("1F8A68"), -- the ring around the target zone: 3.8:1 on the ground, the thing you aim at
+	dust = Color3.fromHex("C4BDB0"), -- dust clouds: warm grey, visible on the pale ground (the ground colour itself vanishes)
 })
 
 -- Type scale in Roblox UI pixels. Nothing a player must read is below `caption`.
@@ -45,6 +49,20 @@ Theme.space = table.freeze({
 	sm = 8,
 	md = 14,
 	lg = 24,
+})
+
+-- Motion: how long and how each kind of UI change animates. Quick for changes, pop for things arriving,
+-- pulse for "press this" (slow, repeating). Build a TweenInfo from these, never write durations in UI code.
+Theme.motion = table.freeze({
+	quick = table.freeze({ time = 0.2, style = Enum.EasingStyle.Quad, direction = Enum.EasingDirection.Out }),
+	pop = table.freeze({ time = 0.25, style = Enum.EasingStyle.Back, direction = Enum.EasingDirection.Out }),
+	pulse = table.freeze({ time = 0.6, style = Enum.EasingStyle.Sine, direction = Enum.EasingDirection.InOut }),
+})
+
+-- Elevation: cards sit on a soft shadow, offset down by this many pixels at this transparency.
+Theme.elevation = table.freeze({
+	offset = 4,
+	shadowTransparency = 0.88,
 })
 
 Theme.radius = table.freeze({
@@ -65,6 +83,14 @@ Theme.pairs = table.freeze({
 	{ "textMuted", "surface", Theme.min.contrast },
 	{ "onPrimary", "primary", Theme.min.contrast },
 	{ "text", "ground", Theme.min.contrast },
+	-- A disabled control must still be readable: its label is the only thing saying what it is.
+	{ "text", "disabled", Theme.min.contrast },
+	-- Things in the world a player must see (3:1 is the floor for non-text graphics). The target ring is what
+	-- you aim at; dust and the café are held to a lower bar because they are shaded and moving or shaped.
+	{ "targetEdge", "ground", 3 },
+	{ "dust", "ground", 1.5 },
+	{ "brick", "ground", 2 },
+	{ "steel", "ground", 2.5 },
 })
 
 function Theme.checkTheme()

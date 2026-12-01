@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Framing = require(ReplicatedStorage.Kit.Framing)
 local Guide = require(ReplicatedStorage.Shared.Guide)
+local Theme = require(ReplicatedStorage.Shared.Theme)
 local Effects = require(script.Effects)
 local Sfx = require(script.Sfx)
 local Ui = require(script.Ui)
@@ -120,9 +121,10 @@ local function showGuideBlocks(count)
 		highlight.FillTransparency = 0.5
 		highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		highlight.Parent = block
+		local pulse = Theme.motion.pulse
 		TweenService:Create(
 			highlight,
-			TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			TweenInfo.new(pulse.time, pulse.style, pulse.direction, -1, true),
 			{ FillTransparency = 0.15 }
 		):Play()
 		table.insert(guideHighlights, highlight)

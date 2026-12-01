@@ -58,8 +58,7 @@ local function sparks(position, count)
 	Debris:AddItem(holder, 1.5)
 end
 
--- The ground's warm off-white, darkened a little: the exact ground colour would vanish against the ground.
-local DUST_COLOUR = Theme.colour.ground:Lerp(Color3.new(0.5, 0.45, 0.4), 0.4)
+local DUST_COLOUR = Theme.colour.dust -- a token: the ground's own colour would vanish against the ground
 
 -- A soft cloud that rises and thins out, warm grey so it reads as dust and not smoke.
 -- Part of the same particle budget as the sparks (FxPlan), so a blast is bigger without costing more.

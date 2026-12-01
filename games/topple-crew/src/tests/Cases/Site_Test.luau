@@ -42,6 +42,50 @@ return function(t)
 		end
 	end)
 
+	-- #44: Wide was 18 studs wide and 24 tall, collapsed in place and scored 0% under every plan. A tower
+	-- has to be at least twice as tall as it is wide to tip towards the target.
+	for i = 1, Site.count() do
+		t.test(`site {i}'s tower is tall enough to tip`, function()
+			local site = build(i)
+			local ok, err = pcall(function()
+				local minX, maxX, minY, maxY = math.huge, -math.huge, math.huge, -math.huge
+				for _, block in site.towerBlocks do
+					local half = block.Size.X / 2
+					minX = math.min(minX, block.Position.X - half)
+					maxX = math.max(maxX, block.Position.X + half)
+					minY = math.min(minY, block.Position.Y - half)
+					maxY = math.max(maxY, block.Position.Y + half)
+				end
+				expect.truthy((maxY - minY) >= 2 * (maxX - minX), `{site.name}: {maxY - minY} tall, {maxX - minX} wide`)
+			end)
+			site.folder:Destroy()
+			if not ok then
+				error(err, 0)
+			end
+		end)
+
+		-- The target ring: its outer edge is the scoring boundary (a block counts if it is within the
+		-- radius), and it must be a visible edge (design-system rule: targetEdge is 3:1 against the ground).
+		t.test(`site {i}'s target has a ring at the scoring edge and a fill inside it`, function()
+			local Theme = require(game:GetService("ReplicatedStorage").Shared.Theme)
+			local site = build(i)
+			local ok, err = pcall(function()
+				local ring = site.folder:FindFirstChild("TargetZone")
+				local fill = site.folder:FindFirstChild("TargetFill")
+				expect.truthy(ring and fill)
+				expect.near(ring.Size.Y, site.target.radius * 2, 1e-6) -- the ring's outer edge is the scoring radius
+				expect.truthy(fill.Size.Y < ring.Size.Y)
+				expect.equal(ring.Color, Theme.colour.targetEdge)
+				expect.equal(fill.Color, Theme.colour.target)
+				expect.truthy(fill.CFrame.Position.Y > ring.CFrame.Position.Y) -- the fill sits on top of the ring, not under it
+			end)
+			site.folder:Destroy()
+			if not ok then
+				error(err, 0)
+			end
+		end)
+	end
+
 	for i = 1, Site.count() do
 		-- Each site holds the same promises: in budget, tagged, a target on the ground.
 		t.test(`site {i} is within budget and well formed`, function()

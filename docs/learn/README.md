@@ -13,6 +13,7 @@ Written 2026-12-01. Roblox changes often; re-check before relying on a limit, ra
 | 05 | [UI, input and mobile](05-ui-input-and-mobile.md) | HUD, touch, orientation |
 | 06 | [Tooling and testing](06-tooling-and-testing.md) | Rojo, Lune, Studio connector |
 | 07 | [What Claude can test](07-what-claude-can-test.md) | Deciding what needs a person |
+| - | [Design system](../design-system.md), [Feel](../feel.md), [Visual review](../visual-review.md) | Changing how the game looks, sounds or feels |
 | 10 | [Discovery and recommendation](10-discovery-and-recommendation.md) | Thumbnails, ranking, audience |
 | 11 | [Monetization and economy](11-monetization-and-economy.md) | Passes, products, DevEx |
 | 12 | [Analytics and experiments](12-analytics-and-experiments.md) | Reading numbers, A/B tests |

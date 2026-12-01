@@ -21,9 +21,14 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 | `onPrimary` | `#2B2D33` | Label on `primary` |
 | `track` | `#E3E0D9` | Empty dots and stars. Decorative, exempt from contrast |
 | `wood` `brick` `steel` | `#E9C99A` `#E88F7E` `#7D94B5` | Block materials: breaks easily, heavy, never breaks |
-| `ground` `target` `cafe` | `#F4F1EA` `#8FD6B4` `#F6D776` | Ground, target zone, protected building |
+| `ground` `target` `cafe` | `#F4F1EA` `#8FD6B4` `#F6D776` | Ground, target zone fill, protected building |
+| `disabled` | `#E3E0D9` | A control that cannot be used now. Its label stays `text` (10:1); it is never a faded `primary` |
+| `targetEdge` | `#1F8A68` | The ring at the target's scoring edge, 3.8:1 on the ground |
+| `dust` | `#C4BDB0` | Dust clouds. The ground's own colour would vanish against the ground |
 
 **Found by the checks:** white on the orange `primary` is 2.85:1, so the DETONATE label is now dark (`onPrimary`, 4.8:1). The old muted grey `#8A8F99` was about 3.3:1 on white and is now `#6B7280`. Both would have passed by eye.
+
+**Found on 1 Dec 2026 (numbers, then a screenshot of the HUD):** the target zone fill was 1.35:1 against the ground, so the one thing a player aims at was nearly invisible (now a 3.8:1 ring at the scoring edge, with the fill inside it); the disabled DETONATE was the orange faded to 45%, which put its label at 1.62:1 (now grey with the normal dark label, 10:1); and Roblox's own top bar (menu, chat, headset) covered the left of the status chip on a narrow window, because `ScreenInsets` was `DeviceSafeInsets` (now `CoreUISafeInsets`). The café is 1.25:1 against the ground and is still open (see the end of this page).
 
 ## Type, space, shape
 
@@ -32,7 +37,8 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 | `Theme.textSize` | title 28, heading 22, body 18, caption 14 (px). One font, `BuilderSans`, Bold and Medium only |
 | `Theme.space` | xs 4, sm 8, md 14, lg 24 |
 | `Theme.radius` | card 20, pill fully round |
-| Motion | 0.15 to 0.25 s ease-out; stars pop in one at a time |
+| `Theme.motion` | `quick` 0.2 s Quad out (changes), `pop` 0.25 s Back out (things arriving, stars one at a time), `pulse` 0.6 s Sine in-out, repeating ("press this"). Build a `TweenInfo` from these; never write a duration in UI code |
+| `Theme.elevation` | Cards sit on a soft shadow: offset 4 px, 88% transparent |
 
 ## Hard minimums (`Theme.min` is the kit's `Limits`, shared by every game; enforced by [UiAudit](display-testing.md), see [kit.md](kit.md))
 
@@ -53,9 +59,36 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 5. Meaning is never colour alone: pair colour with text, an icon or a shape (the café is also a different shape, DETONATE is also labelled).
 6. World parts: `SmoothPlastic`, no textures or meshes in the prototype, colours from the material roles.
 
+## World legibility
+
+Things in the world a player must see are held to a contrast floor against the ground, checked in `Theme.pairs` (the unit test `the shipped theme has no contrast failures` fails if one is broken):
+
+| Thing | Floor | Why |
+|---|---|---|
+| Target ring (`targetEdge`) | 3:1 | 3:1 is the floor for non-text graphics; it is what you aim at |
+| `steel`, `brick` | 2.5:1, 2:1 | The materials you plant on |
+| `dust` | 1.5:1 | Shaded and moving, so a lower bar; the ground's own colour would be 1:1 |
+| `text` on `ground` and on `disabled` | 4.5:1 | Anything readable |
+
+A tower must be at least twice as tall as it is wide, or it collapses in place and nobody can win the site (`Site_Test`, found on Wide in #44).
+
+## Effects, sound and feel
+
+How big the blast effects are, and how many particles they may use, is `FxPlan` (at most 40 particles per charge and 120 per blast; flash-free; shake and field-of-view punch scale with charges). Which sound plays for what, and where each id comes from, is `SfxPlan` ([sound.md](sound.md)). The rules for making the game feel good are in [feel.md](feel.md).
+
+## Safe areas
+
+Roblox draws its own top bar over a game. HUD `ScreenGui`s use `ScreenInsets = CoreUISafeInsets`, which keeps content clear of that bar and of notches and home bars. A HUD element that is not inside the safe area can be covered on some phones, so the device matrix checks the layout on nine devices in both orientations. The device simulator does not draw the real top bar, so a final look on a real phone is still worth ten minutes ([learn/07-what-claude-can-test.md](learn/07-what-claude-can-test.md)).
+
+## Looking at it
+
+Numbers say a screen is legal and readable; they do not say it looks good. Use [visual-review.md](visual-review.md): four scores (hierarchy, depth, cohesion, polish) from real screenshots, each with a line of evidence. Screenshots through the Studio connector sometimes stop refreshing the 3D view (the HUD stays, the world is frozen or blank; seen 1 Dec 2026), so check that two captures differ before trusting them.
+
 ## Not yet covered
 
-- **Thumbnail and icon rules** (the game's icon and 3 or more thumbnails drive clicks on Roblox; the browser-games repo found cover art drives plays on itch). Needs a size, a text-size and a look-alike check against other games.
+- **The café's legibility.** Butter yellow on the ground is 1.25:1, and yellow cannot reach a useful ratio on a pale ground without turning orange. Needs a marker, not a colour change: a "keep clear" ring or outline like the target's, checked by looking at it.
+- **A visual review of the world.** Never done: the world has not been scored with [visual-review.md](visual-review.md) because the screenshots stopped refreshing. The ground, sky and haze look nearly white at the far camera distance (the camera starts about 100 studs from the tower), which may hide the tower; unverified.
+- **Thumbnail and icon rules** (the game's icon and 3 or more thumbnails drive clicks on Roblox). Needs a size, a text-size and a look-alike check against other games.
 - **Material distinctness for colour-blind players.** Wood, brick and steel are told apart by hue and lightness; not checked under colour-blind simulation.
-- **World and character art rules** (scale, silhouette, outline), which matter for agent-made art.
+- **Character and world art rules** (scale, silhouette, outline). The player avatar is the Roblox default and has no role in the look.
 - **A second look.** One theme only for now.
