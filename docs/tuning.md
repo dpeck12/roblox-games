@@ -29,7 +29,7 @@ Seven numbers can be changed on live servers without publishing a new version, u
 ## Change a value
 
 1. Creator Hub, the experience, Configs: add or edit the key from the table. It stays a draft until you publish.
-2. Publish. Running servers get it within about 5 minutes, and apply it at their next round.
+2. Publish. Running servers get it after a refresh, which Roblox's configs page says takes about 15 seconds to 1 minute (checked 2026-12-01; this page said 5 minutes before), and apply it at their next round.
 3. Watch `RoundScored` in [analytics.md](analytics.md): average stars by site (CustomField01) and the `Watched` share. Change one value at a time so you can tell what moved the numbers.
 4. To undo, delete the key (back to the default) or roll back to the earlier revision.
 
