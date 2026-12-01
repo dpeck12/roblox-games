@@ -59,6 +59,7 @@ Config.REMOTES = table.freeze({
 	Detonate = "Detonate", -- client -> server
 	Blast = "Blast", -- server -> clients: ({Vector3}) for effects
 	Invite = "Invite", -- client -> server: the player opened the friend-invite prompt (analytics only)
+	Impact = "Impact", -- server -> clients: (Vector3) a chunk of the tower hit the ground hard, for a dust puff
 })
 
 -- Defaults for the tuning numbers below. server/Tuning.luau can override them live from

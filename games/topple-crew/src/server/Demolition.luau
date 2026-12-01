@@ -13,6 +13,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FxPlan = require(ReplicatedStorage.Shared.FxPlan)
 local RestTracker = require(ServerStorage.Packages.RestTracker)
 local Tuning = require(script.Parent.Tuning)
 
@@ -29,6 +30,10 @@ local TIP_SPIN = 0.5 -- radians/s of starting rotation about the base edge
 
 local IMPACT_BREAK_SPEED = 40 -- sudden change in speed (studs/s) that counts as a hard landing
 local CRUMBLE_DEPTH = 3.5 -- studs above a chunk's lowest point that break off on impact
+
+local PUFF_SPEED_CHANGE = 15 -- sudden change in speed (studs/s) of a chunk that is worth a dust puff
+local PUFF_MIN_BLOCKS = 3 -- a chunk of at least this many blocks (not a single flung block)
+local PUFF_MAX_HEIGHT = 4 -- studs: only when its lowest block is near the ground
 
 local SETTLED_SPEED = 1 -- studs/s: below this a block counts as still
 local SETTLED_SECONDS = 1.5
@@ -105,6 +110,8 @@ end
 
 -- Sets off every planted charge. Returns their positions for client effects.
 function Demolition.detonate(site)
+	local clock = os.clock
+	local started = clock()
 	local positions = {}
 	for _, charge in site.charges do
 		table.insert(positions, charge.position)
@@ -128,9 +135,12 @@ function Demolition.detonate(site)
 		end
 	end
 
+	local destroyed = clock()
+
 	-- Roblox regroups welded blocks into chunks on the next physics step, so
 	-- wait for it before pushing, or pushes land on the old chunk.
 	RunService.Heartbeat:Wait()
+	local resumed = clock()
 
 	-- Throw loose blocks out of their building (away from its centre), so they
 	-- stop holding it up. Blocks still welded to a chunk are left alone here;
@@ -180,17 +190,25 @@ function Demolition.detonate(site)
 		end
 	end
 
+	-- Milliseconds spent in each part of the blast, for the performance rig (docs/performance.md). Attributes,
+	-- not a table, so a script run from the Studio connector can read them (it gets its own copy of this module).
+	script:SetAttribute("BlastDestroyAndCutMs", (destroyed - started) * 1000)
+	script:SetAttribute("BlastImpulsesMs", (clock() - resumed) * 1000)
 	return positions
 end
 
 -- Runs physics checks until the site settles, then freezes it in place.
--- Returns (seconds it took, true if it hit MAX_COLLAPSE_SECONDS).
-function Demolition.watchCollapse(site)
+-- Returns (seconds it took, true if it hit MAX_COLLAPSE_SECONDS). `onImpact(position)` (optional) is
+-- called where a chunk hits the ground hard, at most FxPlan.MAX_PUFFS times and FxPlan.PUFF_GAP apart,
+-- so clients can show a dust puff.
+function Demolition.watchCollapse(site, onImpact)
 	local rest = RestTracker.new(REST_RADIUS, SETTLED_SECONDS)
 	local previousVelocity = {} -- [assembly root] = Vector3
 	local elapsed = 0
 	local stillFor = 0
 	local sinceOwnership = 0
+	local puffs = 0
+	local lastPuffAt = 0
 
 	while elapsed < MAX_COLLAPSE_SECONDS do
 		local dt = RunService.Heartbeat:Wait()
@@ -222,7 +240,29 @@ function Demolition.watchCollapse(site)
 				fastest = math.max(fastest, velocity.Magnitude)
 			end
 			local before = previousVelocity[root]
-			if before and #chunk > 1 and (velocity - before).Magnitude > IMPACT_BREAK_SPEED then
+			local change = if before then (velocity - before).Magnitude else 0
+
+			-- A dust puff where a real piece of the tower lands. Its own, lower threshold than the crumble
+			-- below: crumbling needs a very hard hit, a puff only needs a visible landing (issue #41).
+			if onImpact and change > PUFF_SPEED_CHANGE and #chunk >= PUFF_MIN_BLOCKS then
+				local lowestBlock = nil
+				for _, block in chunk do
+					if not lowestBlock or block.Position.Y < lowestBlock.Position.Y then
+						lowestBlock = block
+					end
+				end
+				if
+					lowestBlock
+					and lowestBlock.Position.Y < PUFF_MAX_HEIGHT
+					and FxPlan.puffAllowed(puffs, elapsed - lastPuffAt)
+				then
+					puffs += 1
+					lastPuffAt = elapsed
+					onImpact(Vector3.new(lowestBlock.Position.X, 0.5, lowestBlock.Position.Z))
+				end
+			end
+
+			if before and #chunk > 1 and change > IMPACT_BREAK_SPEED then
 				local lowest = math.huge
 				for _, block in chunk do
 					lowest = math.min(lowest, block.Position.Y)

@@ -180,7 +180,9 @@ function Round.start()
 
 		setPhase(PHASE.Collapse)
 		remotes.Blast:FireAllClients(Demolition.detonate(site))
-		local collapseSeconds, collapseCapped = Demolition.watchCollapse(site)
+		local collapseSeconds, collapseCapped = Demolition.watchCollapse(site, function(position)
+			remotes.Impact:FireAllClients(position)
+		end)
 
 		local result = Demolition.score(site)
 		set(ATTR.Stars, result.stars)

@@ -44,7 +44,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 | Charges and DETONATE button (the only bright colour) | hot orange | `#FF6A3D` |
 
 - **Lighting:** use the `ShadowMap` lighting technology (soft shadows, much lighter than `Future`), a pale sky gradient and gentle fog to blur the distance. Add a little `ColorCorrection` and low `Bloom`. No other post-processing.
-- **Effects:** a short orange glow, a small particle burst (a fixed number of particles) and a quick camera shake on detonation. The collapse itself is the show, so effects stay minimal.
+- **Effects:** a short orange glow, a particle burst (sparks and warm-grey dust, at most 40 particles per charge and 120 per blast), a camera shake and a small field-of-view punch that grow with the number of charges, and a dust puff where a big chunk lands (at most 6 a round, 0.3 s apart). No screen flash. The collapse itself is the show, so effects stay inside the budget (`FxPlan`, docs/performance.md).
 
 ### UI
 

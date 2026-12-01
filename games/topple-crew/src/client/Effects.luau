@@ -10,10 +10,8 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-
-local SPARKS = 40
-local SHAKE_SECONDS = 0.45
-local SHAKE_STUDS = 0.6
+local FxPlan = require(ReplicatedStorage.Shared.FxPlan)
+local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local Effects = {}
 
@@ -35,7 +33,7 @@ local function glow(position)
 	Debris:AddItem(ball, 0.5)
 end
 
-local function sparks(position)
+local function sparks(position, count)
 	local holder = Instance.new("Part")
 	holder.Anchored = true
 	holder.CanCollide = false
@@ -56,11 +54,49 @@ local function sparks(position)
 	emitter.SpreadAngle = Vector2.new(180, 180)
 	emitter.Drag = 4
 	emitter.Parent = holder
-	emitter:Emit(SPARKS)
+	emitter:Emit(count)
 	Debris:AddItem(holder, 1.5)
 end
 
-local function shake()
+-- The ground's warm off-white, darkened a little: the exact ground colour would vanish against the ground.
+local DUST_COLOUR = Theme.colour.ground:Lerp(Color3.new(0.5, 0.45, 0.4), 0.4)
+
+-- A soft cloud that rises and thins out, warm grey so it reads as dust and not smoke.
+-- Part of the same particle budget as the sparks (FxPlan), so a blast is bigger without costing more.
+local function dust(position, count, spread)
+	local holder = Instance.new("Part")
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.CanTouch = false
+	holder.Transparency = 1
+	holder.Size = Vector3.one
+	holder.Position = position
+	holder.Parent = Workspace
+
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Enabled = false
+	emitter.Color = ColorSequence.new(DUST_COLOUR)
+	emitter.LightEmission = 0
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1.5),
+		NumberSequenceKeypoint.new(1, 6),
+	})
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Lifetime = NumberRange.new(0.9, 1.6)
+	emitter.Speed = NumberRange.new(3, 9)
+	emitter.SpreadAngle = Vector2.new(spread, spread)
+	emitter.Acceleration = Vector3.new(0, 3, 0) -- drifts upwards as it fades
+	emitter.Drag = 2
+	emitter.Parent = holder
+	emitter:Emit(count)
+	Debris:AddItem(holder, 2.5)
+end
+
+local function shake(strength, seconds)
 	local character = Players.LocalPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid then
@@ -69,18 +105,15 @@ local function shake()
 	local started = os.clock()
 	local connection
 	connection = RunService.RenderStepped:Connect(function()
-		local t = (os.clock() - started) / SHAKE_SECONDS
+		local t = (os.clock() - started) / seconds
 		if t >= 1 then
 			humanoid.CameraOffset = Vector3.zero
 			connection:Disconnect()
 			return
 		end
-		local strength = SHAKE_STUDS * (1 - t)
-		humanoid.CameraOffset = Vector3.new(
-			(math.random() - 0.5) * strength,
-			(math.random() - 0.5) * strength,
-			(math.random() - 0.5) * strength
-		)
+		local amount = strength * (1 - t)
+		humanoid.CameraOffset =
+			Vector3.new((math.random() - 0.5) * amount, (math.random() - 0.5) * amount, (math.random() - 0.5) * amount)
 	end)
 end
 
@@ -131,12 +164,48 @@ function Effects.pendingRemove(marker)
 	end)
 end
 
+-- A quick narrowing of the field of view as the blast hits, then it springs back. One at a time, and
+-- it always returns to the field of view the camera had before (Framing reads it for the start zoom).
+local punching = false
+local function punch(degrees)
+	local camera = Workspace.CurrentCamera
+	if punching or not camera then
+		return
+	end
+	punching = true
+	local base = camera.FieldOfView
+	local tweenIn =
+		TweenService:Create(camera, TweenInfo.new(0.07, Enum.EasingStyle.Quad), { FieldOfView = base - degrees })
+	tweenIn:Play()
+	tweenIn.Completed:Once(function()
+		local tweenOut = TweenService:Create(
+			camera,
+			TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ FieldOfView = base }
+		)
+		tweenOut:Play()
+		tweenOut.Completed:Once(function()
+			camera.FieldOfView = base
+			punching = false
+		end)
+	end)
+end
+
+-- positions: one per charge. The look grows with the number of charges (FxPlan), inside the particle budget.
 function Effects.blast(positions)
+	local charges = #positions
 	for _, position in positions do
 		glow(position)
-		sparks(position)
+		sparks(position, FxPlan.sparksFor(charges))
+		dust(position, FxPlan.dustFor(charges), 180)
 	end
-	shake()
+	shake(FxPlan.shakeStuds(charges), FxPlan.shakeSeconds(charges))
+	punch(FxPlan.fovPunch(charges))
+end
+
+-- A puff of dust where a chunk of the tower hit the ground hard (the server decides when, FxPlan.puffAllowed).
+function Effects.puff(position)
+	dust(position, FxPlan.PUFF_PARTICLES, 60)
 end
 
 return Effects

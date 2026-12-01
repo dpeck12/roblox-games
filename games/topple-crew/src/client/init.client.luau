@@ -26,6 +26,7 @@ local plantCharge = remotes:WaitForChild(Config.REMOTES.PlantCharge)
 local detonate = remotes:WaitForChild(Config.REMOTES.Detonate)
 local blast = remotes:WaitForChild(Config.REMOTES.Blast)
 local inviteTapped = remotes:WaitForChild(Config.REMOTES.Invite)
+local impact = remotes:WaitForChild(Config.REMOTES.Impact)
 
 local player = Players.LocalPlayer
 
@@ -296,6 +297,12 @@ end)
 UserInputService.TouchTapInWorld:Connect(function(position, processed)
 	if not processed then
 		tryPlant(position)
+	end
+end)
+
+impact.OnClientEvent:Connect(function(position)
+	if typeof(position) == "Vector3" then
+		Effects.puff(position)
 	end
 end)
 
