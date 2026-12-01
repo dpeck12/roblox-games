@@ -17,7 +17,7 @@ This adapts the browser-games Topple Crew idea for Roblox: 3D, multiplayer, and 
 
 ## Player experience
 
-- **First 15 seconds:** you spawn on a site and a player who has never finished a round sees three pulsing outlines on the base blocks nearest the target ("Tap the glowing blocks"). After the third charge DETONATE pulses ("Now press DETONATE"). Built in #39 as a view-only guide: the site is shared, so nothing is planted for anyone. Following it gave 2 stars on Classic in Studio (54% on target, café safe, no spare charge); the results card says why and how to get the third ("Leave a charge unused for a bonus star").
+- **First 15 seconds:** you spawn on a site and a player who has never finished a round sees three pulsing outlines spread across the base face that points at the target ("Tap the glowing blocks"). After the third charge DETONATE pulses ("Now press DETONATE"). Built in #39 as a view-only guide: the site is shared, so nothing is planted for anyone. Following it earns at least one star about 80% of the time on the final layouts (Studio, small samples, `docs/performance.md`), and usually exactly 2 because it uses every charge; the results card says why and how to get the third ("Leave a charge unused for a bonus star").
 - **Round (60–120 s), everyone in the server together:**
   1. **Plan (30 s):** the crew shares a small stock of charges, about one per player. Tap a block to plant one. Everyone sees where the others have planted.
   2. **Detonate:** detonation happens when everyone has planted or the timer runs out. There's a 3-2-1 countdown, then the camera pulls back.

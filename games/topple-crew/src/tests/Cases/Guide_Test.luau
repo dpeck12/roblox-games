@@ -70,31 +70,79 @@ return function(t)
 		return { Position = Vector3.new(x, y, z) }
 	end
 
-	t.test("pickBases takes the lowest blocks nearest the target, spread apart", function()
-		local blocks = {
-			block(0, 20, 5), -- high and near: not a base block
-			block(-6, 2, 0),
-			block(0, 2, 6), -- nearest the target at z = 30
-			block(0.5, 2, 5.5), -- almost on top of the one above: skipped for spacing
-			block(6, 2, 0),
-			block(-6, 2, 6),
-		}
-		local picked = Guide.pickBases(blocks, Vector3.new(0, 0, 30), 3)
-		expect.equal(#picked, 3)
-		expect.equal(picked[1], blocks[3])
-		for i = 1, #picked do
-			for j = i + 1, #picked do
-				expect.truthy((picked[i].Position - picked[j].Position).Magnitude >= Guide.MIN_SEPARATION)
+	-- A hollow square tower like the game's: `side` blocks along each edge, `layers` high, 3 studs a block,
+	-- centred on the origin. Returns the list of blocks.
+	local function tower(side, layers)
+		local blocks = {}
+		for layer = 0, layers - 1 do
+			for ix = 0, side - 1 do
+				for iz = 0, side - 1 do
+					if ix == 0 or iz == 0 or ix == side - 1 or iz == side - 1 then
+						table.insert(
+							blocks,
+							block((ix - (side - 1) / 2) * 3, 1.5 + layer * 3, (iz - (side - 1) / 2) * 3)
+						)
+					end
+				end
 			end
 		end
+		return blocks
+	end
+
+	-- Plan P1 of the 1 Dec 2026 experiment (docs/performance.md): charges spread across the base face that
+	-- points at the target. It beat the nearest-blocks plan on every site and was the only one that came
+	-- near the star share on Far, Skyline and Classic.
+	t.test("pickBases spreads the charges across the base face that points at the target", function()
+		local blocks = tower(4, 6)
+		local picked = Guide.pickBases(blocks, Vector3.new(0, 0, 32), 3)
+		expect.equal(#picked, 3)
 		for _, b in picked do
-			expect.truthy(b ~= blocks[1] and b ~= blocks[4])
+			expect.near(b.Position.Y, 1.5, 1e-9) -- the lowest layer
+			expect.near(b.Position.Z, 4.5, 1e-9) -- the face nearest the target (z = +)
+		end
+		local xs = {}
+		for _, b in picked do
+			table.insert(xs, b.Position.X)
+		end
+		table.sort(xs)
+		expect.deepEqual(xs, { -4.5, -1.5, 4.5 }) -- first, middle and last of the four face blocks
+	end)
+
+	t.test("pickBases follows the target's direction, not a fixed axis", function()
+		local picked = Guide.pickBases(tower(4, 6), Vector3.new(30, 0, 0), 3)
+		expect.equal(#picked, 3)
+		for _, b in picked do
+			expect.near(b.Position.X, 4.5, 1e-9) -- the +x face
 		end
 	end)
 
-	t.test("pickBases returns fewer when there are not enough spread-out blocks", function()
-		local blocks = { block(0, 2, 0), block(1, 2, 0) }
-		expect.equal(#Guide.pickBases(blocks, Vector3.new(0, 0, 30), 3), 1)
+	t.test("pickBases never picks above the base layer", function()
+		for _, b in Guide.pickBases(tower(5, 14), Vector3.new(0, 0, 30), 3) do
+			expect.near(b.Position.Y, 1.5, 1e-9)
+		end
+	end)
+
+	t.test("pickBases handles every site's tower width", function()
+		for _, side in { 3, 4, 5, 6 } do
+			local picked = Guide.pickBases(tower(side, 8), Vector3.new(0, 0, 34), 3)
+			expect.equal(#picked, 3)
+			local first = picked[1].Position.X
+			local last = picked[3].Position.X
+			expect.truthy(math.abs(first - last) >= 6) -- spread, never three neighbours bunched at one end
+		end
+	end)
+
+	t.test("pickBases with fewer charges still spreads, and one charge goes in the middle", function()
+		local two = Guide.pickBases(tower(5, 6), Vector3.new(0, 0, 30), 2)
+		expect.equal(#two, 2)
+		expect.truthy(math.abs(two[1].Position.X - two[2].Position.X) >= 9)
+		local one = Guide.pickBases(tower(5, 6), Vector3.new(0, 0, 30), 1)
+		expect.equal(#one, 1)
+		expect.near(one[1].Position.X, 0, 1e-9)
+	end)
+
+	t.test("pickBases never returns more blocks than the face has", function()
+		expect.equal(#Guide.pickBases(tower(3, 4), Vector3.new(0, 0, 30), 10), 3)
 	end)
 
 	t.test("pickBases with no blocks returns an empty list", function()

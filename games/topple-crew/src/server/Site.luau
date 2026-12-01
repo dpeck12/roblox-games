@@ -36,8 +36,8 @@ local SITES = {
 	},
 	{
 		name = "Wide",
-		towerSide = 6, -- 20 blocks a layer, so fewer layers
-		towerLayers = 8,
+		towerSide = 6, -- 20 blocks a layer: wide, but still tall enough to tip (13 layers = 260 blocks)
+		towerLayers = 13, -- was 8 (18 wide by 24 tall): too squat to tip, it collapsed in place and scored 0% under every plan (#44)
 		targetCentre = Vector3.new(0, 0, 34),
 		targetRadius = 14,
 	},
@@ -61,7 +61,7 @@ local SITES = {
 		towerSide = 4,
 		towerLayers = 20,
 		targetCentre = Vector3.new(0, 0, 38),
-		targetRadius = 13,
+		targetRadius = 16, -- was 13: a 60-stud tower overshoots a small zone, and the first-round plan averaged about 30% (#44)
 	},
 }
 

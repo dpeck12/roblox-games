@@ -22,7 +22,7 @@ Budgets come from [games/topple-crew.md](games/topple-crew.md). Measured 26 Nov 
 |---|---|---|---|---|---|---|
 | 1 | Classic | 214 | 178 | 1.7 s | 3.3 s | 48.8 ms |
 | 2 | Tall | 197 | 161 | 8.5 s | 10.0 s (the cap) | 37.1 ms |
-| 3 | Wide | 181 | 145 | 0.3 s | 2.0 s | 19.7 ms |
+| 3 | Wide | 181 (now 296, see #44 below) | 145 | 0.3 s | 2.0 s | 19.7 ms |
 | 4 | Far | 190 | 153 | 1.7 s | 3.8 s | 23.0 ms |
 | 5 | Protected | 246 | 246 | 2.3 s | 4.0 s | 43.1 ms |
 | 6 | Skyline | 262 | 225 | 1.7 s | 4.0 s | 51.7 ms |
@@ -56,6 +56,27 @@ The 3-base-charge plan used in the audit is tidy. Real players plant anywhere, s
 None of the 22 reached the 10 s cap; the one 11.1 s Skyline round seen earlier has not recurred. What the timelines show: nothing is stuck or rocking. With high charges the big chunks settle almost at once, and single blocks flung at up to 108 studs/s keep sliding and bouncing for 5 to 6.5 s; when the big chunk lands it can crumble and launch more (one block left at 86 studs/s at the 5 s mark). The 1.5 s stillness requirement then adds on. That tail is real physics, and a heavier late crumble is a plausible route to the cap, so the 11.1 s round is most likely the upper tail of this distribution, but that is not proven.
 
 **What changed:** nothing in the settle rule. Shortening it would mean freezing blocks that are still flying (floating blocks) or removing them (changing scores). Instead, collapse length is now measured in production: `Demolition.watchCollapse` returns the seconds and whether it hit the cap, and Round logs a `CollapseTimed` event per round ([analytics.md](analytics.md)). If real play shows capped rounds are more than a rare event, the options are a debris grace period (end once the big chunks rest and only single blocks remain, then freeze those that are low and slow) or per-chunk settling, each with a test and a replay of all six sites.
+
+## First-round guide plan and two site fixes (#44, 1 Dec 2026)
+
+The first-round guide had been outlining the three base blocks nearest the target. Played 12 times (twice per site, one player, Studio, fast rounds via ConfigService test values `countdownSeconds` 1 and `resultSeconds` 3), it reached the 40% star share only 3 times. Four plans were then compared, 2 runs per site each, measuring the share of the tower on target:
+
+| Plan | Classic | Tall | Wide (8 layers) | Far | Protected | Skyline |
+|---|---|---|---|---|---|---|
+| P0 three base blocks nearest the target | 40 | 43 | 0 | 17 | 49 | 12 |
+| **P1 three charges spread across the base face that points at the target** | **65** | **42** | **0** | **46** | **51** | **39** |
+| P2 two charges on that face | 63 | 27 | 0 | 32 | 49 | 29 |
+| P3 three charges one layer up that face | 66 | 27 | 0 | 41 | 51 | 21 |
+
+P1 is now the guide's rule (`Guide.pickBases`). It is also a good plan for any player: cut the whole face you want the tower to fall towards.
+
+**Wide could not be won by any plan.** It scored 0 to 1% under eight plans and heights (charges at the top, middle and base, and a target moved 8 studs nearer). Cause: the tower was 18 studs wide and only 24 tall, so it collapsed in place; its other three walls kept it standing, and nothing reached the target. Moving the target did not help. Making it taller did: **13 layers (260 tower blocks, 296 with the café, inside the 300 budget) gave 61 to 67% in five of six runs, and one 0%** that was not explained. With 12 layers it was 65% once and 0% four times, so 13 is about the least that works.
+
+**Skyline** averaged about 30% under P1 (21, 40, 30, 6, 38, 40; the 60-stud tower overshoots a zone that starts 25 studs out). Its target radius went from 13 to 16 (the farthest edge is 54 studs, inside `SITE_SPAN`): **56, 33, 20, 50, 52 and 42%**, stars in 4 of 6 runs. It is still the noisiest site.
+
+With P1 on the final layouts the guide gives at least one star about 80% of the time overall, from small samples: Classic 57 to 71, Protected 50 to 53, Far 41 to 54, Tall 42, Wide 61 to 67 (one 0), Skyline 4 of 6. Physics varies from run to run (the same plan on the same site ranged 0 to 65% for Wide), so read these as rates, not guarantees. A star needs 40%, and the guide uses all three charges, so a first round tops out at 2 stars.
+
+**Re-run:** the harness was a client script that, per round, picks blocks as `Guide.pickBases` does, plants, detonates and reads `ResultOnTarget`. It needs `chargesPerSite` left at 3.
 
 ## Not measured
 

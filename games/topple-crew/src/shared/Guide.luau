@@ -5,15 +5,14 @@
 	It changes only what that player sees, never the round: the site is shared by the whole crew, so a
 	charge is not planted for anyone. The guide is gone after the player's first scored round.
 
-	It asks for the crew's full charge stock (up to GUIDED_CHARGES) on the base blocks nearest the target:
-	a single charge on a single block did not bring a tower down on the target in Studio (1 Dec 2026), and a
-	new player's first round must not be a failure that the guide caused.
+	It asks for the crew's full charge stock (up to GUIDED_CHARGES), spread across the base face that points at
+	the target: a single charge did not bring a tower down on the target in Studio (1 Dec 2026), and neither did
+	the three blocks nearest the target. A new player's first round must not be a failure the guide caused.
 ]]
 
 local Guide = {}
 
 local GUIDED_CHARGES = 3
-Guide.MIN_SEPARATION = 4 -- studs between guided blocks, so the charges cut different parts of the base
 
 local TEXT = {
 	plant = "Tap the glowing blocks",
@@ -38,41 +37,62 @@ function Guide.text(step)
 	return if step then TEXT[step] else nil
 end
 
--- The blocks to highlight: among the lowest blocks (within a stud of the lowest), those nearest the target,
--- at least MIN_SEPARATION apart. Blasting the base on the target's side tips the tower towards it. `blocks`
--- is a list of things with a Position; returns up to `count` of them, nearest first (fewer if the base does
--- not have enough spread-out blocks, none if the list is empty).
+-- The blocks to highlight: spread across the base face that points at the target. The face is the lowest layer's
+-- blocks furthest in the target's direction; the picks are its first, middle and last block (evenly spaced for
+-- other counts). Cutting that whole face tips the tower towards the target. This was the best of four plans
+-- measured on 1 Dec 2026 (docs/performance.md); picking the blocks nearest the target did much worse.
+-- `blocks` is a list of things with a Position; returns up to `count` of them (fewer if the face is smaller,
+-- none if the list is empty).
 function Guide.pickBases(blocks, targetCentre, count)
+	if #blocks == 0 or count < 1 then
+		return {}
+	end
+
 	local lowest = math.huge
+	local sum = Vector3.zero
 	for _, block in blocks do
 		lowest = math.min(lowest, block.Position.Y)
+		sum += Vector3.new(block.Position.X, 0, block.Position.Z)
 	end
-	local base = {}
+	local centre = sum / #blocks
+	local towards = Vector3.new(targetCentre.X - centre.X, 0, targetCentre.Z - centre.Z)
+	if towards.Magnitude < 0.01 then
+		towards = Vector3.zAxis
+	end
+	local forward = towards.Unit
+	local across = Vector3.new(forward.Z, 0, -forward.X)
+
+	local function along(block)
+		return (Vector3.new(block.Position.X, 0, block.Position.Z) - centre):Dot(forward)
+	end
+
+	local furthest = -math.huge
 	for _, block in blocks do
 		if block.Position.Y <= lowest + 1 then
-			local flat = Vector3.new(block.Position.X - targetCentre.X, 0, block.Position.Z - targetCentre.Z)
-			table.insert(base, { block = block, distance = flat.Magnitude })
+			furthest = math.max(furthest, along(block))
 		end
 	end
-	table.sort(base, function(a, b)
-		return a.distance < b.distance
+	local face = {}
+	for _, block in blocks do
+		if block.Position.Y <= lowest + 1 and along(block) >= furthest - 0.5 then
+			table.insert(face, block)
+		end
+	end
+	table.sort(face, function(a, b)
+		return (a.Position - centre):Dot(across) < (b.Position - centre):Dot(across)
 	end)
 
+	local size = #face
+	if count >= size then
+		return face
+	end
 	local picked = {}
-	for _, entry in base do
-		if #picked >= count then
-			break
-		end
-		local apart = true
-		for _, chosen in picked do
-			if (chosen.Position - entry.block.Position).Magnitude < Guide.MIN_SEPARATION then
-				apart = false
-				break
-			end
-		end
-		if apart then
-			table.insert(picked, entry.block)
-		end
+	if count == 1 then
+		table.insert(picked, face[math.ceil(size / 2)])
+		return picked
+	end
+	for index = 0, count - 1 do
+		table.insert(picked, face[math.floor(1 + index * (size - 1) / (count - 1))])
 	end
 	return picked
 end
