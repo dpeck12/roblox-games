@@ -403,7 +403,8 @@ function Ui.mount(onDetonate, parent, onInvite)
 		return ReplicatedStorage:GetAttribute(Config.ATTR.StarShare) or Config.TARGET_SHARE_FOR_STAR
 	end
 
-	function api.showResult(outcome)
+	-- `onStar(i)` (optional) is called as each earned star pops in, for its sound.
+	function api.showResult(outcome, onStar)
 		local words = ResultText.explain(outcome, starShare())
 		title.Text = words.title
 		detail.Text = words.detail
@@ -419,6 +420,9 @@ function Ui.mount(onDetonate, parent, onInvite)
 		for i, star in stars do
 			task.delay(0.15 + i * 0.15, function()
 				TweenService:Create(star.scale, POP, { Scale = 1 }):Play()
+				if onStar and i <= outcome.stars then
+					onStar(i)
+				end
 			end)
 		end
 	end

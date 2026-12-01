@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Framing = require(ReplicatedStorage.Kit.Framing)
 local Guide = require(ReplicatedStorage.Shared.Guide)
 local Effects = require(script.Effects)
+local Sfx = require(script.Sfx)
 local Ui = require(script.Ui)
 
 local PHASE = Config.PHASE
@@ -127,6 +128,8 @@ local function showGuideBlocks(count)
 	end
 end
 
+local resultShown = false -- the results card is up for this round's score
+local lastTick = 0 -- the countdown number whose tick last played, so each number ticks once
 local render
 
 local ui
@@ -134,6 +137,7 @@ ui = Ui.mount(
 	function()
 		-- Respond at once; the server's countdown follows a moment later on a slow
 		-- connection. render() puts the real state back if nothing changes.
+		Sfx.press()
 		ui.setDetonate("disabled")
 		ui.setStatus("Here we go…")
 		task.delay(2, function()
@@ -166,6 +170,9 @@ function render()
 	ui.setCharges(planted, max)
 
 	local countdown = get(ATTR.Countdown) or 0
+	if phase ~= PHASE.Score then
+		resultShown = false
+	end
 	local step = Guide.step({
 		phase = phase,
 		countdown = countdown,
@@ -175,6 +182,12 @@ function render()
 	})
 	ui.setDetonatePulse(step == "detonate")
 	showGuideBlocks(if step == "plant" then Guide.count(max) else 0)
+	if countdown ~= lastTick then
+		lastTick = countdown
+		if phase == PHASE.Plan and countdown > 0 then
+			Sfx.tick(countdown)
+		end
+	end
 	if phase == PHASE.Plan and countdown > 0 then
 		ui.hideResult()
 		ui.setStatus(`Blast in {countdown}…`)
@@ -189,12 +202,20 @@ function render()
 	elseif phase == PHASE.Score then
 		ui.setStatus(nil)
 		ui.setDetonate("hidden")
+		-- Once per result: render also runs when the saved round count arrives a moment after the
+		-- score, and showing the card again would replay the stars (and their chimes).
+		ui.setInviteAvailable(inviteAllowed)
+		if resultShown then
+			renderContract()
+			return
+		end
+		resultShown = true
 		ui.showResult({
 			stars = get(ATTR.Stars) or 0,
 			onTarget = get(ATTR.OnTarget) or 0,
 			cafeSafe = get(ATTR.CafeSafe) == true,
 			spare = get(ATTR.Spare) or 0,
-		})
+		}, Sfx.star)
 		ui.setInviteAvailable(inviteAllowed)
 	end
 	renderContract()
@@ -235,11 +256,13 @@ local function showTapFeedback(block, position)
 	local existing = chargeOn(block)
 	if existing then
 		Effects.pendingRemove(existing)
+		Sfx.remove()
 	elseif (get(ATTR.ChargesPlanted) or 0) >= (get(ATTR.ChargesMax) or 0) then
 		ui.setStatus("All charges used")
 		task.delay(1.8, render)
 	else
 		Effects.pendingPlant(position)
+		Sfx.plant()
 	end
 end
 
@@ -276,7 +299,10 @@ UserInputService.TouchTapInWorld:Connect(function(position, processed)
 	end
 end)
 
-blast.OnClientEvent:Connect(Effects.blast)
+blast.OnClientEvent:Connect(function(positions)
+	Effects.blast(positions)
+	Sfx.blast(#positions)
+end)
 
 -- Start each life zoomed out far enough to see the whole site. Forcing the
 -- minimum zoom for one frame moves the camera out, then players can zoom freely.
