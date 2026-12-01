@@ -47,6 +47,7 @@ Config.ATTR = table.freeze({
 Config.PLAYER_ATTR = table.freeze({
 	DailyStreak = "DailyStreak", -- days in a row with the daily contract done
 	DailyDone = "DailyDone", -- true once today's contract is done
+	Rounds = "Rounds", -- scored rounds the player has planted in (saved); 0 means the first-round guide shows
 })
 
 -- Every block players can plant on has this attribute ("tower" or "cafe").

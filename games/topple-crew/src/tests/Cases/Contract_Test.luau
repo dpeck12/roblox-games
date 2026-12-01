@@ -109,6 +109,17 @@ return function(t)
 		expect.equal(players[1]:GetAttribute(DONE), false)
 	end)
 
+	-- The HUD's first-round guide (issue #39) shows only while the player's saved round count is 0.
+	t.test("the saved round count is published, and a scored planted round adds one", function()
+		local contract, players, data = setup(2)
+		contract.beginRound(NOW, "Tall")
+		expect.equal(players[1]:GetAttribute(Config.PLAYER_ATTR.Rounds), 0)
+		contract.roundScored("Wide", stars(1), { [players[1]] = true })
+		expect.equal(players[1]:GetAttribute(Config.PLAYER_ATTR.Rounds), 1)
+		expect.equal(data[players[1]].rounds, 1)
+		expect.equal(players[2]:GetAttribute(Config.PLAYER_ATTR.Rounds), 0) -- a watcher has not played a round
+	end)
+
 	-- The normal path: plant on today's site, get enough stars.
 	t.test("a planter with enough stars on today's site completes the contract", function()
 		local contract, players, _, completions = setup(1)

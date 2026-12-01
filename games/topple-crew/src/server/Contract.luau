@@ -78,6 +78,7 @@ function Contract.new(deps)
 	local function publish(player, data)
 		player:SetAttribute(PLAYER_ATTR.DailyStreak, Progress.currentStreak(data, self.day))
 		player:SetAttribute(PLAYER_ATTR.DailyDone, Progress.contractDone(data, self.day))
+		player:SetAttribute(PLAYER_ATTR.Rounds, data.rounds)
 	end
 
 	-- Call at the start of every round with the time and today's site name.

@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ResultText = require(ReplicatedStorage.Shared.ResultText)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local C = Theme.colour
@@ -23,6 +24,7 @@ local POP = TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
 local SHADOW_OFFSET = 4
 local SPACE = Theme.space
+local TIP_HEIGHT = 36 -- two lines of caption text on the results card
 
 local Ui = {}
 
@@ -197,6 +199,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 	button.TextSize = TEXT_SIZE.body
 	button.TextColor3 = C.onPrimary
 	local buttonScale = new("UIScale", { Parent = button })
+	local pulseScale = new("UIScale", { Parent = detonate }) -- separate from the press scale, so they multiply
 	local detonateEnabled = false
 	button.Activated:Connect(function()
 		if not detonateEnabled then
@@ -211,15 +214,15 @@ function Ui.mount(onDetonate, parent, onInvite)
 	local result, resultSurface = card({
 		Name = "Result",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.45),
-		Size = UDim2.fromOffset(340, 220),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(340, 208 + TIP_HEIGHT + 8),
 		Radius = UDim.new(0, Theme.radius.card),
 		Parent = gui,
 	})
 	result.Visible = false
 	result.GroupTransparency = 1
 	local resultScale = new("UIScale", { Parent = result })
-	padding(24, 24).Parent = resultSurface
+	padding(18, 24).Parent = resultSurface
 	new("UIListLayout", {
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -268,12 +271,22 @@ function Ui.mount(onDetonate, parent, onInvite)
 		LayoutOrder = 3,
 		Parent = resultSurface,
 	})
+	-- Why this score: the one next thing that would earn another star (ResultText).
+	local tip = label({
+		Name = "Tip",
+		TextSize = TEXT_SIZE.caption,
+		TextColor3 = C.textMuted,
+		TextWrapped = true,
+		Size = UDim2.new(1, 0, 0, TIP_HEIGHT),
+		LayoutOrder = 4,
+		Parent = resultSurface,
+	})
 	local footer = label({
 		Text = "Next site in a moment",
 		TextSize = TEXT_SIZE.caption,
 		TextColor3 = C.textMuted,
 		Size = UDim2.new(1, 0, 0, 18),
-		LayoutOrder = 4,
+		LayoutOrder = 5,
 		Parent = resultSurface,
 	})
 	footer.TextTransparency = 0.2
@@ -286,11 +299,11 @@ function Ui.mount(onDetonate, parent, onInvite)
 		BackgroundColor3 = C.track,
 		AutoButtonColor = false,
 		Size = UDim2.fromOffset(200, 48),
-		LayoutOrder = 5,
+		LayoutOrder = 6,
 		Visible = false,
 		Parent = resultSurface,
 	}, { corner(UDim.new(Theme.radius.pill, 0)) })
-	local RESULT_HEIGHT = 220
+	local RESULT_HEIGHT = 208 + TIP_HEIGHT + 8 -- the card as it was (220, less 12 of padding), plus the tip line and its gap
 	local INVITE_EXTRA = 56 -- button 48 + gap 8
 	inviteButton.Activated:Connect(function()
 		if onInvite then
@@ -356,6 +369,23 @@ function Ui.mount(onDetonate, parent, onInvite)
 		dots.Visible = max > 0
 	end
 
+	-- A slow, gentle pulse on DETONATE to say "press this" (first-round guide). Off by default.
+	local pulseTween = nil
+	function api.setDetonatePulse(on)
+		if on and not pulseTween then
+			pulseTween = TweenService:Create(
+				pulseScale,
+				TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{ Scale = 1.08 }
+			)
+			pulseTween:Play()
+		elseif not on and pulseTween then
+			pulseTween:Cancel()
+			pulseTween = nil
+			pulseScale.Scale = 1
+		end
+	end
+
 	-- state: "ready", "disabled" or "hidden"
 	function api.setDetonate(state)
 		detonateEnabled = state == "ready"
@@ -374,15 +404,10 @@ function Ui.mount(onDetonate, parent, onInvite)
 	end
 
 	function api.showResult(outcome)
-		local percent = math.round(outcome.onTarget * 100)
-		if outcome.stars == 0 then
-			title.Text = "So close"
-			detail.Text = `{percent}% on target, need {math.round(starShare() * 100)}%`
-		else
-			title.Text = if outcome.cafeSafe then "Café saved!" else "Nice drop!"
-			local cafeText = if outcome.cafeSafe then "café safe" else "café hit"
-			detail.Text = `{percent}% on target · {cafeText} · {outcome.spare} spare`
-		end
+		local words = ResultText.explain(outcome, starShare())
+		title.Text = words.title
+		detail.Text = words.detail
+		tip.Text = words.tip
 
 		for i, star in stars do
 			star.label.TextColor3 = if i <= outcome.stars then C.primary else C.track

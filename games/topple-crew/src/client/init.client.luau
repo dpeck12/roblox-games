@@ -7,11 +7,13 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Framing = require(ReplicatedStorage.Kit.Framing)
+local Guide = require(ReplicatedStorage.Shared.Guide)
 local Effects = require(script.Effects)
 local Ui = require(script.Ui)
 
@@ -76,6 +78,55 @@ task.spawn(function()
 	inviteAllowed = ok and can == true
 end)
 
+-- First-round guide: pulsing outlines on the blocks to tap (Guide.pickBases), for this player only.
+local guideHighlights = {}
+local function clearGuideBlocks()
+	for _, highlight in guideHighlights do
+		highlight:Destroy()
+	end
+	table.clear(guideHighlights)
+end
+
+-- Outlines `count` base blocks, or clears them when count is 0. Rebuilt when the site changes (new round).
+local function showGuideBlocks(count)
+	if count <= 0 then
+		clearGuideBlocks()
+		return
+	end
+	if #guideHighlights > 0 and guideHighlights[1].Parent then
+		return
+	end
+	clearGuideBlocks()
+	local site = Workspace:FindFirstChild("Site")
+	local tower = site and site:FindFirstChild("Tower")
+	local zone = site and site:FindFirstChild("TargetZone")
+	if not (tower and zone) then
+		return
+	end
+	local blocks = {}
+	for _, child in tower:GetChildren() do
+		if child:IsA("BasePart") then
+			table.insert(blocks, child)
+		end
+	end
+	for _, block in Guide.pickBases(blocks, zone.Position, count) do
+		local highlight = Instance.new("Highlight")
+		highlight.Name = "GuideHighlight"
+		highlight.Adornee = block
+		highlight.FillColor = Config.COLOURS.accent
+		highlight.OutlineColor = Color3.new(1, 1, 1)
+		highlight.FillTransparency = 0.5
+		highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		highlight.Parent = block
+		TweenService:Create(
+			highlight,
+			TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ FillTransparency = 0.15 }
+		):Play()
+		table.insert(guideHighlights, highlight)
+	end
+end
+
 local render
 
 local ui
@@ -115,13 +166,22 @@ function render()
 	ui.setCharges(planted, max)
 
 	local countdown = get(ATTR.Countdown) or 0
+	local step = Guide.step({
+		phase = phase,
+		countdown = countdown,
+		planted = planted,
+		max = max,
+		rounds = player:GetAttribute(Config.PLAYER_ATTR.Rounds) or false,
+	})
+	ui.setDetonatePulse(step == "detonate")
+	showGuideBlocks(if step == "plant" then Guide.count(max) else 0)
 	if phase == PHASE.Plan and countdown > 0 then
 		ui.hideResult()
 		ui.setStatus(`Blast in {countdown}…`)
 		ui.setDetonate("disabled")
 	elseif phase == PHASE.Plan then
 		ui.hideResult()
-		ui.setStatus(if planted == 0 then "Tap the tower to plant" else "Plant more, or detonate")
+		ui.setStatus(Guide.text(step) or (if planted == 0 then "Tap the tower to plant" else "Plant more, or detonate"))
 		ui.setDetonate(if planted > 0 then "ready" else "disabled")
 	elseif phase == PHASE.Collapse then
 		ui.setStatus("Here it goes…")
@@ -146,6 +206,7 @@ end
 for _, attribute in { Config.PLAYER_ATTR.DailyStreak, Config.PLAYER_ATTR.DailyDone } do
 	player:GetAttributeChangedSignal(attribute):Connect(renderContract)
 end
+player:GetAttributeChangedSignal(Config.PLAYER_ATTR.Rounds):Connect(render)
 ReplicatedStorage:GetAttributeChangedSignal(ATTR.DailySite):Connect(renderContract)
 render()
 

@@ -10,7 +10,9 @@ The HUD is mounted on a list of simulated devices, in every HUD state, and check
 2. Run [tools/device-matrix.luau](../tools/device-matrix.luau) in **Edit** mode: paste it in the command bar, or ask Claude to run it through the Studio connector (`execute_luau`, Edit).
 3. Read the report. Each line is `PASS` or `FAIL` for one device, orientation and HUD state, with one indented line per issue. The first line is the totals. The viewport is reset to default at the end.
 
-It takes about 30 seconds for 9 devices and 5 states.
+It takes about 40 seconds for 9 devices and 9 states (162 checks, 0 failing on 1 Dec 2026).
+
+**Edit mode caches modules.** Requiring `Ui` again in the same Studio session returns the old copy after you change it, so a new `Ui` function shows as nil. Require a clone instead: `local m = ...Client.Ui:Clone(); m.Parent = ...Client; local Ui = require(m)`, and destroy it at the end.
 
 ## What is checked
 

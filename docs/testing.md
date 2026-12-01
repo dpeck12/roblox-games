@@ -30,9 +30,11 @@ Three kinds of check, all driven from Studio through the connector:
 | `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 22 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws, `RoundShape`, `FirstPlant` and the round bucket (#38) |
 | `Plant_Test` | 8 | The PlantCharge path (#37): positions that are NaN, infinite, far away or not a vector are rejected; the per-player rate limit |
+| `ResultText_Test` | 7 | The results card words: title, detail, and the one tip that names the next star (#39) |
+| `Guide_Test` | 13 | The first-round guide: which step, when it stops, which base blocks to outline (#39) |
 | `PlayerData_Test` | 13 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
 
-Total 146 for Topple Crew (113 of its own plus the 33 kit tests), all passing under Lune and in a Studio Play session (1 Dec 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
+Total 167 for Topple Crew (134 of its own plus the 33 kit tests), all passing under Lune and in a Studio Play session (1 Dec 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
 **Tests check the contract, not the code.** Expected values come from the design doc and comments (for example "more than 1 stud counts as damage, exactly 1 does not"). To prove they can fail, two scoring boundaries were broken on purpose (`>=` to `>` on the star share, `>` to `>=` on café movement); exactly the two boundary tests went red, then the code was restored. Do this again after adding tests for a new rule.
 

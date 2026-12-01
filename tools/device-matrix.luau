@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local Guide = require(ReplicatedStorage.Shared.Guide)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local UiAudit = require(ReplicatedStorage.Kit.UiAudit)
 local Ui = require(StarterPlayer.StarterPlayerScripts.Client.Ui)
@@ -57,6 +58,24 @@ local STATES = {
 			ui.setCharges(3, 3)
 			ui.setStatus("Blast in 3…")
 			ui.setDetonate("disabled")
+		end,
+	},
+	{
+		name = "guide-plant",
+		apply = function(ui)
+			ui.setCharges(0, 3)
+			ui.setStatus(Guide.text("plant"))
+			ui.setDetonate("disabled")
+		end,
+	},
+	{
+		name = "guide-detonate",
+		settle = 0.8, -- the pulse is running
+		apply = function(ui)
+			ui.setCharges(1, 3)
+			ui.setStatus(Guide.text("detonate"))
+			ui.setDetonate("ready")
+			ui.setDetonatePulse(true)
 		end,
 	},
 	{
