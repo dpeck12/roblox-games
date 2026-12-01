@@ -66,8 +66,10 @@ function Demolition.toggleCharge(site, block, position)
 	if not isSiteBlock(site, block) or typeof(position) ~= "Vector3" then
 		return false
 	end
-	-- The hit point must be on the block's surface, not anywhere in the world.
-	if (position - block.Position).Magnitude > block.Size.Magnitude then
+	-- The hit point must be on the block's surface, not anywhere in the world. Written as "not within"
+	-- because NaN is greater than nothing, so a "too far" test lets a NaN position through (issue #37);
+	-- the same test also rejects infinity.
+	if not ((position - block.Position).Magnitude <= block.Size.Magnitude) then
 		return false
 	end
 

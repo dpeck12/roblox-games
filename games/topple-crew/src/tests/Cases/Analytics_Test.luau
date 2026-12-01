@@ -227,4 +227,69 @@ return function(t)
 		Analytics.collapseTimed("Tall", 4, false)
 		expect.equal(#events, 0)
 	end)
+
+	-- Issue #38: the context every other number needs. Round index is the server's round count,
+	-- bucketed so a chart has few bars: 1, 2, 3, 4to6, 7plus.
+	t.test("roundBucket groups the round number", function()
+		expect.equal(Analytics.roundBucket(1), "1")
+		expect.equal(Analytics.roundBucket(2), "2")
+		expect.equal(Analytics.roundBucket(3), "3")
+		expect.equal(Analytics.roundBucket(4), "4to6")
+		expect.equal(Analytics.roundBucket(6), "4to6")
+		expect.equal(Analytics.roundBucket(7), "7plus")
+		expect.equal(Analytics.roundBucket(40), "7plus")
+	end)
+
+	-- RoundShape: once per round, not per player. value = players in the server; field 1 = site,
+	-- field 2 = round bucket, field 3 = how planning ended (Everyone planted, Timer ran out, a player Pressed).
+	t.test("roundShape logs one event per round with players, site, round and end reason", function()
+		local players, _, events = setup(4)
+		for _, p in players do
+			Analytics.playerJoined(p)
+		end
+		Analytics.roundShape("Tall", 5, "Pressed")
+		expect.equal(#events, 1)
+		expect.equal(events[1].name, "RoundShape")
+		expect.equal(events[1].value, 4)
+		expect.equal(events[1].fields[FIELD1], "Tall")
+		expect.equal(events[1].fields[FIELD2], "4to6")
+		expect.equal(events[1].fields[FIELD3], "Pressed")
+	end)
+
+	t.test("roundShape with nobody in the server logs nothing", function()
+		local _, _, events = setup(0)
+		Analytics.roundShape("Tall", 1, "Timer")
+		expect.equal(#events, 0)
+	end)
+
+	-- FirstPlant: per player, the first time they plant in a round. value = seconds from the start of
+	-- planning (time to first plant); field 1 = site; field 2 = round bucket.
+	t.test("firstPlant logs seconds, site and round bucket for that player", function()
+		local players, _, events = setup(2)
+		for _, p in players do
+			Analytics.playerJoined(p)
+		end
+		Analytics.firstPlant(players[2], 7.46, "Wide", 2)
+		expect.equal(#events, 1)
+		expect.equal(events[1].player, players[2])
+		expect.equal(events[1].name, "FirstPlant")
+		expect.near(events[1].value, 7.5, 1e-9)
+		expect.equal(events[1].fields[FIELD1], "Wide")
+		expect.equal(events[1].fields[FIELD2], "2")
+	end)
+
+	t.test("firstPlant by an unknown player logs nothing", function()
+		local players, _, events = setup(1)
+		Analytics.firstPlant(players[1], 3, "Wide", 1)
+		expect.equal(#events, 0)
+	end)
+
+	t.test("firstPlant with a negative or non-finite time logs nothing", function()
+		local players, _, events = setup(1)
+		Analytics.playerJoined(players[1])
+		Analytics.firstPlant(players[1], -1, "Wide", 1)
+		Analytics.firstPlant(players[1], 0 / 0, "Wide", 1)
+		Analytics.firstPlant(players[1], math.huge, "Wide", 1)
+		expect.equal(#events, 0)
+	end)
 end

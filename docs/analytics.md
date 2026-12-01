@@ -18,10 +18,14 @@ Roblox already reports joins, session length, DAU, retention, revenue, crashes a
 | Custom | `ContractCompleted` | A player finishes today's daily contract ([daily-contract.md](daily-contract.md)) | value = streak in days; CustomField01 = site |
 | Custom | `InviteTapped` | A player opens the friend-invite prompt (at most once per player per 5 s) | value = 1 |
 | Custom | `CollapseTimed` | Once per round (attached to the first player in the server) when the collapse has settled or hit the cap | value = seconds (to a tenth); CustomField01 = site; CustomField02 = `Under5`, `5to8`, `8to10` or `Cap` (ran to the 10 s cap and was frozen where it stood) |
+| Custom | `RoundShape` | Once per round when planning ends (attached to the first player in the server) | value = players in the server; CustomField01 = site; CustomField02 = round bucket (`1`, `2`, `3`, `4to6`, `7plus`; the server's round count); CustomField03 = how planning ended: `Everyone` (all planted, grace over), `Timer` (ran out) or `Pressed` (a player pressed DETONATE first) |
+| Custom | `FirstPlant` | The first time a player adds a charge in a round | value = seconds since planning started (to a tenth); CustomField01 = site; CustomField02 = round bucket |
 
 Steps are player actions, not engine moments, so a drop between them means something. Steps are kept per server session; Roblox counts each player once per step.
 
-Limits used: 1 funnel of the 10 allowed, 4 custom event names of 100, 0 currencies (the game has no economy yet).
+Not logged on purpose: **charge type** (there is one charge type; add it as a field when a second exists, issue #38), and per-player round index (the server's round count is used; a late joiner's first round shows as a higher bucket, so read `1` as "the server's first round").
+
+Limits used: 1 funnel of the 10 allowed, 6 custom event names of 100, 0 currencies (the game has no economy yet).
 
 ## What to look at first
 
@@ -32,7 +36,12 @@ Limits used: 1 funnel of the 10 allowed, 4 custom event names of 100, 0 currenci
 
 Events appear under Creator Hub, Analytics, Custom and Funnel, "View Events", within about a minute of a **published** session. Charts fill in after about 24 hours. Studio runs log to the Output window (`LogCustomEvent event fired.`) but do not reach the dashboards.
 
+5. **Time to first plant (`FirstPlant` value), by round bucket.** Round `1` is the new-player number. A median over about 20 seconds says the first screen does not say what to do (see issue #39).
+6. **How planning ends (`RoundShape` CustomField03).** Mostly `Pressed` with 2 or more players means one person ends planning for everyone; mostly `Timer` means players wait. Players per server (the value) says how often a round is solo.
+
 ## Checked
+
+Play test in Studio (1 Dec 2026, one player, issues #37 and #38): events fired in the order funnel step 2, `FirstPlant`, `RoundShape`, `RoundScored`, funnel step 3, `CollapseTimed`. The Output window does not name the events, so the order is the check. Dashboards not seen (needs a published session).
 
 Play test in Studio (26 Nov 2026, one player): joined, planted, detonated, scored. Output showed `LogOnboardingFunnelStepEvent` three times (steps 1, 2, 3) and `LogCustomEvent` once, with no `Analytics ... failed` warnings. Not checked: the dashboards themselves (needs a publish), and two-player behaviour (`Watched` rows).
 

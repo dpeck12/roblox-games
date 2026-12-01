@@ -11,8 +11,11 @@ local Analytics = require(script.Parent.Analytics)
 local Contract = require(script.Parent.Contract)
 local Demolition = require(script.Parent.Demolition)
 local Progress = require(script.Parent.Progress)
+local RateLimit = require(script.Parent.RateLimit)
 local Site = require(script.Parent.Site)
 local Tuning = require(script.Parent.Tuning)
+
+local PLANT_MIN_INTERVAL = 0.1 -- seconds between one player's plant or remove taps that the server will act on
 
 local PHASE = Config.PHASE
 local ATTR = Config.ATTR
@@ -46,6 +49,10 @@ function Round.start()
 	local detonateRequested = false
 	-- Players who have added at least one charge this round.
 	local planters = {}
+	local roundNumber = 0
+	local planStart = os.clock() -- when this round's planning began (for time to first plant)
+	local endReason = nil -- how planning ended this round: "Everyone", "Timer" or "Pressed"
+	local limiter = RateLimit.new(os.clock)
 
 	local function setPhase(newPhase)
 		phase = newPhase
@@ -70,12 +77,20 @@ function Round.start()
 		if phase ~= PHASE.Plan or detonateRequested or not site then
 			return
 		end
+		-- A client can fire this as fast as it likes; a person taps a few times a second at most.
+		if not limiter.allow(player, "plant", PLANT_MIN_INTERVAL) then
+			return
+		end
 		local before = #site.charges
 		if Demolition.toggleCharge(site, block, position) then
 			set(ATTR.ChargesPlanted, #site.charges)
 			if #site.charges > before then
+				local firstThisRound = not planters[player]
 				planters[player] = true
 				Analytics.chargePlanted(player)
+				if firstThisRound then
+					Analytics.firstPlant(player, os.clock() - planStart, site.name, roundNumber)
+				end
 			end
 		end
 	end)
@@ -83,8 +98,11 @@ function Round.start()
 	remotes.Detonate.OnServerEvent:Connect(function()
 		if phase == PHASE.Plan and site and #site.charges > 0 then
 			detonateRequested = true
+			endReason = endReason or "Pressed"
 		end
 	end)
+
+	Players.PlayerRemoving:Connect(limiter.forget)
 
 	Players.PlayerAdded:Connect(Analytics.playerJoined)
 	for _, player in Players:GetPlayers() do
@@ -104,7 +122,6 @@ function Round.start()
 	contract = Contract.new({ players = Players, analytics = Analytics, store = contractStore })
 	local siteOffset = Progress.featuredIndex(Progress.dayNumber(os.time()), Site.count()) - 1
 
-	local roundNumber = 0
 	while true do
 		roundNumber += 1
 		-- New tuning values apply from here, so a round never changes rules halfway through.
@@ -118,8 +135,10 @@ function Round.start()
 		contract.beginRound(os.time(), dailyName)
 		detonateRequested = false
 		table.clear(planters)
+		endReason = nil
 		set(ATTR.ChargesPlanted, 0)
 		setPhase(PHASE.Plan)
+		planStart = os.clock()
 
 		-- Plan ends when someone presses DETONATE, when everyone has planted
 		-- (after a short grace so they can add more), or when the timer runs
@@ -134,6 +153,7 @@ function Round.start()
 				allPlantedAt = allPlantedAt or os.clock()
 				if os.clock() >= allPlantedAt + graceSeconds then
 					detonateRequested = true
+					endReason = endReason or "Everyone"
 				end
 			else
 				allPlantedAt = nil
@@ -141,6 +161,7 @@ function Round.start()
 			if os.clock() >= planEnd then
 				if #site.charges > 0 then
 					detonateRequested = true
+					endReason = endReason or "Timer"
 				else
 					-- Nothing planted yet: give the crew another full window instead of
 					-- blasting the moment the first charge goes in.
@@ -148,6 +169,8 @@ function Round.start()
 				end
 			end
 		until detonateRequested
+
+		Analytics.roundShape(site.name, roundNumber, endReason or "Pressed")
 
 		for count = Tuning.get("COUNTDOWN_SECONDS"), 1, -1 do
 			set(ATTR.Countdown, count)

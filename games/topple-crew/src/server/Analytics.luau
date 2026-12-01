@@ -32,6 +32,8 @@ local EVENT_ROUND_SCORED = "RoundScored"
 local EVENT_CONTRACT_COMPLETED = "ContractCompleted"
 local EVENT_INVITE_TAPPED = "InviteTapped"
 local EVENT_COLLAPSE_TIMED = "CollapseTimed"
+local EVENT_ROUND_SHAPE = "RoundShape"
+local EVENT_FIRST_PLANT = "FirstPlant"
 local INVITE_COOLDOWN_SECONDS = 5 -- one invite event per player per this long; the remote is client-triggered
 
 local kit = AnalyticsKit.new(Analytics, STEPS)
@@ -98,6 +100,47 @@ function Analytics.collapseTimed(siteName, seconds, capped)
 			return
 		end
 	end
+end
+
+-- Round number as a label, so a chart has few bars: 1, 2, 3, 4to6, 7plus. The number is the server's
+-- round count (a player who joins late sees a higher one than their own first round).
+function Analytics.roundBucket(roundNumber)
+	if roundNumber <= 3 then
+		return tostring(math.max(1, roundNumber))
+	elseif roundNumber <= 6 then
+		return "4to6"
+	end
+	return "7plus"
+end
+
+-- Call once per round when planning ends (issue #38). Logged once per round, not per player, for the
+-- same reason as CollapseTimed. value = players in the server; field 1 = site; field 2 = round bucket;
+-- field 3 = how planning ended: "Everyone" (all planted, grace over), "Timer" (ran out), "Pressed" (a player
+-- pressed DETONATE first). Attached to the first tracked player; nothing is logged if there is none.
+function Analytics.roundShape(siteName, roundNumber, endReason)
+	local players = kit.players():GetPlayers()
+	for _, player in players do
+		if kit.entry(player) then
+			kit.logCustom(player, EVENT_ROUND_SHAPE, #players, {
+				[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = siteName,
+				[Enum.AnalyticsCustomFieldKeys.CustomField02.Name] = Analytics.roundBucket(roundNumber),
+				[Enum.AnalyticsCustomFieldKeys.CustomField03.Name] = endReason,
+			})
+			return
+		end
+	end
+end
+
+-- Call the first time a player adds a charge in a round (issue #38). value = seconds since planning
+-- started, to a tenth. Ignored for an unknown player or a time that is negative or not finite.
+function Analytics.firstPlant(player, seconds, siteName, roundNumber)
+	if not kit.entry(player) or not (seconds >= 0 and seconds < math.huge) then
+		return
+	end
+	kit.logCustom(player, EVENT_FIRST_PLANT, math.round(seconds * 10) / 10, {
+		[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = siteName,
+		[Enum.AnalyticsCustomFieldKeys.CustomField02.Name] = Analytics.roundBucket(roundNumber),
+	})
 end
 
 -- Call when a player finishes today's contract. value = their streak in days.
