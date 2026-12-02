@@ -54,9 +54,19 @@ return function(t)
 		end
 	end)
 
-	t.test("elevation tokens exist and the shadow is soft", function()
-		expect.truthy(Theme.elevation.offset >= 2 and Theme.elevation.offset <= 8)
-		expect.truthy(Theme.elevation.shadowTransparency >= 0.8 and Theme.elevation.shadowTransparency < 1)
+	-- The HUD is chunky, not a soft white card: a solid lip under each panel and a visible outline.
+	t.test("elevation and stroke tokens make a solid, outlined card", function()
+		expect.truthy(Theme.elevation.offset >= 3 and Theme.elevation.offset <= 8)
+		expect.truthy(Theme.elevation.lipTransparency <= 0.5, "the lip must read as an edge, not a faint shadow")
+		expect.truthy(Theme.stroke.card >= 2 and Theme.stroke.button >= Theme.stroke.card)
+	end)
+
+	t.test("a panel is dark enough that its edge and lip are darker still", function()
+		local C = Theme.colour
+		expect.truthy(Theme.luminance(C.panelLip) < Theme.luminance(C.panel))
+		expect.truthy(Theme.luminance(C.primaryLip) < Theme.luminance(C.primary))
+		expect.truthy(Theme.luminance(C.disabledLip) < Theme.luminance(C.disabled))
+		expect.truthy(Theme.luminance(C.panel) < 0.1)
 	end)
 
 	-- Disabled controls get their own colour, not a faded copy of the enabled one: fading the orange

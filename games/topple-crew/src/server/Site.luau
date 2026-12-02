@@ -298,7 +298,7 @@ local function buildFloor(folder)
 			scenery(
 				"Paving",
 				block,
-				Vector3.new(size, 0.06, 0.6),
+				Vector3.new(size, 0.06, 1),
 				CFrame.new(0, 0.03, line.offset),
 				colour.paving,
 				folder
@@ -307,7 +307,7 @@ local function buildFloor(folder)
 			scenery(
 				"Paving",
 				block,
-				Vector3.new(0.6, 0.06, size),
+				Vector3.new(1, 0.06, size),
 				CFrame.new(line.offset, 0.03, 0),
 				colour.paving,
 				folder

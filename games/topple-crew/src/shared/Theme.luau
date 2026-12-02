@@ -23,6 +23,16 @@ Theme.colour = table.freeze({
 	onPrimary = Color3.fromHex("2B2D33"), -- label on primary; white on this orange is only 2.8:1
 	track = Color3.fromHex("E3E0D9"), -- empty dots and stars (decorative, exempt from contrast)
 	disabled = Color3.fromHex("E3E0D9"), -- a control that cannot be used now; its label is `text` (10:1), not a faded one
+	-- The chunky game HUD (2 Dec 2026: white pills looked "like a PowerPoint"): deep navy panels, a darker lip and
+	-- outline, one orange accent, gold stars. Text on a panel is `onPanel` or `onPanelMuted`, never `text`.
+	panel = Color3.fromHex("222B45"), -- status chip, contract line and results card
+	panelLip = Color3.fromHex("121829"), -- the solid edge under a panel and the outline round it
+	onPanel = Color3.fromHex("FFFFFF"), -- titles and status text on a panel
+	onPanelMuted = Color3.fromHex("C9D0E6"), -- secondary text on a panel
+	trackOnPanel = Color3.fromHex("465177"), -- empty charge dots and stars on a panel (decorative)
+	primaryLip = Color3.fromHex("B8431B"), -- the darker edge under the orange DETONATE button
+	disabledLip = Color3.fromHex("B5B0A3"), -- the edge under a disabled DETONATE
+	star = Color3.fromHex("FFC83D"), -- earned stars
 	-- World materials
 	wood = Color3.fromHex("E9C99A"),
 	brick = Color3.fromHex("E88F7E"),
@@ -36,7 +46,7 @@ Theme.colour = table.freeze({
 	-- Scenery: soft, low-contrast, so it frames the site without competing with the tower and the target
 	lawn = Color3.fromHex("B9DCA0"), -- the grass around the site's pale pad
 	curb = Color3.fromHex("D9D3C4"), -- the low edge of the pad
-	paving = Color3.fromHex("E2DCCD"), -- the grid of thin lines on the pad: scale without noise
+	paving = Color3.fromHex("DDD5C2"), -- the grid of lines on the pad: scale without noise, still visible from the far camera
 	dirt = Color3.fromHex("D8C9AE"), -- the foundation under the tower
 	crate = Color3.fromHex("C9A26B"), -- crates on the pad's edge, deeper than the tower's wood so they never read as tower
 	hill = Color3.fromHex("A3D08C"), -- near hills
@@ -83,10 +93,17 @@ Theme.motion = table.freeze({
 	pulse = table.freeze({ time = 0.6, style = Enum.EasingStyle.Sine, direction = Enum.EasingDirection.InOut }),
 })
 
--- Elevation: cards sit on a soft shadow, offset down by this many pixels at this transparency.
+-- Elevation: a card sits on a solid lip, `offset` pixels of it showing under the card (a chunky, button-like
+-- edge, not a soft shadow). `lipTransparency` 0 is fully solid.
 Theme.elevation = table.freeze({
-	offset = 4,
-	shadowTransparency = 0.88,
+	offset = 6,
+	lipTransparency = 0,
+})
+
+-- Outline round cards and buttons, in pixels.
+Theme.stroke = table.freeze({
+	card = 3,
+	button = 4,
 })
 
 Theme.radius = table.freeze({
@@ -107,6 +124,12 @@ Theme.pairs = table.freeze({
 	{ "textMuted", "surface", Theme.min.contrast },
 	{ "onPrimary", "primary", Theme.min.contrast },
 	{ "text", "ground", Theme.min.contrast },
+	-- The HUD panels: everything readable on a panel, the orange accent against it, and the gold stars
+	{ "onPanel", "panel", Theme.min.contrast },
+	{ "onPanelMuted", "panel", Theme.min.contrast },
+	{ "primary", "panel", 3 },
+	{ "star", "panel", 3 },
+	{ "trackOnPanel", "panel", 1.5 },
 	-- A disabled control must still be readable: its label is the only thing saying what it is.
 	{ "text", "disabled", Theme.min.contrast },
 	-- Things in the world a player must see (3:1 is the floor for non-text graphics). The target ring is what
@@ -118,7 +141,7 @@ Theme.pairs = table.freeze({
 	-- Scenery: the pad must stand out from the lawn (it is where play happens), and the tower's materials must
 	-- not disappear into the hills and buildings behind them. Held to a low floor: these are backdrops.
 	{ "ground", "lawn", 1.15 },
-	{ "paving", "ground", 1.05 }, -- visible as a grid, never louder than the target
+	{ "paving", "ground", 1.1 }, -- visible as a grid from the far camera (1.05 was too faint), never louder than the target
 	{ "brick", "dirt", 1.3 }, -- the tower's base must stand out from its foundation
 	{ "brick", "hill", 1.3 },
 	{ "brick", "town1", 1.3 },

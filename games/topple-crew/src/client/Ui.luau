@@ -1,7 +1,9 @@
 --[[
-	The HUD, in the soft minimal style: one font, white rounded cards with
-	soft shadows, one accent colour, and at most three things on screen
-	while playing (status chip, charge dots, DETONATE).
+	The HUD, in a chunky game style: one rounded display font, deep navy panels
+	with a dark outline and a solid lip (they look like buttons you could press),
+	one orange accent, gold stars, and at most three things on screen while
+	playing (status chip, charge dots, DETONATE). Dan, 2 Dec 2026: the white
+	pills "looked like a PowerPoint presentation"; every colour is a Theme token.
 ]]
 
 local Players = game:GetService("Players")
@@ -14,9 +16,10 @@ local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local C = Theme.colour
 
-local FONT_FAMILY = "rbxasset://fonts/families/BuilderSans.json"
-local BOLD = Font.new(FONT_FAMILY, Enum.FontWeight.Bold)
-local MEDIUM = Font.new(FONT_FAMILY, Enum.FontWeight.Medium)
+-- Fredoka One: a chunky, rounded face that reads as a game, not a slide. It has one weight, so BOLD and MEDIUM
+-- are the same font (the hierarchy comes from size and colour).
+local BOLD = Font.fromEnum(Enum.Font.FredokaOne)
+local MEDIUM = BOLD
 local TEXT_SIZE = Theme.textSize
 
 local function tweenInfo(motion)
@@ -65,16 +68,36 @@ local function padding(vertical, horizontal)
 	})
 end
 
+-- Text on a panel: white by default, with a dark outline so it pops off the navy.
 local function label(props)
 	props.BackgroundTransparency = 1
 	props.FontFace = props.FontFace or MEDIUM
-	props.TextColor3 = props.TextColor3 or C.text
+	props.TextColor3 = props.TextColor3 or C.onPanel
 	props.TextSize = props.TextSize or TEXT_SIZE.body
 	return new("TextLabel", props)
 end
 
--- A card that fades as one piece: a CanvasGroup holding a soft shadow and a
--- surface. Returns (group, surface). Put content in the surface.
+local function outline(colour, thickness)
+	return new("UIStroke", {
+		Color = colour,
+		Thickness = thickness,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		LineJoinMode = Enum.LineJoinMode.Round,
+	})
+end
+
+-- A light-to-slightly-darker wash from the top: the gradient multiplies the fill, so the top is the true colour
+-- (what the contrast audit reads) and the bottom is a little deeper, which makes a flat fill look rounded.
+local function wash()
+	return new("UIGradient", {
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(0.8, 0.8, 0.8)),
+		Rotation = 90,
+	})
+end
+
+-- A card that fades as one piece: a CanvasGroup holding a solid lip (the chunky
+-- edge under it) and an outlined surface. Returns (group, surface). Put content
+-- in the surface. `Colour` is the fill, `Lip` the colour of the edge under it.
 local function card(props)
 	local group = new("CanvasGroup", {
 		Name = props.Name,
@@ -85,21 +108,21 @@ local function card(props)
 		Parent = props.Parent,
 	})
 	new("Frame", {
-		Name = "Shadow",
+		Name = "Lip",
 		Position = UDim2.fromOffset(0, SHADOW_OFFSET),
 		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = Theme.elevation.shadowTransparency,
+		BackgroundColor3 = props.Lip or C.panelLip,
+		BackgroundTransparency = Theme.elevation.lipTransparency,
 		ZIndex = 1,
 		Parent = group,
-	}, { corner(props.Radius) })
+	}, { corner(props.Radius), outline(C.panelLip, props.StrokeThickness or Theme.stroke.card) })
 	local surface = new(props.SurfaceClass or "Frame", {
 		Name = "Surface",
 		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
-		BackgroundColor3 = props.Colour or C.surface,
+		BackgroundColor3 = props.Colour or C.panel,
 		ZIndex = 2,
 		Parent = group,
-	}, { corner(props.Radius) })
+	}, { corner(props.Radius), outline(C.panelLip, props.StrokeThickness or Theme.stroke.card), wash() })
 	return group, surface
 end
 
@@ -189,7 +212,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 		Name = "Text",
 		Size = UDim2.fromScale(1, 1),
 		TextSize = TEXT_SIZE.caption,
-		TextColor3 = C.textMuted,
+		TextColor3 = C.onPanelMuted,
 		Parent = contractSurface,
 	})
 
@@ -198,17 +221,30 @@ function Ui.mount(onDetonate, parent, onInvite)
 		Name = "Detonate",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -SPACE.lg, 1, -SPACE.lg),
-		Size = UDim2.fromOffset(128, 128),
+		Size = UDim2.fromOffset(136, 136),
 		Radius = UDim.new(Theme.radius.pill, 0),
 		Colour = C.primary,
+		Lip = C.primaryLip,
+		StrokeThickness = Theme.stroke.button,
 		SurfaceClass = "TextButton",
 		Parent = gui,
 	})
 	button.AutoButtonColor = false
 	button.Text = "DETONATE"
 	button.FontFace = BOLD
-	button.TextSize = TEXT_SIZE.body
+	button.TextSize = TEXT_SIZE.heading
 	button.TextColor3 = C.onPrimary
+	-- a lighter ring just inside the outline, so the button reads as a glossy dome
+	new("Frame", {
+		Name = "Shine",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		Size = UDim2.fromScale(0.62, 0.26),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.7,
+		ZIndex = 3,
+		Parent = button,
+	}, { corner(UDim.new(1, 0)) })
 	local buttonScale = new("UIScale", { Parent = button })
 	local pulseScale = new("UIScale", { Parent = detonate }) -- separate from the press scale, so they multiply
 	local detonateEnabled = false
@@ -260,7 +296,9 @@ function Ui.mount(onDetonate, parent, onInvite)
 			Text = "★",
 			FontFace = BOLD,
 			TextSize = 48,
-			TextColor3 = C.track,
+			TextColor3 = C.trackOnPanel,
+			TextStrokeColor3 = C.panelLip,
+			TextStrokeTransparency = 0,
 			Size = UDim2.fromOffset(52, 52),
 			LayoutOrder = i,
 			Parent = starRow,
@@ -277,7 +315,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 	})
 	local detail = label({
 		TextSize = TEXT_SIZE.body,
-		TextColor3 = C.textMuted,
+		TextColor3 = C.onPanelMuted,
 		Size = UDim2.new(1, 0, 0, 22),
 		LayoutOrder = 3,
 		Parent = resultSurface,
@@ -286,7 +324,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 	local tip = label({
 		Name = "Tip",
 		TextSize = TEXT_SIZE.caption,
-		TextColor3 = C.textMuted,
+		TextColor3 = C.onPanelMuted,
 		TextWrapped = true,
 		Size = UDim2.new(1, 0, 0, TIP_HEIGHT),
 		LayoutOrder = 4,
@@ -295,7 +333,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 	local footer = label({
 		Text = "Next site in a moment",
 		TextSize = TEXT_SIZE.caption,
-		TextColor3 = C.textMuted,
+		TextColor3 = C.onPanelMuted,
 		Size = UDim2.new(1, 0, 0, 18),
 		LayoutOrder = 5,
 		Parent = resultSurface,
@@ -306,14 +344,14 @@ function Ui.mount(onDetonate, parent, onInvite)
 		Text = "Invite friends",
 		FontFace = BOLD,
 		TextSize = TEXT_SIZE.body,
-		TextColor3 = C.text,
-		BackgroundColor3 = C.track,
+		TextColor3 = C.onPrimary,
+		BackgroundColor3 = C.primary,
 		AutoButtonColor = false,
 		Size = UDim2.fromOffset(200, 48),
 		LayoutOrder = 6,
 		Visible = false,
 		Parent = resultSurface,
-	}, { corner(UDim.new(Theme.radius.pill, 0)) })
+	}, { corner(UDim.new(Theme.radius.pill, 0)), outline(C.panelLip, Theme.stroke.card) })
 	local RESULT_HEIGHT = 208 + TIP_HEIGHT + 8 -- the card as it was (220, less 12 of padding), plus the tip line and its gap
 	local INVITE_EXTRA = 56 -- button 48 + gap 8
 	inviteButton.Activated:Connect(function()
@@ -375,7 +413,8 @@ function Ui.mount(onDetonate, parent, onInvite)
 		end)
 		for i, frame in frames do
 			frame.Visible = i <= max
-			TweenService:Create(frame, QUICK, { BackgroundColor3 = if i <= planted then C.primary else C.track }):Play()
+			TweenService:Create(frame, QUICK, { BackgroundColor3 = if i <= planted then C.primary else C.trackOnPanel })
+				:Play()
 		end
 		dots.Visible = max > 0
 	end
@@ -406,6 +445,13 @@ function Ui.mount(onDetonate, parent, onInvite)
 			detonate.GroupTransparency = 0
 			TweenService:Create(button, QUICK, { BackgroundColor3 = if detonateEnabled then C.primary else C.disabled })
 				:Play()
+			TweenService
+				:Create(
+					detonate.Lip,
+					QUICK,
+					{ BackgroundColor3 = if detonateEnabled then C.primaryLip else C.disabledLip }
+				)
+				:Play()
 		end
 	end
 
@@ -422,7 +468,7 @@ function Ui.mount(onDetonate, parent, onInvite)
 		tip.Text = words.tip
 
 		for i, star in stars do
-			star.label.TextColor3 = if i <= outcome.stars then C.primary else C.track
+			star.label.TextColor3 = if i <= outcome.stars then C.star else C.trackOnPanel
 			star.scale.Scale = 0
 		end
 		resultScale.Scale = 0.9

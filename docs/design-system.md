@@ -8,16 +8,22 @@ Adapted from the browser-games design system (derive a look from rules, check it
 
 Code reads **roles**, never raw hex or numbers. `Theme.colour.primary` says what it is for; the hex is one line in one file. That lets an agent make or change art by role and a script check it.
 
-Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/src/shared/Theme.luau). The look itself (soft minimal: flat pastel blocks, white cards, one bright colour) is in [games/topple-crew.md](games/topple-crew.md).
+Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/src/shared/Theme.luau). The look itself is in [games/topple-crew.md](games/topple-crew.md): a soft, pastel toy-model world and, since 2 Dec 2026, a chunky game HUD (deep navy panels with a dark outline and a solid lip, Fredoka One, one orange accent, gold stars). The first HUD was white cards on a soft shadow; Dan said it "looks like a powerpoint presentation, it must look cooler".
 
 ## Colour roles
 
 | Role | Hex | Used for |
 |---|---|---|
-| `surface` | `#FFFFFF` | Cards and chips |
-| `text` | `#2B2D33` | Body text and titles |
-| `textMuted` | `#6B7280` | Secondary text (4.8:1 on surface) |
-| `primary` | `#FF6A3D` | The one bright colour: DETONATE, charges, stars. Nothing else is this colour |
+| `panel` | `#222B45` | The HUD's deep navy panels: status chip, contract line, results card |
+| `panelLip` | `#121829` | The solid edge under a panel, and the outline round every card and button |
+| `onPanel` `onPanelMuted` | `#FFFFFF` `#C9D0E6` | Text on a panel (14:1 and 9:1). Never `text` on a panel |
+| `trackOnPanel` | `#465177` | Empty charge dots and stars on a panel. Decorative |
+| `star` | `#FFC83D` | Earned stars (3:1 or more on a panel) |
+| `primaryLip` `disabledLip` | `#B8431B` `#B5B0A3` | The darker edge under DETONATE, ready and disabled |
+| `surface` | `#FFFFFF` | Plain white; no longer used by the HUD (kept for `Config.COLOURS.card`) |
+| `text` | `#2B2D33` | Dark text on a light fill (the disabled DETONATE, world checks) |
+| `textMuted` | `#6B7280` | Secondary text on a light fill (4.8:1 on surface) |
+| `primary` | `#FF6A3D` | The one bright colour: DETONATE, charges. Nothing else is this colour (stars are `star` gold) |
 | `onPrimary` | `#2B2D33` | Label on `primary` |
 | `track` | `#E3E0D9` | Empty dots and stars. Decorative, exempt from contrast |
 | `wood` `brick` `steel` | `#E9C99A` `#E88F7E` `#7D94B5` | Block materials: breaks easily, heavy, never breaks |
@@ -34,11 +40,12 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 
 | Token | Values |
 |---|---|
-| `Theme.textSize` | title 28, heading 22, body 18, caption 14 (px). One font, `BuilderSans`, Bold and Medium only |
+| `Theme.textSize` | title 28, heading 22, body 18, caption 14 (px). One font, Fredoka One (`Font.fromEnum(Enum.Font.FredokaOne)`, one weight, so hierarchy is size and colour). It was `BuilderSans`; the HUD looked like a slide deck |
 | `Theme.space` | xs 4, sm 8, md 14, lg 24 |
 | `Theme.radius` | card 20, pill fully round |
 | `Theme.motion` | `quick` 0.2 s Quad out (changes), `pop` 0.25 s Back out (things arriving, stars one at a time), `pulse` 0.6 s Sine in-out, repeating ("press this"). Build a `TweenInfo` from these; never write a duration in UI code |
-| `Theme.elevation` | Cards sit on a soft shadow: offset 4 px, 88% transparent |
+| `Theme.elevation` | A card sits on a solid lip, 6 px of it showing, fully opaque: a chunky button-like edge, not a soft shadow |
+| `Theme.stroke` | Outline round cards 3 px, round buttons 4 px (`panelLip` colour) |
 
 ## Hard minimums (`Theme.min` is the kit's `Limits`, shared by every game; enforced by [UiAudit](display-testing.md), see [kit.md](kit.md))
 
@@ -54,7 +61,7 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 
 1. Pick a role. If none fits, add a role to `Theme` first and say why; do not write a hex in a script.
 2. Use the type scale and spacing tokens. A new size needs a new token.
-3. Build UI through the helpers in `Ui.luau` (`card`, `label`, `padding`) so shadows, radii and fonts stay consistent.
+3. Build UI through the helpers in `Ui.luau` (`card`, `label`, `outline`, `wash`, `padding`) so lips, outlines, radii and fonts stay consistent. A card's fill is a token, its `Lip` the darker token under it.
 4. Run the [device matrix](display-testing.md) after any UI change. It must report 0 failing.
 5. Meaning is never colour alone: pair colour with text, an icon or a shape (the café is also a different shape, DETONATE is also labelled).
 6. World parts: `SmoothPlastic`, no textures or meshes in the prototype, colours from the material roles.
@@ -111,6 +118,7 @@ Numbers say a screen is legal and readable; they do not say it looks good. Use [
 ## Not yet covered
 
 - **The café's legibility.** Butter yellow on the ground is 1.25:1, and yellow cannot reach a useful ratio on a pale ground without turning orange. Needs a marker, not a colour change: a "keep clear" ring or outline like the target's, checked by looking at it.
+- **The new HUD has not been run through the device matrix or seen.** Fredoka One is wider than BuilderSans, so `text-fit` on the chip and the results card needs the matrix (it needs Studio connected through Rojo, which was down on 2 Dec 2026). Run it first thing and fix what it reports.
 - **A visual review of the world.** Never done: the world has not been scored with [visual-review.md](visual-review.md) because the screenshots stopped refreshing (the 3D view came back blank white again on 2 Dec 2026). The scenery ring was added the same day and is only checked by projecting it through the camera, not by eye. Whether the haze still hides the far hills or the tower is unverified. The sky is still Roblox's default.
 - **Thumbnail and icon rules** (the game's icon and 3 or more thumbnails drive clicks on Roblox). Needs a size, a text-size and a look-alike check against other games.
 - **Material distinctness for colour-blind players.** Wood, brick and steel are told apart by hue and lightness; not checked under colour-blind simulation.
