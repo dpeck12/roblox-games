@@ -86,6 +86,54 @@ return function(t)
 		end)
 	end
 
+	-- "Barren and infinite looking": the world is a pad on a lawn with a scenery ring, not one bare slab. The test
+	-- builds the world, checks it, and removes what it added (the live server may already have built its own).
+	t.test("the world is a pad on a lawn with scenery around it, all out of the way", function()
+		local Workspace = game:GetService("Workspace")
+		local before = {}
+		for _, child in Workspace:GetChildren() do
+			before[child] = true
+		end
+		Site.buildWorld()
+		local added = {}
+		for _, child in Workspace:GetChildren() do
+			if not before[child] then
+				table.insert(added, child)
+			end
+		end
+		local ok, err = pcall(function()
+			local world
+			local ground
+			for _, child in added do
+				if child.Name == "World" then
+					world = child
+				elseif child.Name == "Ground" then
+					ground = child
+				end
+			end
+			expect.truthy(world and ground)
+			expect.truthy(ground.Size.X < 400, "the pad is a bounded pad, not a 512 slab") -- it was 512 and read as infinite
+			local ScenePlan = require(game:GetService("ServerScriptService").Server.ScenePlan)
+			local descendants = world:GetChildren()
+			-- the lawn, four curb pieces, and every planned part
+			expect.equal(#descendants, 1 + 4 + ScenePlan.partCount())
+			local collidable = 0
+			for _, part in descendants do
+				if part.CanCollide then
+					collidable += 1
+				end
+				expect.truthy(part.Anchored)
+			end
+			expect.equal(collidable, 1) -- only the lawn: scenery never blocks a player or a chunk of debris
+		end)
+		for _, child in added do
+			child:Destroy()
+		end
+		if not ok then
+			error(err, 0)
+		end
+	end)
+
 	for i = 1, Site.count() do
 		-- Each site holds the same promises: in budget, tagged, a target on the ground.
 		t.test(`site {i} is within budget and well formed`, function()

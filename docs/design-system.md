@@ -72,6 +72,21 @@ Things in the world a player must see are held to a contrast floor against the g
 
 A tower must be at least twice as tall as it is wide, or it collapses in place and nobody can win the site (`Site_Test`, found on Wide in #44).
 
+## The world is a diorama, not a floor
+
+On 2 Dec 2026 Dan said the background was "barren and infinite looking": one pale 512-stud slab, heavy haze and the default sky. The world is now framed so it has an edge and a horizon:
+
+| Layer | What | Where it lives |
+|---|---|---|
+| Pad | A 220-stud pale square (`ground`) where all play happens, with a low `curb` around it | `Site.buildWorld` |
+| Lawn | A 900-stud `lawn` slab 0.3 studs below the pad; the only scenery part that collides | `Site.buildWorld` |
+| Scenery | 20 hills (alternating `hill` and the bluer `hillFar` for depth), 90 trees, 16 distant buildings (`town1` to `town3`): 221 parts with the lawn and curb | `ScenePlan` (the placement), `Site.buildScenery` (the parts) |
+| Air | Atmosphere density 0.22 and haze 0.5 (was 0.32 and 0.8), so the far hills read instead of whiting out | `default.project.json` |
+
+Rules: scenery is anchored, never collides, never answers a query and casts no shadow; nothing sits inside 135 studs of the tower (the site, the spawn and the camera's start are in there); the part budget is 400 (`ScenePlan.PART_BUDGET`); scenery colours are soft and low-contrast so the tower and target stay the loudest things. `ScenePlan_Test` and the world test in `Site_Test` hold all of this, and `Theme.pairs` keeps the pad distinct from the lawn and the tower's brick distinct from the hills and buildings behind it.
+
+Checked by measurement, not by eye: from the camera's start point on the client, 7 hills, 39 tree canopies and 5 buildings project on screen and their tops sit above the pad's far edge, so the horizon is filled. Not yet checked by eye (see below).
+
 ## Effects, sound and feel
 
 How big the blast effects are, and how many particles they may use, is `FxPlan` (at most 40 particles per charge and 120 per blast; flash-free; shake and field-of-view punch scale with charges). Which sound plays for what, and where each id comes from, is `SfxPlan` ([sound.md](sound.md)). The rules for making the game feel good are in [feel.md](feel.md).
@@ -87,7 +102,7 @@ Numbers say a screen is legal and readable; they do not say it looks good. Use [
 ## Not yet covered
 
 - **The café's legibility.** Butter yellow on the ground is 1.25:1, and yellow cannot reach a useful ratio on a pale ground without turning orange. Needs a marker, not a colour change: a "keep clear" ring or outline like the target's, checked by looking at it.
-- **A visual review of the world.** Never done: the world has not been scored with [visual-review.md](visual-review.md) because the screenshots stopped refreshing. The ground, sky and haze look nearly white at the far camera distance (the camera starts about 100 studs from the tower), which may hide the tower; unverified.
+- **A visual review of the world.** Never done: the world has not been scored with [visual-review.md](visual-review.md) because the screenshots stopped refreshing (the 3D view came back blank white again on 2 Dec 2026). The scenery ring was added the same day and is only checked by projecting it through the camera, not by eye. Whether the haze still hides the far hills or the tower is unverified. The sky is still Roblox's default.
 - **Thumbnail and icon rules** (the game's icon and 3 or more thumbnails drive clicks on Roblox). Needs a size, a text-size and a look-alike check against other games.
 - **Material distinctness for colour-blind players.** Wood, brick and steel are told apart by hue and lightness; not checked under colour-blind simulation.
 - **Character and world art rules** (scale, silhouette, outline). The player avatar is the Roblox default and has no role in the look.

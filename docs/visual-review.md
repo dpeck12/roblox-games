@@ -56,6 +56,6 @@ The numeric checks (unit tests, the [device matrix](display-testing.md), contras
 | Dimension | Score | Evidence |
 |---|---|---|
 | Hierarchy | unscored | Needs a plan-view picture. The HUD alone is clear: DETONATE is the biggest and only bright control |
-| Depth | unscored | The far haze may hide the tower at the camera's start distance (a centre ray measured 114 studs to the tower); unverified |
+| Depth | unscored | The far haze may hide the tower at the camera's start distance (a centre ray measured 114 studs to the tower); unverified. On 2 Dec 2026 the bare slab was replaced by a pad, lawn, hills, trees and buildings and the haze was cut (see the design system), checked only by projection, not by picture |
 | Cohesion | 1 | HUD, tokens and effects are consistent; the default Roblox avatar (red cap, blue shirt) is not part of the look |
 | Polish | 2 | Transitions and 100 ms tap feedback exist (#13); the top-bar overlap and washed-out disabled button were found and fixed on 1 Dec 2026, not yet seen on a real phone |

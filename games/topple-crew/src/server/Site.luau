@@ -11,9 +11,13 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Theme = require(ReplicatedStorage.Shared.Theme)
+local ScenePlan = require(script.Parent.ScenePlan)
 
 local C = Config.COLOURS
 
+local PAD_SIZE = 220 -- studs: the pale pad all play happens on, 110 each way from the tower
+local CURB = 2 -- studs: width of the low edge around the pad
+local CURB_HEIGHT = 1.2
 local TARGET_RIM = 0.8 -- studs: how wide the target's edge ring is
 local TOWER_BLOCK = 3 -- studs
 local TOWER_BAND = 4 -- layers per colour band
@@ -149,17 +153,125 @@ local function buildGrid(site, options)
 	end
 end
 
+-- One piece of backdrop: anchored, never in the way (no collision, queries or touches) and no shadow of its own,
+-- so hundreds of them cost the client almost nothing.
+local function scenery(name, shape, size, cframe, colour, parent)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Shape = shape
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Size = size
+	part.CFrame = cframe
+	part.Color = colour
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = parent
+	return part
+end
+
+-- The backdrop from ScenePlan: hills, trees and a few distant buildings around the pad, so the horizon is
+-- not an endless pale floor. All of it sits beyond ScenePlan.CLEAR studs from the tower.
+local function buildScenery(folder)
+	local colour = Theme.colour
+	local ball, block, cylinder = Enum.PartType.Ball, Enum.PartType.Block, Enum.PartType.Cylinder
+
+	for _, hill in ScenePlan.hills() do
+		-- a sphere sunk into the ground: `height` of it shows
+		scenery(
+			"Hill",
+			ball,
+			Vector3.one * hill.radius * 2,
+			CFrame.new(hill.x, hill.height - hill.radius, hill.z),
+			if hill.far then colour.hillFar else colour.hill,
+			folder
+		)
+	end
+
+	for _, tree in ScenePlan.trees() do
+		local trunkHeight, canopy = tree.height * 0.4, tree.height * 0.7
+		scenery(
+			"Trunk",
+			cylinder,
+			Vector3.new(trunkHeight, tree.height * 0.08, tree.height * 0.08),
+			CFrame.new(tree.x, trunkHeight / 2, tree.z) * CFrame.Angles(0, 0, math.rad(90)),
+			colour.trunk,
+			folder
+		)
+		scenery(
+			"Canopy",
+			ball,
+			Vector3.one * canopy,
+			CFrame.new(tree.x, tree.height * 0.3 + canopy / 2, tree.z),
+			if tree.tone == 1 then colour.leaf else colour.leafAlt,
+			folder
+		)
+	end
+
+	local towns = { colour.town1, colour.town2, colour.town3 }
+	for _, building in ScenePlan.buildings() do
+		scenery(
+			"Building",
+			block,
+			Vector3.new(building.width, building.height, building.depth),
+			CFrame.new(building.x, building.height / 2, building.z)
+				* CFrame.Angles(0, math.atan2(building.x, building.z), 0),
+			towns[building.tone],
+			folder
+		)
+	end
+end
+
 -- Builds the ground and spawn point. Call once per server.
+-- The world is a diorama: a pale pad where play happens (the ground), a low curb around it, a lawn under
+-- everything, and the scenery ring beyond. The pad was once a bare 512-stud slab that read as infinite.
 function Site.buildWorld()
 	local ground = Instance.new("Part")
 	ground.Name = "Ground"
 	ground.Anchored = true
-	ground.Size = Vector3.new(512, 2, 512)
+	ground.Size = Vector3.new(PAD_SIZE, 2, PAD_SIZE)
 	ground.Position = Vector3.new(0, -1, 0)
 	ground.Color = C.ground
 	ground.Material = Enum.Material.SmoothPlastic
 	ground.TopSurface = Enum.SurfaceType.Smooth
 	ground.Parent = Workspace
+
+	local world = Instance.new("Folder")
+	world.Name = "World"
+	local lawn = scenery(
+		"Lawn",
+		Enum.PartType.Block,
+		Vector3.new(ScenePlan.LAWN_SIZE, 2, ScenePlan.LAWN_SIZE),
+		CFrame.new(0, -1.3, 0), -- its top is 0.3 below the pad, so the pad's edge reads
+		Theme.colour.lawn,
+		world
+	)
+	lawn.CanCollide = true -- the lawn is real ground: a player who walks off the pad stands on it
+	lawn.CanQuery = true
+	local half = PAD_SIZE / 2
+	for _, side in
+		{
+			{ 0, half, PAD_SIZE + CURB, CURB },
+			{ 0, -half, PAD_SIZE + CURB, CURB },
+			{ half, 0, CURB, PAD_SIZE },
+			{ -half, 0, CURB, PAD_SIZE },
+		}
+	do
+		scenery(
+			"Curb",
+			Enum.PartType.Block,
+			Vector3.new(side[3], CURB_HEIGHT, side[4]),
+			CFrame.new(side[1], CURB_HEIGHT / 2, side[2]),
+			Theme.colour.curb,
+			world
+		)
+	end
+	buildScenery(world)
+	world.Parent = Workspace
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "Spawn"

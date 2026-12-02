@@ -33,6 +33,17 @@ Theme.colour = table.freeze({
 	-- World effects and edges
 	targetEdge = Color3.fromHex("1F8A68"), -- the ring around the target zone: 3.8:1 on the ground, the thing you aim at
 	dust = Color3.fromHex("C4BDB0"), -- dust clouds: warm grey, visible on the pale ground (the ground colour itself vanishes)
+	-- Scenery: soft, low-contrast, so it frames the site without competing with the tower and the target
+	lawn = Color3.fromHex("B9DCA0"), -- the grass around the site's pale pad
+	curb = Color3.fromHex("D9D3C4"), -- the low edge of the pad
+	hill = Color3.fromHex("A3D08C"), -- near hills
+	hillFar = Color3.fromHex("B5D6D0"), -- every other hill, paler and bluer so the ring has depth
+	leaf = Color3.fromHex("6DB87F"),
+	leafAlt = Color3.fromHex("88C77A"),
+	trunk = Color3.fromHex("B98B66"),
+	town1 = Color3.fromHex("DDE3EE"), -- distant buildings: three pale, cool-to-warm tones
+	town2 = Color3.fromHex("F0DDC8"),
+	town3 = Color3.fromHex("CFE3DE"),
 })
 
 -- Type scale in Roblox UI pixels. Nothing a player must read is below `caption`.
@@ -91,6 +102,12 @@ Theme.pairs = table.freeze({
 	{ "dust", "ground", 1.5 },
 	{ "brick", "ground", 2 },
 	{ "steel", "ground", 2.5 },
+	-- Scenery: the pad must stand out from the lawn (it is where play happens), and the tower's materials must
+	-- not disappear into the hills and buildings behind them. Held to a low floor: these are backdrops.
+	{ "ground", "lawn", 1.15 },
+	{ "brick", "hill", 1.3 },
+	{ "brick", "town1", 1.3 },
+	{ "wood", "hill", 1.1 },
 })
 
 function Theme.checkTheme()
