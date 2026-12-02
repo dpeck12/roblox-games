@@ -9,7 +9,7 @@ The numeric checks (unit tests, the [device matrix](display-testing.md), contras
 ## How to run it
 
 1. Start a Play session. Wait for a Plan phase, then capture: the plan view, the first-round guide, the countdown, mid-collapse, and the results card (3 stars and 0 stars). Do it at a phone-landscape size and a phone-portrait size (Device Simulator).
-2. **Check that two captures differ** before trusting them. On 1 Dec 2026 four captures in a row were identical while the game ran: the HUD showed, the world was frozen or blank.
+2. **Check that two captures differ** before trusting them. Tried on 2 Dec 2026 and all failed the same way (the 3D area is flat white, the HUD or the editor's axis gizmo draws on top): `screen_capture` in Play, `screen_capture` in Edit mode with the world built and a set camera, the same with haze, bloom and colour correction switched off (so the haze is not the cause), and `video_capture` in Play (frames pulled out with OpenCV: all identical). The capture path does not render the 3D scene on this machine. What works: a screenshot the person pastes in, or computer use on the real desktop. On 1 Dec 2026 four captures in a row were identical while the game ran: the HUD showed, the world was frozen or blank.
 3. Look at each picture. Score the four dimensions below, each with a dash and one line of evidence that names the picture (for example: "plan view: the target ring is the second brightest thing after DETONATE").
 4. Fix anything scoring 0 or 1, run the device matrix, and capture again.
 
