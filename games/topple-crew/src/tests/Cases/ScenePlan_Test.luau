@@ -175,4 +175,58 @@ return function(t)
 		end
 		expect.truthy(close >= #trees * 0.6, `{close} of {#trees} trees have a neighbour within 18 studs`)
 	end)
+
+	-- The floor. Dan, seeing a screenshot: "the floor is quite barren and bare". The pad is 220 studs of one pale
+	-- colour; the plan gives it paving lines for scale, a dirt foundation under the tower, grass patches that make
+	-- its edge organic, and crates and barriers near the edges. None of it may touch play.
+	local SPAWN, CAMERA = { x = 46, z = 18 }, { x = 102, z = 25 } -- where players appear, and where the camera starts
+	local function distanceTo(p, q)
+		return math.sqrt((p.x - q.x) ^ 2 + (p.z - q.z) ^ 2)
+	end
+
+	t.test("paving lines cover the pad, evenly spaced, and stay on it", function()
+		local lines = ScenePlan.paving()
+		expect.truthy(#lines >= 16)
+		local half = ScenePlan.PAD_SIZE / 2
+		local axes = { x = 0, z = 0 }
+		for _, line in lines do
+			axes[line.axis] += 1
+			expect.truthy(math.abs(line.offset) < half)
+		end
+		expect.equal(axes.x, axes.z) -- a grid: as many lines each way
+	end)
+
+	t.test("the tower stands on a dirt foundation bigger than its widest footprint", function()
+		local dirt = ScenePlan.dirt()
+		expect.near(dirt.x, 0, 1e-6)
+		expect.near(dirt.z, 0, 1e-6)
+		expect.truthy(dirt.size >= 24, "Wide is 6 blocks of 3 studs, 18 across: the dirt must show round it")
+	end)
+
+	t.test("floor decoration keeps out of the play area, the spawn and the camera's start", function()
+		local origin = { x = 0, z = 0 }
+		local half = ScenePlan.PAD_SIZE / 2
+		local function check(item, reach, what)
+			expect.truthy(distanceTo(item, origin) - reach >= ScenePlan.PLAY_RADIUS, `{what} in the play area`)
+			expect.truthy(distanceTo(item, SPAWN) - reach >= 20, `{what} on the spawn`)
+			expect.truthy(distanceTo(item, CAMERA) - reach >= 20, `{what} at the camera's start`)
+			expect.truthy(math.abs(item.x) + reach <= half and math.abs(item.z) + reach <= half, `{what} off the pad`)
+		end
+		for _, patch in ScenePlan.patches() do
+			check(patch, patch.radius, "grass patch")
+		end
+		for _, prop in ScenePlan.props() do
+			check(prop, 6, prop.kind) -- 6 covers a stack of crates (its far crate is 4.8 studs from the stack's start)
+		end
+	end)
+
+	t.test("the floor has plenty on it: patches, crates and barriers", function()
+		local kinds = {}
+		for _, prop in ScenePlan.props() do
+			kinds[prop.kind] = (kinds[prop.kind] or 0) + 1
+		end
+		expect.truthy(#ScenePlan.patches() >= 12)
+		expect.truthy((kinds.crate or 0) >= 16, "crates")
+		expect.truthy((kinds.barrier or 0) >= 8, "barriers")
+	end)
 end

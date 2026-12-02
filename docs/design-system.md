@@ -80,12 +80,17 @@ On 2 Dec 2026 Dan said the background was "barren and infinite looking": one pal
 |---|---|---|
 | Pad | A 220-stud pale square (`ground`) where all play happens, with a low `curb` around it | `Site.buildWorld` |
 | Lawn | A 1200-stud `lawn` slab 0.3 studs below the pad; the only scenery part that collides | `Site.buildWorld` |
+| Floor | On the pad itself: a grid of 22 thin `paving` lines every 20 studs (scale), a 30-stud `dirt` foundation under the tower, up to 14 `lawn` grass patches toward the edge, 8 stacks of 3 `crate`s and 10 striped `steel` barriers near the edge. Flat or low, `CanCollide` off | `ScenePlan.paving/dirt/patches/props`, `Site.buildFloor` |
 | Hills | Two rings: 20 near hills (alternating `hill` and the bluer `hillFar`) and 16 taller, paler `hillMist` hills behind them, so the horizon has depth | `ScenePlan.hills` |
 | Plants | About 165 trees in 14 groves (round trees and pines, 14 to 32 studs), 130 bushes thickest against the pad, 160 flowers in four colours | `ScenePlan.trees/bushes/flowers` |
 | Extras | 2 ponds (`water`), 12 clouds of four puffs each, 16 distant buildings (`town1` to `town3`) | `ScenePlan`, built by `Site.buildScenery` |
 | Air | Atmosphere density 0.22 and haze 0.5 (was 0.32 and 0.8), so the far hills read instead of whiting out | `default.project.json` |
 
 Rules: scenery is anchored, never collides, never answers a query and casts no shadow; nothing sits inside 135 studs of the tower (the site, the spawn and the camera's start are in there); low things (bushes, flowers) may come as close as 118 studs to make a lush border but never onto the pad, and nothing grows in a pond; the part budget is 900 (`ScenePlan.PART_BUDGET`; it uses about 810, all anchored); scenery colours are soft and low-contrast so the tower and target stay the loudest things. `ScenePlan_Test` and the world test in `Site_Test` hold all of this, and `Theme.pairs` keeps the pad distinct from the lawn and the tower's brick distinct from the hills and buildings behind it.
+
+The first screenshot of the real game (Dan pasted it on 2 Dec 2026; no capture tool could show the 3D view) showed the sky, clouds, hills, trees, bushes and target ring working, and the pad itself as a vast empty pale floor ("quite barren and bare"). The floor layer above is the answer. Floor decoration keeps out of the play area (`ScenePlan.PLAY_RADIUS`, 78 studs from the tower; the farthest target or café is about 56), at least 20 studs from the spawn and from where the camera starts, and on the pad; `ScenePlan_Test` holds all three.
+
+Also visible in that screenshot, not yet acted on: the camera starts close, so a Skyline tower runs off the top of the screen and the top cards sit over it. That is a framing question (`Framing`, `Config.SITE_SPAN`, [portrait.md](portrait.md)), separate from the look of the world.
 
 Dan's follow-up the same day: "better, but can the background be more luscious". That added the second hill ring, groves, pines, bushes, flowers, ponds and clouds, and a unit-test floor on the counts (at least 120 trees, 100 bushes, 100 flowers) so a later trim cannot quietly make it bare again.
 

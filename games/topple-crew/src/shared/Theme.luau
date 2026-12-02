@@ -36,6 +36,9 @@ Theme.colour = table.freeze({
 	-- Scenery: soft, low-contrast, so it frames the site without competing with the tower and the target
 	lawn = Color3.fromHex("B9DCA0"), -- the grass around the site's pale pad
 	curb = Color3.fromHex("D9D3C4"), -- the low edge of the pad
+	paving = Color3.fromHex("E2DCCD"), -- the grid of thin lines on the pad: scale without noise
+	dirt = Color3.fromHex("D8C9AE"), -- the foundation under the tower
+	crate = Color3.fromHex("C9A26B"), -- crates on the pad's edge, deeper than the tower's wood so they never read as tower
 	hill = Color3.fromHex("A3D08C"), -- near hills
 	hillFar = Color3.fromHex("B5D6D0"), -- every other hill, paler and bluer so the ring has depth
 	leaf = Color3.fromHex("6DB87F"),
@@ -115,6 +118,8 @@ Theme.pairs = table.freeze({
 	-- Scenery: the pad must stand out from the lawn (it is where play happens), and the tower's materials must
 	-- not disappear into the hills and buildings behind them. Held to a low floor: these are backdrops.
 	{ "ground", "lawn", 1.15 },
+	{ "paving", "ground", 1.05 }, -- visible as a grid, never louder than the target
+	{ "brick", "dirt", 1.3 }, -- the tower's base must stand out from its foundation
 	{ "brick", "hill", 1.3 },
 	{ "brick", "town1", 1.3 },
 	{ "wood", "hill", 1.1 },

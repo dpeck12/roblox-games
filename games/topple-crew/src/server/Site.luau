@@ -15,7 +15,7 @@ local ScenePlan = require(script.Parent.ScenePlan)
 
 local C = Config.COLOURS
 
-local PAD_SIZE = 220 -- studs: the pale pad all play happens on, 110 each way from the tower
+local PAD_SIZE = ScenePlan.PAD_SIZE -- the pale pad all play happens on, 110 studs each way from the tower
 local CURB = 2 -- studs: width of the low edge around the pad
 local CURB_HEIGHT = 1.2
 local TARGET_RIM = 0.8 -- studs: how wide the target's edge ring is
@@ -286,6 +286,81 @@ local function buildScenery(folder)
 	end
 end
 
+-- The floor of the pad: paving lines for scale, a dirt foundation under the tower, grass patches, and crates and
+-- barriers near the edges. All flat or low, never in the play area (ScenePlan keeps them out).
+local function buildFloor(folder)
+	local colour = Theme.colour
+	local block, cylinder = Enum.PartType.Block, Enum.PartType.Cylinder
+	local size = ScenePlan.PAD_SIZE
+
+	for _, line in ScenePlan.paving() do
+		if line.axis == "x" then
+			scenery(
+				"Paving",
+				block,
+				Vector3.new(size, 0.06, 0.6),
+				CFrame.new(0, 0.03, line.offset),
+				colour.paving,
+				folder
+			)
+		else
+			scenery(
+				"Paving",
+				block,
+				Vector3.new(0.6, 0.06, size),
+				CFrame.new(line.offset, 0.03, 0),
+				colour.paving,
+				folder
+			)
+		end
+	end
+
+	local dirt = ScenePlan.dirt()
+	scenery(
+		"Dirt",
+		block,
+		Vector3.new(dirt.size, 0.08, dirt.size),
+		CFrame.new(dirt.x, 0.04, dirt.z),
+		colour.dirt,
+		folder
+	)
+
+	for _, patch in ScenePlan.patches() do
+		scenery(
+			"Patch",
+			cylinder,
+			Vector3.new(0.1, patch.radius * 2, patch.radius * 2),
+			CFrame.new(patch.x, 0.04, patch.z) * CFrame.Angles(0, 0, math.rad(90)),
+			colour.lawn,
+			folder
+		)
+	end
+
+	for _, prop in ScenePlan.props() do
+		if prop.kind == "crate" then
+			scenery(
+				"Crate",
+				block,
+				Vector3.one * prop.size,
+				CFrame.new(prop.x, prop.y, prop.z) * CFrame.Angles(0, -prop.yaw, 0),
+				colour.crate,
+				folder
+			)
+		else
+			local at = CFrame.new(prop.x, 0, prop.z) * CFrame.Angles(0, -prop.yaw, 0)
+			scenery("Barrier", block, Vector3.new(8, 2, 1.2), at * CFrame.new(0, 1, 0), colour.steel, folder)
+			scenery(
+				"BarrierStripe",
+				block,
+				Vector3.new(8.05, 0.5, 1.25),
+				at * CFrame.new(0, 1.5, 0),
+				colour.surface,
+				folder
+			)
+		end
+	end
+end
+
 -- Builds the ground and spawn point. Call once per server.
 -- The world is a diorama: a pale pad where play happens (the ground), a low curb around it, a lawn under
 -- everything, and the scenery ring beyond. The pad was once a bare 512-stud slab that read as infinite.
@@ -330,6 +405,7 @@ function Site.buildWorld()
 			world
 		)
 	end
+	buildFloor(world)
 	buildScenery(world)
 	world.Parent = Workspace
 

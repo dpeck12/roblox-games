@@ -13,7 +13,14 @@ local ScenePlan = {}
 ScenePlan.CLEAR = 135 -- studs from the tower: the site, the spawn and the camera's start (about 100 back) are inside
 ScenePlan.BORDER = 118 -- studs: bushes and flowers may come this close (the pad's curb is at 110)
 ScenePlan.LAWN_SIZE = 1200 -- studs across (square); everything below is placed on it
-ScenePlan.PART_BUDGET = 900 -- scenery is anchored and shadowless, but it still replicates to every player
+ScenePlan.PAD_SIZE = 220 -- studs across: the pale pad where all play happens
+ScenePlan.PLAY_RADIUS = 78 -- studs from the tower: the farthest any site's target or the café reaches is about 56
+ScenePlan.PART_BUDGET = 1000 -- scenery is anchored and shadowless, but it still replicates to every player
+
+local SPAWN = { x = 46, z = 18 } -- where players appear (Site.SPAWN_POSITION)
+local CAMERA = { x = 102, z = 25 } -- about where the camera starts (about 100 studs from the tower)
+local PAVING_GAP = 20
+local PATCH_COUNT, CRATE_STACKS, BARRIER_COUNT = 14, 8, 10
 
 local SEED = 20261202
 local NEAR_RING, NEAR_COUNT = 300, 20
@@ -220,11 +227,89 @@ function ScenePlan.buildings()
 	return buildings
 end
 
--- Parts the plan costs: a hill, bush, flower, cloud puff or building is 1, a round tree 2 (trunk and canopy), a
--- pine 3 (trunk and two canopies), a pond 1.
+-- The floor of the pad. Paving: a grid of thin lines, `PAVING_GAP` apart, so the pale expanse has scale.
+function ScenePlan.paving()
+	local lines = {}
+	local steps = math.floor(ScenePlan.PAD_SIZE / 2 / PAVING_GAP)
+	for i = -steps, steps do
+		table.insert(lines, { axis = "x", offset = i * PAVING_GAP }) -- a line running along x, at this z
+		table.insert(lines, { axis = "z", offset = i * PAVING_GAP })
+	end
+	return lines
+end
+
+-- A dirt foundation under the tower (every site's tower stands at the origin).
+function ScenePlan.dirt()
+	return { x = 0, z = 0, size = 30 }
+end
+
+-- Where a floor decoration may go: far enough from the play area, the spawn and the camera's start, and on the pad.
+local function floorSpot(random, near, far, reach)
+	for _ = 1, 40 do
+		local angle, distance = random:NextNumber(0, math.pi * 2), random:NextNumber(near, far)
+		local x, z = math.cos(angle) * distance, math.sin(angle) * distance
+		local half = ScenePlan.PAD_SIZE / 2
+		local spawn = math.sqrt((x - SPAWN.x) ^ 2 + (z - SPAWN.z) ^ 2)
+		local camera = math.sqrt((x - CAMERA.x) ^ 2 + (z - CAMERA.z) ^ 2)
+		if
+			spawn - reach >= 20
+			and camera - reach >= 20
+			and math.abs(x) + reach <= half
+			and math.abs(z) + reach <= half
+		then
+			return x, z, angle
+		end
+	end
+	return nil
+end
+
+-- Grass patches on the pad, toward its edge, so the pad's outline is organic and the floor is not one flat colour.
+function ScenePlan.patches()
+	local random = newRandom(SEED + 6)
+	local patches = {}
+	for _ = 1, PATCH_COUNT do
+		local radius = random:NextNumber(6, 14)
+		-- the pad is square, so its corners are up to 155 studs out; floorSpot rejects anything off the pad
+		local x, z = floorSpot(random, ScenePlan.PLAY_RADIUS + radius, 150, radius)
+		if x then
+			table.insert(patches, { x = x, z = z, radius = radius })
+		end
+	end
+	return patches
+end
+
+-- Crates and barriers near the pad's edge: a stack of crates is three items (two on the floor, one on top),
+-- a barrier is one item (built as a body and a stripe). `yaw` is in radians.
+function ScenePlan.props()
+	local random = newRandom(SEED + 7)
+	local props = {}
+	for _ = 1, CRATE_STACKS do
+		local x, z = floorSpot(random, ScenePlan.PLAY_RADIUS + 6, 150, 6)
+		if x then
+			local yaw = random:NextNumber(0, math.pi)
+			local ax, az = math.cos(yaw), math.sin(yaw) -- the stack's long direction
+			table.insert(props, { kind = "crate", x = x, z = z, y = 1.5, size = 3, yaw = yaw })
+			table.insert(props, { kind = "crate", x = x + ax * 3.3, z = z + az * 3.3, y = 1.5, size = 3, yaw = yaw })
+			table.insert(props, { kind = "crate", x = x + ax * 1.65, z = z + az * 1.65, y = 4.5, size = 3, yaw = yaw })
+		end
+	end
+	for _ = 1, BARRIER_COUNT do
+		local x, z, angle = floorSpot(random, 90, 150, 6)
+		if x then
+			table.insert(props, { kind = "barrier", x = x, z = z, yaw = angle + math.pi / 2 }) -- along the pad's edge
+		end
+	end
+	return props
+end
+
+-- Parts the plan costs: a hill, bush, flower, cloud puff, building, grass patch or paving line is 1, a round tree
+-- 2 (trunk and canopy), a pine 3 (trunk and two canopies), a pond 1, the dirt 1, a crate 1, a barrier 2.
 function ScenePlan.partCount()
 	local count = #ScenePlan.hills() + #ScenePlan.bushes() + #ScenePlan.flowers() + #ScenePlan.clouds()
-	count += #ScenePlan.buildings() + #ScenePlan.ponds()
+	count += #ScenePlan.buildings() + #ScenePlan.ponds() + #ScenePlan.patches() + #ScenePlan.paving() + 1
+	for _, prop in ScenePlan.props() do
+		count += if prop.kind == "barrier" then 2 else 1
+	end
 	for _, tree in ScenePlan.trees() do
 		count += if tree.kind == "pine" then 3 else 2
 	end
