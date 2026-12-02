@@ -1,6 +1,7 @@
 -- Tests for ServerScriptService.Server.ScenePlan: where the scenery goes. The world was one pale 512-stud slab
--- with nothing on it ("barren and infinite looking"); the plan frames the site with a lawn, hills, trees and
--- distant buildings, and keeps all of it out of the way of play and inside a part budget.
+-- with nothing on it ("barren and infinite looking"), then a thin ring of hills ("better, but more luscious"):
+-- the plan now layers two hill rings, groves of round trees and pines, bushes and flowers along the pad, ponds,
+-- clouds and distant buildings, and keeps all of it out of the way of play and inside a part budget.
 return function(t)
 	local ScenePlan = require(game:GetService("ServerScriptService").Server.ScenePlan)
 	local expect = t.expect
@@ -9,20 +10,50 @@ return function(t)
 		return math.sqrt(p.x * p.x + p.z * p.z)
 	end
 
+	local function inPond(p, margin)
+		for _, pond in ScenePlan.ponds() do
+			if math.sqrt((p.x - pond.x) ^ 2 + (p.z - pond.z) ^ 2) < pond.radius + margin then
+				return true
+			end
+		end
+		return false
+	end
+
 	t.test("the plan is the same every time (every server builds the same world)", function()
-		expect.deepEqual(ScenePlan.trees(), ScenePlan.trees())
-		expect.deepEqual(ScenePlan.buildings(), ScenePlan.buildings())
-		expect.deepEqual(ScenePlan.hills(), ScenePlan.hills())
+		for _, name in { "trees", "buildings", "hills", "bushes", "flowers", "ponds", "clouds" } do
+			expect.deepEqual(ScenePlan[name](), ScenePlan[name](), name)
+		end
 	end)
 
 	-- The tower, café, targets and spawn are all inside this circle, and so is the camera's start (about
-	-- 100 studs back). Scenery there would hide the tower or block a charge.
-	t.test("no scenery inside the play area", function()
+	-- 100 studs back). Tall scenery there would hide the tower or block a charge.
+	t.test("no tall scenery inside the play area", function()
 		for _, tree in ScenePlan.trees() do
 			expect.truthy(flat(tree) >= ScenePlan.CLEAR, `tree at {tree.x}, {tree.z}`)
 		end
 		for _, building in ScenePlan.buildings() do
 			expect.truthy(flat(building) - math.max(building.width, building.depth) / 2 >= ScenePlan.CLEAR)
+		end
+		for _, pond in ScenePlan.ponds() do
+			expect.truthy(flat(pond) - pond.radius >= ScenePlan.CLEAR, "pond in the play area")
+		end
+	end)
+
+	-- Low scenery (bushes and flowers) may come closer, to make a lush border round the pad, but not onto it.
+	t.test("bushes and flowers hug the pad but never sit on it or in a pond", function()
+		for _, bush in ScenePlan.bushes() do
+			expect.truthy(flat(bush) >= ScenePlan.BORDER, `bush at {bush.x}, {bush.z}`)
+			expect.falsy(inPond(bush, bush.size / 2))
+		end
+		for _, flower in ScenePlan.flowers() do
+			expect.truthy(flat(flower) >= ScenePlan.BORDER)
+			expect.falsy(inPond(flower, 1))
+		end
+	end)
+
+	t.test("nothing grows in a pond", function()
+		for _, tree in ScenePlan.trees() do
+			expect.falsy(inPond(tree, 4), `tree at {tree.x}, {tree.z}`)
 		end
 	end)
 
@@ -34,54 +65,83 @@ return function(t)
 				"hill off the lawn"
 			)
 		end
-		for _, tree in ScenePlan.trees() do
-			expect.truthy(math.abs(tree.x) < edge and math.abs(tree.z) < edge)
-		end
-		for _, building in ScenePlan.buildings() do
-			expect.truthy(math.abs(building.x) < edge and math.abs(building.z) < edge)
+		for _, name in { "trees", "buildings", "bushes", "flowers", "clouds" } do
+			for _, item in ScenePlan[name]() do
+				expect.truthy(math.abs(item.x) < edge and math.abs(item.z) < edge, name)
+			end
 		end
 	end)
 
-	-- Part budget: scenery is anchored and unlit-cheap, but it still replicates to every player.
+	-- Part budget: scenery is anchored and shadowless, but it still replicates to every player.
 	t.test("scenery is inside the part budget", function()
 		expect.truthy(ScenePlan.partCount() <= ScenePlan.PART_BUDGET, `{ScenePlan.partCount()} parts`)
 		expect.truthy(ScenePlan.partCount() > 0)
 	end)
 
-	-- The horizon must not show gaps: neighbouring hills overlap, so the far edge reads as hills not void.
-	t.test("the ring of hills has no gaps", function()
-		local hills = ScenePlan.hills()
-		expect.truthy(#hills >= 12)
-		table.sort(hills, function(a, b)
-			return math.atan2(a.z, a.x) < math.atan2(b.z, b.x)
-		end)
-		for i, hill in hills do
-			local nextHill = hills[i % #hills + 1]
-			local gap = (Vector3.new(hill.x, 0, hill.z) - Vector3.new(nextHill.x, 0, nextHill.z)).Magnitude
-			expect.truthy(
-				gap <= (hill.radius + nextHill.radius) * 0.9,
-				`gap {gap} between hills {i} and {i % #hills + 1}`
-			)
+	-- Each ring of hills must have no gaps: neighbours overlap, so the far edge reads as hills not void.
+	t.test("each ring of hills has no gaps", function()
+		local rings = {}
+		for _, hill in ScenePlan.hills() do
+			rings[hill.ring] = rings[hill.ring] or {}
+			table.insert(rings[hill.ring], hill)
+		end
+		expect.equal(#rings, 2) -- a near ring and a taller, paler far ring: depth, not one line
+		for index, hills in rings do
+			expect.truthy(#hills >= 12)
+			table.sort(hills, function(a, b)
+				return math.atan2(a.z, a.x) < math.atan2(b.z, b.x)
+			end)
+			for i, hill in hills do
+				local nextHill = hills[i % #hills + 1]
+				local gap = (Vector3.new(hill.x, 0, hill.z) - Vector3.new(nextHill.x, 0, nextHill.z)).Magnitude
+				expect.truthy(
+					gap <= (hill.radius + nextHill.radius) * 0.9,
+					`ring {index}: gap {gap} between hills {i} and {i % #hills + 1}`
+				)
+			end
 		end
 	end)
 
-	t.test("hills rise above the ground and sit behind the trees", function()
+	t.test("the far hills are taller than the near ones, so they show over them", function()
+		local nearest, tallest = 0, 0
+		for _, hill in ScenePlan.hills() do
+			if hill.ring == 1 then
+				nearest = math.max(nearest, hill.height)
+			else
+				tallest = math.max(tallest, hill.height)
+			end
+			expect.truthy(hill.height >= 15, "a hill too low to show")
+		end
+		expect.truthy(tallest > nearest)
+	end)
+
+	t.test("hills sit behind the trees", function()
 		local innermost = math.huge
 		for _, tree in ScenePlan.trees() do
 			innermost = math.min(innermost, flat(tree))
 		end
 		for _, hill in ScenePlan.hills() do
-			expect.truthy(hill.height >= 15, "a hill too low to show")
 			expect.truthy(flat(hill) > innermost)
 		end
 	end)
 
-	t.test("there is variety: trees differ in size and buildings in height", function()
-		local small, large = math.huge, 0
+	-- "More luscious": a count floor, so a later trim cannot quietly turn it back into a bare field.
+	t.test("the world is lush: plenty of trees, bushes and flowers", function()
+		expect.truthy(#ScenePlan.trees() >= 120, `{#ScenePlan.trees()} trees`)
+		expect.truthy(#ScenePlan.bushes() >= 100)
+		expect.truthy(#ScenePlan.flowers() >= 100)
+		expect.truthy(#ScenePlan.clouds() >= 30)
+		expect.equal(#ScenePlan.ponds(), 2)
+	end)
+
+	t.test("there is variety: tree kinds and sizes, building heights, flower and bush colours", function()
+		local kinds, small, large = {}, math.huge, 0
 		for _, tree in ScenePlan.trees() do
+			kinds[tree.kind] = true
 			small = math.min(small, tree.height)
 			large = math.max(large, tree.height)
 		end
+		expect.truthy(kinds.round and kinds.pine)
 		expect.truthy(large >= small * 1.4)
 		local low, high = math.huge, 0
 		for _, building in ScenePlan.buildings() do
@@ -89,5 +149,30 @@ return function(t)
 			high = math.max(high, building.height)
 		end
 		expect.truthy(high >= low * 1.5)
+		local tones = {}
+		for _, flower in ScenePlan.flowers() do
+			tones[flower.tone] = true
+		end
+		expect.equal(#tones, 4)
+	end)
+
+	t.test("clouds float high above the hills", function()
+		for _, puff in ScenePlan.clouds() do
+			expect.truthy(puff.y - puff.size / 2 >= 100, "cloud too low: it would sit in the far hills")
+		end
+	end)
+
+	-- Trees come in groves, not an even sprinkle: the nearest-neighbour distance is small for most trees.
+	t.test("trees grow in groves", function()
+		local trees, close = ScenePlan.trees(), 0
+		for i, tree in trees do
+			for j, other in trees do
+				if i ~= j and (tree.x - other.x) ^ 2 + (tree.z - other.z) ^ 2 < 18 ^ 2 then
+					close += 1
+					break
+				end
+			end
+		end
+		expect.truthy(close >= #trees * 0.6, `{close} of {#trees} trees have a neighbour within 18 studs`)
 	end)
 end

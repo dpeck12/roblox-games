@@ -79,13 +79,17 @@ On 2 Dec 2026 Dan said the background was "barren and infinite looking": one pal
 | Layer | What | Where it lives |
 |---|---|---|
 | Pad | A 220-stud pale square (`ground`) where all play happens, with a low `curb` around it | `Site.buildWorld` |
-| Lawn | A 900-stud `lawn` slab 0.3 studs below the pad; the only scenery part that collides | `Site.buildWorld` |
-| Scenery | 20 hills (alternating `hill` and the bluer `hillFar` for depth), 90 trees, 16 distant buildings (`town1` to `town3`): 221 parts with the lawn and curb | `ScenePlan` (the placement), `Site.buildScenery` (the parts) |
+| Lawn | A 1200-stud `lawn` slab 0.3 studs below the pad; the only scenery part that collides | `Site.buildWorld` |
+| Hills | Two rings: 20 near hills (alternating `hill` and the bluer `hillFar`) and 16 taller, paler `hillMist` hills behind them, so the horizon has depth | `ScenePlan.hills` |
+| Plants | About 165 trees in 14 groves (round trees and pines, 14 to 32 studs), 130 bushes thickest against the pad, 160 flowers in four colours | `ScenePlan.trees/bushes/flowers` |
+| Extras | 2 ponds (`water`), 12 clouds of four puffs each, 16 distant buildings (`town1` to `town3`) | `ScenePlan`, built by `Site.buildScenery` |
 | Air | Atmosphere density 0.22 and haze 0.5 (was 0.32 and 0.8), so the far hills read instead of whiting out | `default.project.json` |
 
-Rules: scenery is anchored, never collides, never answers a query and casts no shadow; nothing sits inside 135 studs of the tower (the site, the spawn and the camera's start are in there); the part budget is 400 (`ScenePlan.PART_BUDGET`); scenery colours are soft and low-contrast so the tower and target stay the loudest things. `ScenePlan_Test` and the world test in `Site_Test` hold all of this, and `Theme.pairs` keeps the pad distinct from the lawn and the tower's brick distinct from the hills and buildings behind it.
+Rules: scenery is anchored, never collides, never answers a query and casts no shadow; nothing sits inside 135 studs of the tower (the site, the spawn and the camera's start are in there); low things (bushes, flowers) may come as close as 118 studs to make a lush border but never onto the pad, and nothing grows in a pond; the part budget is 900 (`ScenePlan.PART_BUDGET`; it uses about 810, all anchored); scenery colours are soft and low-contrast so the tower and target stay the loudest things. `ScenePlan_Test` and the world test in `Site_Test` hold all of this, and `Theme.pairs` keeps the pad distinct from the lawn and the tower's brick distinct from the hills and buildings behind it.
 
-Checked by measurement, not by eye: from the camera's start point on the client, 7 hills, 39 tree canopies and 5 buildings project on screen and their tops sit above the pad's far edge, so the horizon is filled. Not yet checked by eye (see below).
+Dan's follow-up the same day: "better, but can the background be more luscious". That added the second hill ring, groves, pines, bushes, flowers, ponds and clouds, and a unit-test floor on the counts (at least 120 trees, 100 bushes, 100 flowers) so a later trim cannot quietly make it bare again.
+
+Checked by measurement, not by eye: from the camera's start point on the client, 12 hills, 104 tree canopies, 44 bushes, 75 flowers, 6 buildings and 9 cloud puffs project on screen, and their tops sit above the pad's far edge, so the horizon is filled. Server heartbeat stayed at 0.2 ms with about 58,000 instances in the Studio session. Not yet checked by eye (see below).
 
 ## Effects, sound and feel
 

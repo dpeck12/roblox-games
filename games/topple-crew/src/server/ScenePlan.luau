@@ -1,7 +1,8 @@
 --[[
-	Where the scenery goes: a ring of hills, trees and distant buildings that frame the demolition site so the
-	horizon is not an endless pale floor. Pure data (no instances), so a unit test can hold the rules:
-	nothing inside the play area, everything on the lawn, inside a part budget, no gaps in the hill ring.
+	Where the scenery goes: layered hills, groves of trees, a lush border of bushes and flowers, ponds, clouds
+	and distant buildings that frame the demolition site, so the horizon is not an endless pale floor. Pure data
+	(no instances), so a unit test can hold the rules: nothing tall inside the play area, nothing in a pond,
+	everything on the lawn, inside a part budget, no gaps in either hill ring.
 
 	The same plan is used by every server (a fixed seed), so every player sees the same world. Site.buildWorld
 	turns the plan into parts. See docs/design-system.md, "The world".
@@ -10,14 +11,18 @@
 local ScenePlan = {}
 
 ScenePlan.CLEAR = 135 -- studs from the tower: the site, the spawn and the camera's start (about 100 back) are inside
-ScenePlan.LAWN_SIZE = 900 -- studs across (square); everything below is placed on it
-ScenePlan.PART_BUDGET = 400 -- scenery is anchored, but it still replicates to every player
+ScenePlan.BORDER = 118 -- studs: bushes and flowers may come this close (the pad's curb is at 110)
+ScenePlan.LAWN_SIZE = 1200 -- studs across (square); everything below is placed on it
+ScenePlan.PART_BUDGET = 900 -- scenery is anchored and shadowless, but it still replicates to every player
 
 local SEED = 20261202
-local HILL_COUNT = 20
-local HILL_RING = 300 -- studs from the tower to each hill's centre
-local TREE_COUNT = 90
-local TREE_NEAR, TREE_FAR = 150, 250
+local NEAR_RING, NEAR_COUNT = 300, 20
+local FAR_RING, FAR_COUNT = 430, 16
+local GROVE_COUNT, TREE_COUNT = 14, 170
+local GROVE_SHARE, GROVE_SPREAD = 0.75, 38 -- share of trees that stand in a grove, and how wide a grove is
+local TREE_NEAR, TREE_FAR = 150, 290
+local BUSH_COUNT, FLOWER_COUNT = 130, 160
+local CLOUD_COUNT = 12
 local BUILDING_COUNT = 16
 local BUILDING_NEAR, BUILDING_FAR = 200, 270
 
@@ -36,40 +41,164 @@ local function newRandom(seed)
 	return random
 end
 
--- A hill is a sphere sunk into the ground, so only `height` of it shows.
+-- Two ponds, off to the sides of the site where nothing is aimed at.
+function ScenePlan.ponds()
+	return {
+		{ x = -190, z = 150, radius = 38 },
+		{ x = 170, z = -190, radius = 30 },
+	}
+end
+
+local function inPond(x, z, margin)
+	for _, pond in ScenePlan.ponds() do
+		if math.sqrt((x - pond.x) ^ 2 + (z - pond.z) ^ 2) < pond.radius + margin then
+			return true
+		end
+	end
+	return false
+end
+
+-- Pushes a point out to `minimum` studs from the tower, keeping its direction.
+local function atLeast(x, z, minimum)
+	local distance = math.sqrt(x * x + z * z)
+	if distance >= minimum then
+		return x, z
+	end
+	local scale = minimum / math.max(distance, 1e-6)
+	return x * scale, z * scale
+end
+
+-- Two rings of hills, each a sphere sunk into the ground so only `height` of it shows. The far ring is taller
+-- and paler (tone 3), so it peeks over the near one and the horizon has depth, not one green line.
 function ScenePlan.hills()
 	local random = newRandom(SEED)
 	local hills = {}
-	for i = 1, HILL_COUNT do
-		local angle = (i - 1) / HILL_COUNT * math.pi * 2 + random:NextNumber(-0.03, 0.03)
+	for i = 1, NEAR_COUNT do
+		local angle = (i - 1) / NEAR_COUNT * math.pi * 2 + random:NextNumber(-0.03, 0.03)
 		local radius = random:NextNumber(70, 95)
-		local height = radius * random:NextNumber(0.4, 0.55)
 		table.insert(hills, {
-			x = math.cos(angle) * HILL_RING,
-			z = math.sin(angle) * HILL_RING,
+			ring = 1,
+			x = math.cos(angle) * NEAR_RING,
+			z = math.sin(angle) * NEAR_RING,
 			radius = radius,
-			height = height,
-			far = i % 2 == 0, -- every other hill is the paler, bluer "far" tone, so the ring has depth
+			height = radius * random:NextNumber(0.4, 0.55),
+			tone = if i % 2 == 0 then 2 else 1, -- every other near hill is the bluer tone
+		})
+	end
+	for i = 1, FAR_COUNT do
+		local angle = (i - 0.5) / FAR_COUNT * math.pi * 2 + random:NextNumber(-0.03, 0.03)
+		local radius = random:NextNumber(100, 130)
+		table.insert(hills, {
+			ring = 2,
+			x = math.cos(angle) * FAR_RING,
+			z = math.sin(angle) * FAR_RING,
+			radius = radius,
+			height = radius * random:NextNumber(0.6, 0.75),
+			tone = 3,
 		})
 	end
 	return hills
 end
 
--- A tree is a trunk and a round canopy; `height` is the whole tree.
+-- Trees stand in groves (most of them) or alone. `kind` is "round" (trunk and one canopy) or "pine" (trunk and
+-- two narrower canopies); `height` is the whole tree.
 function ScenePlan.trees()
 	local random = newRandom(SEED + 1)
+	local groves = {}
+	for _ = 1, GROVE_COUNT do
+		local angle = random:NextNumber(0, math.pi * 2)
+		local distance = random:NextNumber(TREE_NEAR + 20, 270)
+		table.insert(groves, { x = math.cos(angle) * distance, z = math.sin(angle) * distance })
+	end
+
 	local trees = {}
 	for _ = 1, TREE_COUNT do
-		local angle = random:NextNumber(0, math.pi * 2)
-		local distance = random:NextNumber(TREE_NEAR, TREE_FAR)
-		table.insert(trees, {
-			x = math.cos(angle) * distance,
-			z = math.sin(angle) * distance,
-			height = random:NextNumber(14, 30),
-			tone = random:NextInteger(1, 2),
-		})
+		local x, z
+		for _ = 1, 8 do -- try a few spots; a tree never grows in a pond
+			if random:NextNumber(0, 1) < GROVE_SHARE then
+				local grove = groves[random:NextInteger(1, GROVE_COUNT)]
+				local angle, spread = random:NextNumber(0, math.pi * 2), random:NextNumber(0, GROVE_SPREAD)
+				x, z = grove.x + math.cos(angle) * spread, grove.z + math.sin(angle) * spread
+			else
+				local angle, distance = random:NextNumber(0, math.pi * 2), random:NextNumber(TREE_NEAR, TREE_FAR)
+				x, z = math.cos(angle) * distance, math.sin(angle) * distance
+			end
+			x, z = atLeast(x, z, ScenePlan.CLEAR)
+			if not inPond(x, z, 4) then
+				break
+			end
+			x = nil
+		end
+		-- (these draws happen whether or not the tree is kept, so a change to a pond moves few trees)
+		local height, kind, tone =
+			random:NextNumber(14, 32),
+			if random:NextNumber(0, 1) < 0.55 then "round" else "pine",
+			random:NextInteger(1, 2)
+		if x then
+			table.insert(trees, { x = x, z = z, height = height, kind = kind, tone = tone })
+		end
 	end
 	return trees
+end
+
+-- Low bushes, thickest right against the pad, for a lush border. `size` is the diameter.
+function ScenePlan.bushes()
+	local random = newRandom(SEED + 3)
+	local bushes = {}
+	for _ = 1, BUSH_COUNT do
+		local angle = random:NextNumber(0, math.pi * 2)
+		local fraction = random:NextNumber(0, 1)
+		local distance = ScenePlan.BORDER + fraction * fraction * 95 -- squared: more of them near the pad
+		local x, z = math.cos(angle) * distance, math.sin(angle) * distance
+		local size = random:NextNumber(4, 9)
+		local tone = random:NextInteger(1, 3)
+		if not inPond(x, z, size / 2) then
+			table.insert(bushes, { x = x, z = z, size = size, tone = tone })
+		end
+	end
+	return bushes
+end
+
+-- Tiny flowers scattered on the lawn near the pad, in four colours (tone 1 to 4).
+function ScenePlan.flowers()
+	local random = newRandom(SEED + 4)
+	local flowers = {}
+	for _ = 1, FLOWER_COUNT do
+		local angle = random:NextNumber(0, math.pi * 2)
+		local distance = random:NextNumber(ScenePlan.BORDER, 200)
+		local x, z = math.cos(angle) * distance, math.sin(angle) * distance
+		local tone = random:NextInteger(1, 4)
+		if not inPond(x, z, 1) then
+			table.insert(flowers, { x = x, z = z, tone = tone })
+		end
+	end
+	return flowers
+end
+
+-- Clouds: each is a small cluster of white puffs, high above the hills. Returned as a flat list of puffs.
+function ScenePlan.clouds()
+	local random = newRandom(SEED + 5)
+	local puffs = {}
+	for i = 1, CLOUD_COUNT do
+		local angle = (i - 1) / CLOUD_COUNT * math.pi * 2 + random:NextNumber(-0.2, 0.2)
+		-- low and near enough to fall inside the camera's view (it looks slightly down from about 100 studs back),
+		-- but above the tallest far hill (about 97 studs)
+		local distance = random:NextNumber(250, 420)
+		local cx, cz, cy = math.cos(angle) * distance, math.sin(angle) * distance, random:NextNumber(115, 165)
+		local size = random:NextNumber(26, 40)
+		for puff = 1, 4 do
+			-- the two middle puffs are the biggest, so the cloud has a flat base and a rounded top
+			local across = (puff - 2.5) * size * 0.8
+			local scale = if puff == 2 or puff == 3 then 1 else 0.7
+			table.insert(puffs, {
+				x = cx + math.cos(angle + math.pi / 2) * across,
+				z = cz + math.sin(angle + math.pi / 2) * across,
+				y = cy + (scale - 0.7) * size * 0.5,
+				size = size * scale,
+			})
+		end
+	end
+	return puffs
 end
 
 -- Distant blocks of a town: plain boxes, so they read as a skyline and cost one part each.
@@ -91,9 +220,15 @@ function ScenePlan.buildings()
 	return buildings
 end
 
--- Parts the plan costs: a hill is 1, a tree 2 (trunk and canopy), a building 1.
+-- Parts the plan costs: a hill, bush, flower, cloud puff or building is 1, a round tree 2 (trunk and canopy), a
+-- pine 3 (trunk and two canopies), a pond 1.
 function ScenePlan.partCount()
-	return #ScenePlan.hills() + #ScenePlan.trees() * 2 + #ScenePlan.buildings()
+	local count = #ScenePlan.hills() + #ScenePlan.bushes() + #ScenePlan.flowers() + #ScenePlan.clouds()
+	count += #ScenePlan.buildings() + #ScenePlan.ponds()
+	for _, tree in ScenePlan.trees() do
+		count += if tree.kind == "pine" then 3 else 2
+	end
+	return count
 end
 
 return table.freeze(ScenePlan)

@@ -174,12 +174,14 @@ local function scenery(name, shape, size, cframe, colour, parent)
 	return part
 end
 
--- The backdrop from ScenePlan: hills, trees and a few distant buildings around the pad, so the horizon is
--- not an endless pale floor. All of it sits beyond ScenePlan.CLEAR studs from the tower.
+-- The backdrop from ScenePlan: two rings of hills, groves of trees, a border of bushes and flowers, ponds,
+-- clouds and a few distant buildings around the pad, so the horizon is not an endless pale floor. Anything tall
+-- sits beyond ScenePlan.CLEAR studs from the tower; low things come as close as ScenePlan.BORDER.
 local function buildScenery(folder)
 	local colour = Theme.colour
 	local ball, block, cylinder = Enum.PartType.Ball, Enum.PartType.Block, Enum.PartType.Cylinder
 
+	local hillColours = { colour.hill, colour.hillFar, colour.hillMist }
 	for _, hill in ScenePlan.hills() do
 		-- a sphere sunk into the ground: `height` of it shows
 		scenery(
@@ -187,13 +189,14 @@ local function buildScenery(folder)
 			ball,
 			Vector3.one * hill.radius * 2,
 			CFrame.new(hill.x, hill.height - hill.radius, hill.z),
-			if hill.far then colour.hillFar else colour.hill,
+			hillColours[hill.tone],
 			folder
 		)
 	end
 
 	for _, tree in ScenePlan.trees() do
-		local trunkHeight, canopy = tree.height * 0.4, tree.height * 0.7
+		local pine = tree.kind == "pine"
+		local trunkHeight = tree.height * (if pine then 0.3 else 0.4)
 		scenery(
 			"Trunk",
 			cylinder,
@@ -202,14 +205,71 @@ local function buildScenery(folder)
 			colour.trunk,
 			folder
 		)
+		if pine then
+			-- two narrower canopies, one above the other: a taller, darker shape than the round tree
+			local green = if tree.tone == 1 then colour.pine else colour.pineAlt
+			scenery(
+				"Canopy",
+				ball,
+				Vector3.one * tree.height * 0.46,
+				CFrame.new(tree.x, tree.height * 0.3 + tree.height * 0.23, tree.z),
+				green,
+				folder
+			)
+			scenery(
+				"Canopy",
+				ball,
+				Vector3.one * tree.height * 0.32,
+				CFrame.new(tree.x, tree.height * 0.84, tree.z),
+				green,
+				folder
+			)
+		else
+			local canopy = tree.height * 0.7
+			scenery(
+				"Canopy",
+				ball,
+				Vector3.one * canopy,
+				CFrame.new(tree.x, tree.height * 0.3 + canopy / 2, tree.z),
+				if tree.tone == 1 then colour.leaf else colour.leafAlt,
+				folder
+			)
+		end
+	end
+
+	local bushColours = { colour.bush, colour.leaf, colour.leafAlt }
+	for _, bush in ScenePlan.bushes() do
+		-- squashed a little so it sits on the lawn rather than balancing on it
 		scenery(
-			"Canopy",
+			"Bush",
 			ball,
-			Vector3.one * canopy,
-			CFrame.new(tree.x, tree.height * 0.3 + canopy / 2, tree.z),
-			if tree.tone == 1 then colour.leaf else colour.leafAlt,
+			Vector3.one * bush.size,
+			CFrame.new(bush.x, bush.size * 0.3, bush.z),
+			bushColours[bush.tone],
 			folder
 		)
+	end
+
+	local petals = { colour.petal1, colour.petal2, colour.petal3, colour.petal4 }
+	for _, flower in ScenePlan.flowers() do
+		scenery("Flower", ball, Vector3.one * 1.4, CFrame.new(flower.x, 0.3, flower.z), petals[flower.tone], folder)
+	end
+
+	for _, pond in ScenePlan.ponds() do
+		scenery(
+			"Pond",
+			cylinder,
+			Vector3.new(0.2, pond.radius * 2, pond.radius * 2),
+			CFrame.new(pond.x, -0.1, pond.z) * CFrame.Angles(0, 0, math.rad(90)),
+			colour.water,
+			folder
+		)
+	end
+
+	for _, puff in ScenePlan.clouds() do
+		local cloud =
+			scenery("Cloud", ball, Vector3.one * puff.size, CFrame.new(puff.x, puff.y, puff.z), colour.cloud, folder)
+		cloud.Transparency = 0.1
 	end
 
 	local towns = { colour.town1, colour.town2, colour.town3 }
