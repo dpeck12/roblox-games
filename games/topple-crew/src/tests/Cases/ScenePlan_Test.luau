@@ -196,6 +196,25 @@ return function(t)
 		expect.equal(axes.x, axes.z) -- a grid: as many lines each way
 	end)
 
+	-- Dan, second screenshot: "the floor is still too barren". The decoration was all at the pad's edge, so the part
+	-- of the floor you look at (the play area) was an empty plane. Tiles are flat, so they may cover the play area.
+	t.test("a checkerboard of flat tiles covers the pad, no two sharing an edge", function()
+		local tiles = ScenePlan.tiles()
+		expect.truthy(#tiles >= 40, `{#tiles} tiles`)
+		local half = ScenePlan.PAD_SIZE / 2
+		local cells = {}
+		for _, tile in tiles do
+			expect.truthy(math.abs(tile.x) + tile.size / 2 <= half and math.abs(tile.z) + tile.size / 2 <= half)
+			cells[`{tile.x},{tile.z}`] = true
+		end
+		for _, tile in tiles do
+			expect.falsy(
+				cells[`{tile.x + tile.size},{tile.z}`] or cells[`{tile.x},{tile.z + tile.size}`],
+				"tiles touch"
+			)
+		end
+	end)
+
 	t.test("the tower stands on a dirt foundation bigger than its widest footprint", function()
 		local dirt = ScenePlan.dirt()
 		expect.near(dirt.x, 0, 1e-6)

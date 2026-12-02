@@ -28,7 +28,8 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 | `track` | `#E3E0D9` | Empty dots and stars. Decorative, exempt from contrast |
 | `wood` `brick` `steel` | `#E9C99A` `#E88F7E` `#7D94B5` | Block materials: breaks easily, heavy, never breaks |
 | `ground` `target` `cafe` | `#F4F1EA` `#8FD6B4` `#F6D776` | Ground, target zone fill, protected building |
-| `disabled` | `#E3E0D9` | A control that cannot be used now. Its label stays `text` (10:1); it is never a faded `primary` |
+| `disabled` | `#E3E0D9` | A pale control that cannot be used now (label `text`, 10:1). The HUD's DETONATE uses `disabledOnPanel` instead; never a faded `primary` |
+| `disabledOnPanel` | `#4A5578` | DETONATE while it cannot be pressed: dark slate with a white label (7.5:1) and a `panelLip` edge. The pale grey version looked dead |
 | `targetEdge` | `#1F8A68` | The ring at the target's scoring edge, 3.8:1 on the ground |
 | `dust` | `#C4BDB0` | Dust clouds. The ground's own colour would vanish against the ground |
 
@@ -64,7 +65,8 @@ Source of truth: [games/topple-crew/src/shared/Theme.luau](../games/topple-crew/
 3. Build UI through the helpers in `Ui.luau` (`card`, `label`, `outline`, `wash`, `padding`) so lips, outlines, radii and fonts stay consistent. A card's fill is a token, its `Lip` the darker token under it.
 4. Run the [device matrix](display-testing.md) after any UI change. It must report 0 failing.
 5. Meaning is never colour alone: pair colour with text, an icon or a shape (the café is also a different shape, DETONATE is also labelled).
-6. World parts: `SmoothPlastic`, no textures or meshes in the prototype, colours from the material roles.
+6. World parts: `SmoothPlastic` by default, no custom textures or meshes, colours from the material roles. Real Roblox materials are allowed where they make the world richer, tinted by the same colours: `Brick` and `WoodPlanks` on the tower's bands, `Plastic` on the café, `Concrete` on the pad, `Grass` on the lawn and hills. The material is looks only; the physics is `CustomPhysicalProperties`, so the collapse does not change.
+7. A card's outline is drawn outside its frame and a `CanvasGroup` clips anything outside it, so `card()` makes the group bigger than its surface by the outline and the lip (the first version clipped DETONATE's outline flat). Size a bar to its text with `textWidth`; never a fixed width.
 
 ## World legibility
 
@@ -87,7 +89,7 @@ On 2 Dec 2026 Dan said the background was "barren and infinite looking": one pal
 |---|---|---|
 | Pad | A 220-stud pale square (`ground`) where all play happens, with a low `curb` around it | `Site.buildWorld` |
 | Lawn | A 1200-stud `lawn` slab 0.3 studs below the pad; the only scenery part that collides | `Site.buildWorld` |
-| Floor | On the pad itself: a grid of 22 thin `paving` lines every 20 studs (scale), a 30-stud `dirt` foundation under the tower, up to 14 `lawn` grass patches toward the edge, 8 stacks of 3 `crate`s and 10 striped `steel` barriers near the edge. Flat or low, `CanCollide` off | `ScenePlan.paving/dirt/patches/props`, `Site.buildFloor` |
+| Floor | On the pad itself: concrete material, a checkerboard of 50 flat `tile` squares (every other 20-stud cell, so the play area is not one plain colour), a grid of 22 `paving` lines 1 stud wide between them, a 30-stud `dirt` foundation under the tower, up to 14 `lawn` grass patches toward the edge, 8 stacks of 3 `crate`s and 10 striped `steel` barriers near the edge. Flat or low, `CanCollide` off | `ScenePlan.paving/dirt/patches/props`, `Site.buildFloor` |
 | Hills | Two rings: 20 near hills (alternating `hill` and the bluer `hillFar`) and 16 taller, paler `hillMist` hills behind them, so the horizon has depth | `ScenePlan.hills` |
 | Plants | About 165 trees in 14 groves (round trees and pines, 14 to 32 studs), 130 bushes thickest against the pad, 160 flowers in four colours | `ScenePlan.trees/bushes/flowers` |
 | Extras | 2 ponds (`water`), 12 clouds of four puffs each, 16 distant buildings (`town1` to `town3`) | `ScenePlan`, built by `Site.buildScenery` |
@@ -118,7 +120,7 @@ Numbers say a screen is legal and readable; they do not say it looks good. Use [
 ## Not yet covered
 
 - **The café's legibility.** Butter yellow on the ground is 1.25:1, and yellow cannot reach a useful ratio on a pale ground without turning orange. Needs a marker, not a colour change: a "keep clear" ring or outline like the target's, checked by looking at it.
-- **The new HUD has not been run through the device matrix or seen.** Fredoka One is wider than BuilderSans, so `text-fit` on the chip and the results card needs the matrix (it needs Studio connected through Rojo, which was down on 2 Dec 2026). Run it first thing and fix what it reports.
+- **The HUD after the second round of feedback has been through the matrix (162 checks, 0 failing) but only Dan has seen it.** The status chip is now 260 px wide (was 340) and the daily line 177 (was about 420), each as wide as its text; DETONATE's outline sits inside its card. The new block, floor and lawn materials (`Brick`, `WoodPlanks`, `Concrete`, `Grass`) were chosen without seeing them: tint and texture scale are guesses until a screenshot confirms them.
 - **A visual review of the world.** Never done: the world has not been scored with [visual-review.md](visual-review.md) because the screenshots stopped refreshing (the 3D view came back blank white again on 2 Dec 2026). The scenery ring was added the same day and is only checked by projecting it through the camera, not by eye. Whether the haze still hides the far hills or the tower is unverified. The sky is still Roblox's default.
 - **Thumbnail and icon rules** (the game's icon and 3 or more thumbnails drive clicks on Roblox). Needs a size, a text-size and a look-alike check against other games.
 - **Material distinctness for colour-blind players.** Wood, brick and steel are told apart by hue and lightness; not checked under colour-blind simulation.

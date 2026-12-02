@@ -65,7 +65,7 @@ return function(t)
 		local C = Theme.colour
 		expect.truthy(Theme.luminance(C.panelLip) < Theme.luminance(C.panel))
 		expect.truthy(Theme.luminance(C.primaryLip) < Theme.luminance(C.primary))
-		expect.truthy(Theme.luminance(C.disabledLip) < Theme.luminance(C.disabled))
+		expect.truthy(Theme.luminance(C.disabledOnPanel) < 0.15, "a disabled button is a darker slate, not a pale grey")
 		expect.truthy(Theme.luminance(C.panel) < 0.1)
 	end)
 

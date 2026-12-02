@@ -80,9 +80,11 @@ local SPAWN_LOOK_AT = Vector3.new(0, 0.5, 12)
 
 -- density (relative to water), friction, elasticity
 local MATERIALS = {
-	wood = { colour = C.wood, density = 0.6 },
-	brick = { colour = C.brick, density = 1.8 },
-	cafe = { colour = C.cafe, density = 0.6 },
+	-- `surface` is only how it looks (a real brick or plank texture, tinted by the colour); the physics is the
+	-- density and CustomPhysicalProperties, so the collapse is unchanged.
+	wood = { colour = C.wood, density = 0.6, surface = Enum.Material.WoodPlanks },
+	brick = { colour = C.brick, density = 1.8, surface = Enum.Material.Brick },
+	cafe = { colour = C.cafe, density = 0.6, surface = Enum.Material.Plastic },
 }
 
 local Site = {}
@@ -93,7 +95,7 @@ local function makeBlock(size, position, materialName, role, parent)
 	block.Size = Vector3.one * size
 	block.Position = position
 	block.Anchored = false
-	block.Material = Enum.Material.SmoothPlastic
+	block.Material = material.surface
 	block.TopSurface = Enum.SurfaceType.Smooth
 	block.BottomSurface = Enum.SurfaceType.Smooth
 	block.Color = material.colour
@@ -153,6 +155,13 @@ local function buildGrid(site, options)
 	end
 end
 
+-- Real Roblox textures where they make the world richer (Dan: "barren"): grass on the lawn and hills, and the
+-- pad is concrete. Everything else stays smooth plastic, the toy-model look. Colours are still the tokens.
+local SCENERY_MATERIAL = {
+	Lawn = Enum.Material.Grass,
+	Hill = Enum.Material.Grass,
+}
+
 -- One piece of backdrop: anchored, never in the way (no collision, queries or touches) and no shadow of its own,
 -- so hundreds of them cost the client almost nothing.
 local function scenery(name, shape, size, cframe, colour, parent)
@@ -167,7 +176,7 @@ local function scenery(name, shape, size, cframe, colour, parent)
 	part.Size = size
 	part.CFrame = cframe
 	part.Color = colour
-	part.Material = Enum.Material.SmoothPlastic
+	part.Material = SCENERY_MATERIAL[name] or Enum.Material.SmoothPlastic
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.Parent = parent
@@ -293,6 +302,18 @@ local function buildFloor(folder)
 	local block, cylinder = Enum.PartType.Block, Enum.PartType.Cylinder
 	local size = ScenePlan.PAD_SIZE
 
+	-- a quiet checkerboard under the lines, so the play area is not one plain colour
+	for _, tile in ScenePlan.tiles() do
+		scenery(
+			"Tile",
+			block,
+			Vector3.new(tile.size, 0.05, tile.size),
+			CFrame.new(tile.x, 0.025, tile.z),
+			colour.tile,
+			folder
+		)
+	end
+
 	for _, line in ScenePlan.paving() do
 		if line.axis == "x" then
 			scenery(
@@ -371,7 +392,7 @@ function Site.buildWorld()
 	ground.Size = Vector3.new(PAD_SIZE, 2, PAD_SIZE)
 	ground.Position = Vector3.new(0, -1, 0)
 	ground.Color = C.ground
-	ground.Material = Enum.Material.SmoothPlastic
+	ground.Material = Enum.Material.Concrete
 	ground.TopSurface = Enum.SurfaceType.Smooth
 	ground.Parent = Workspace
 

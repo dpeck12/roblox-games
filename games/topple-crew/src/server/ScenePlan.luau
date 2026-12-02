@@ -15,7 +15,7 @@ ScenePlan.BORDER = 118 -- studs: bushes and flowers may come this close (the pad
 ScenePlan.LAWN_SIZE = 1200 -- studs across (square); everything below is placed on it
 ScenePlan.PAD_SIZE = 220 -- studs across: the pale pad where all play happens
 ScenePlan.PLAY_RADIUS = 78 -- studs from the tower: the farthest any site's target or the café reaches is about 56
-ScenePlan.PART_BUDGET = 1000 -- scenery is anchored and shadowless, but it still replicates to every player
+ScenePlan.PART_BUDGET = 1100 -- scenery is anchored and shadowless, but it still replicates to every player
 
 local SPAWN = { x = 46, z = 18 } -- where players appear (Site.SPAWN_POSITION)
 local CAMERA = { x = 102, z = 25 } -- about where the camera starts (about 100 studs from the tower)
@@ -238,6 +238,25 @@ function ScenePlan.paving()
 	return lines
 end
 
+-- A checkerboard of flat tiles between the paving lines (every other cell), so the play area is not one plain
+-- colour. Flat, so they may cover it.
+function ScenePlan.tiles()
+	local tiles = {}
+	local cells = math.floor(ScenePlan.PAD_SIZE / PAVING_GAP) - 1 -- the cells between the lines, 10 each way
+	for i = 0, cells - 1 do
+		for j = 0, cells - 1 do
+			if (i + j) % 2 == 0 then
+				table.insert(tiles, {
+					x = (i - cells / 2 + 0.5) * PAVING_GAP,
+					z = (j - cells / 2 + 0.5) * PAVING_GAP,
+					size = PAVING_GAP,
+				})
+			end
+		end
+	end
+	return tiles
+end
+
 -- A dirt foundation under the tower (every site's tower stands at the origin).
 function ScenePlan.dirt()
 	return { x = 0, z = 0, size = 30 }
@@ -306,7 +325,8 @@ end
 -- 2 (trunk and canopy), a pine 3 (trunk and two canopies), a pond 1, the dirt 1, a crate 1, a barrier 2.
 function ScenePlan.partCount()
 	local count = #ScenePlan.hills() + #ScenePlan.bushes() + #ScenePlan.flowers() + #ScenePlan.clouds()
-	count += #ScenePlan.buildings() + #ScenePlan.ponds() + #ScenePlan.patches() + #ScenePlan.paving() + 1
+	count += #ScenePlan.buildings() + #ScenePlan.ponds() + #ScenePlan.patches() + #ScenePlan.paving()
+	count += #ScenePlan.tiles() + 1
 	for _, prop in ScenePlan.props() do
 		count += if prop.kind == "barrier" then 2 else 1
 	end

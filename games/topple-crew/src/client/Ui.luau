@@ -8,6 +8,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -95,35 +96,61 @@ local function wash()
 	})
 end
 
+-- How much taller (and wider) than its surface a card's group is: the lip showing underneath, and the outline
+-- on every side. The outline is drawn outside its frame, and a CanvasGroup clips what is outside it, so the
+-- group has to leave room for it (the first version clipped DETONATE's outline flat at the top and sides).
+local function extra(stroke)
+	return Vector2.new(2 * stroke, SHADOW_OFFSET + 2 * stroke)
+end
+
 -- A card that fades as one piece: a CanvasGroup holding a solid lip (the chunky
--- edge under it) and an outlined surface. Returns (group, surface). Put content
--- in the surface. `Colour` is the fill, `Lip` the colour of the edge under it.
+-- edge under it) and an outlined surface. `Size` is the surface; the group is bigger by `extra`.
+-- Returns (group, surface). Put content in the surface. `Colour` is the fill, `Lip` the edge under it.
 local function card(props)
+	local stroke = props.StrokeThickness or Theme.stroke.card
+	local more = extra(stroke)
 	local group = new("CanvasGroup", {
 		Name = props.Name,
 		AnchorPoint = props.AnchorPoint,
 		Position = props.Position,
-		Size = props.Size + UDim2.fromOffset(0, SHADOW_OFFSET * 2),
+		Size = props.Size + UDim2.fromOffset(more.X, more.Y),
 		BackgroundTransparency = 1,
 		Parent = props.Parent,
 	})
+	local inner = UDim2.new(1, -more.X, 1, -more.Y) -- the surface, which follows the group if it is resized
 	new("Frame", {
 		Name = "Lip",
-		Position = UDim2.fromOffset(0, SHADOW_OFFSET),
-		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
+		Position = UDim2.fromOffset(stroke, stroke + SHADOW_OFFSET),
+		Size = inner,
 		BackgroundColor3 = props.Lip or C.panelLip,
 		BackgroundTransparency = Theme.elevation.lipTransparency,
 		ZIndex = 1,
 		Parent = group,
-	}, { corner(props.Radius), outline(C.panelLip, props.StrokeThickness or Theme.stroke.card) })
+	}, { corner(props.Radius), outline(C.panelLip, stroke) })
 	local surface = new(props.SurfaceClass or "Frame", {
 		Name = "Surface",
-		Size = UDim2.new(1, 0, 1, -SHADOW_OFFSET * 2),
+		Position = UDim2.fromOffset(stroke, stroke),
+		Size = inner,
 		BackgroundColor3 = props.Colour or C.panel,
 		ZIndex = 2,
 		Parent = group,
-	}, { corner(props.Radius), outline(C.panelLip, props.StrokeThickness or Theme.stroke.card), wash() })
+	}, { corner(props.Radius), outline(C.panelLip, stroke), wash() })
 	return group, surface
+end
+
+-- Width in pixels of a line of text in the HUD font, so a bar can hug its text instead of being a fixed
+-- (too wide) size. Falls back to an estimate if the measuring service is unavailable.
+local textParams = nil
+local function textWidth(text, size)
+	if not textParams then
+		textParams = Instance.new("GetTextBoundsParams")
+		textParams.Font = BOLD
+		textParams.Width = 10000
+	end
+	textParams.Text = text
+	textParams.Size = size
+	local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, textParams)
+	return if ok then bounds.X else #text * size * 0.58
 end
 
 local function fade(group, visible)
@@ -156,31 +183,47 @@ function Ui.mount(onDetonate, parent, onInvite)
 		Parent = parent or Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
 
-	-- Status chip (top centre): a short line of text and the charge dots.
+	-- Status chip (top centre): a short line of text and the charge dots. It is as wide as its text, no wider
+	-- (Dan, 2 Dec 2026: "the bar is too large"); resizeChip sets that whenever the text or dot count changes.
+	local CHIP_HEIGHT, CHIP_PADDING, CHIP_GAP = 38, 18, 14
+	local CHIP_TOP = SPACE.sm + SPACE.xs
+	local cardExtra = extra(Theme.stroke.card)
 	local chip, chipSurface = card({
 		Name = "Chip",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, SPACE.sm + SPACE.xs),
-		Size = UDim2.fromOffset(340, 48),
+		Position = UDim2.new(0.5, 0, 0, CHIP_TOP),
+		Size = UDim2.fromOffset(240, CHIP_HEIGHT),
 		Radius = UDim.new(Theme.radius.pill, 0),
 		Parent = gui,
 	})
-	padding(0, 20).Parent = chipSurface
+	padding(0, CHIP_PADDING).Parent = chipSurface
 	new("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
-		Padding = UDim.new(0, 14),
+		Padding = UDim.new(0, CHIP_GAP),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Parent = chipSurface,
 	})
 	local chipText = label({
 		Name = "Text",
 		AutomaticSize = Enum.AutomaticSize.X,
-		Size = UDim2.fromOffset(0, 24),
+		Size = UDim2.fromOffset(0, 22),
+		TextSize = TEXT_SIZE.chip,
 		LayoutOrder = 1,
 		Parent = chipSurface,
 	})
+	local dotCount = 0
+	local function resizeChip()
+		local width = textWidth(chipText.Text, TEXT_SIZE.chip) + 2 * CHIP_PADDING + 6
+		if dotCount > 0 then
+			width += CHIP_GAP + dotCount * 12 + (dotCount - 1) * 6
+		end
+		if gui.AbsoluteSize.X > 0 then
+			width = math.min(width, gui.AbsoluteSize.X - SPACE.lg - cardExtra.X)
+		end
+		chip.Size = UDim2.fromOffset(width + cardExtra.X, CHIP_HEIGHT + cardExtra.Y)
+	end
 	local dots = new("Frame", {
 		Name = "Dots",
 		BackgroundTransparency = 1,
@@ -197,15 +240,15 @@ function Ui.mount(onDetonate, parent, onInvite)
 	})
 
 	-- Daily contract line, just under the chip. Shown while planning.
+	local CONTRACT_HEIGHT = 24
 	local contract, contractSurface = card({
 		Name = "Contract",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, SPACE.sm + SPACE.xs + 48 + SHADOW_OFFSET * 2 + SPACE.xs),
-		Size = UDim2.new(1, -SPACE.lg, 0, 30), -- a screen wide on a narrow phone, up to 420 on a wide one
+		Position = UDim2.new(0.5, 0, 0, CHIP_TOP + CHIP_HEIGHT + cardExtra.Y + SPACE.xs),
+		Size = UDim2.fromOffset(200, CONTRACT_HEIGHT), -- as wide as its text; setContract sizes it
 		Radius = UDim.new(Theme.radius.pill, 0),
 		Parent = gui,
 	})
-	new("UISizeConstraint", { MaxSize = Vector2.new(420, math.huge), Parent = contract })
 	contract.Visible = false
 	contract.GroupTransparency = 1
 	local contractText = label({
@@ -234,14 +277,15 @@ function Ui.mount(onDetonate, parent, onInvite)
 	button.FontFace = BOLD
 	button.TextSize = TEXT_SIZE.heading
 	button.TextColor3 = C.onPrimary
-	-- a lighter ring just inside the outline, so the button reads as a glossy dome
-	new("Frame", {
+	-- a glossy highlight near the top, so the ready button reads as a dome; hidden while it is disabled
+	local shine = new("Frame", {
 		Name = "Shine",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.fromScale(0.62, 0.26),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.fromScale(0.5, 0.14),
 		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = 0.7,
+		BackgroundTransparency = 0.55,
+		Visible = false,
 		ZIndex = 3,
 		Parent = button,
 	}, { corner(UDim.new(1, 0)) })
@@ -366,14 +410,20 @@ function Ui.mount(onDetonate, parent, onInvite)
 	function api.setStatus(text)
 		if text then
 			chipText.Text = text
+			resizeChip()
 		end
 		fade(chip, text ~= nil)
 	end
 
-	-- Pass nil to hide the daily contract line.
+	-- Pass nil to hide the daily contract line. The line is as wide as its text, and never wider than the screen.
 	function api.setContract(text)
 		if text then
 			contractText.Text = text
+			local width = textWidth(text, TEXT_SIZE.caption) + 2 * SPACE.md + 6
+			if gui.AbsoluteSize.X > 0 then
+				width = math.min(width, gui.AbsoluteSize.X - SPACE.lg - cardExtra.X)
+			end
+			contract.Size = UDim2.fromOffset(width + cardExtra.X, CONTRACT_HEIGHT + cardExtra.Y)
 		end
 		fade(contract, text ~= nil)
 	end
@@ -386,7 +436,8 @@ function Ui.mount(onDetonate, parent, onInvite)
 	-- Shows or hides "Invite friends" on the results card (and sizes the card to fit).
 	function api.setInviteAvailable(available)
 		inviteButton.Visible = available
-		result.Size = UDim2.fromOffset(340, RESULT_HEIGHT + (if available then INVITE_EXTRA else 0) + SHADOW_OFFSET * 2)
+		result.Size =
+			UDim2.fromOffset(340 + cardExtra.X, RESULT_HEIGHT + (if available then INVITE_EXTRA else 0) + cardExtra.Y)
 	end
 
 	function api.setCharges(planted, max)
@@ -417,6 +468,8 @@ function Ui.mount(onDetonate, parent, onInvite)
 				:Play()
 		end
 		dots.Visible = max > 0
+		dotCount = max
+		resizeChip()
 	end
 
 	-- A slow, gentle pulse on DETONATE to say "press this" (first-round guide). Off by default.
@@ -440,16 +493,19 @@ function Ui.mount(onDetonate, parent, onInvite)
 			fade(detonate, false)
 		else
 			detonate.Visible = true
-			-- A disabled DETONATE is grey with its normal dark label, not a faded orange: the faded one put
-			-- the label at 1.6:1 against its background and the player could not read what the button was.
+			-- Ready: glossy orange, dark label. Disabled: dark slate with a white label and a dark lip, which looks
+			-- like a button waiting for you, not a dead grey disc. Never a faded orange: that put the label at 1.6:1.
 			detonate.GroupTransparency = 0
-			TweenService:Create(button, QUICK, { BackgroundColor3 = if detonateEnabled then C.primary else C.disabled })
+			shine.Visible = detonateEnabled
+			button.TextColor3 = if detonateEnabled then C.onPrimary else C.onPanel
+			TweenService
+				:Create(button, QUICK, { BackgroundColor3 = if detonateEnabled then C.primary else C.disabledOnPanel })
 				:Play()
 			TweenService
 				:Create(
 					detonate.Lip,
 					QUICK,
-					{ BackgroundColor3 = if detonateEnabled then C.primaryLip else C.disabledLip }
+					{ BackgroundColor3 = if detonateEnabled then C.primaryLip else C.panelLip }
 				)
 				:Play()
 		end

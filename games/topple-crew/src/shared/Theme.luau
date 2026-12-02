@@ -31,7 +31,7 @@ Theme.colour = table.freeze({
 	onPanelMuted = Color3.fromHex("C9D0E6"), -- secondary text on a panel
 	trackOnPanel = Color3.fromHex("465177"), -- empty charge dots and stars on a panel (decorative)
 	primaryLip = Color3.fromHex("B8431B"), -- the darker edge under the orange DETONATE button
-	disabledLip = Color3.fromHex("B5B0A3"), -- the edge under a disabled DETONATE
+	disabledOnPanel = Color3.fromHex("4A5578"), -- DETONATE when it cannot be pressed yet: slate, with a white label (the pale grey looked dead)
 	star = Color3.fromHex("FFC83D"), -- earned stars
 	-- World materials
 	wood = Color3.fromHex("E9C99A"),
@@ -46,6 +46,7 @@ Theme.colour = table.freeze({
 	-- Scenery: soft, low-contrast, so it frames the site without competing with the tower and the target
 	lawn = Color3.fromHex("B9DCA0"), -- the grass around the site's pale pad
 	curb = Color3.fromHex("D9D3C4"), -- the low edge of the pad
+	tile = Color3.fromHex("E9E3D3"), -- every other 20-stud cell of the pad: a quiet checkerboard
 	paving = Color3.fromHex("DDD5C2"), -- the grid of lines on the pad: scale without noise, still visible from the far camera
 	dirt = Color3.fromHex("D8C9AE"), -- the foundation under the tower
 	crate = Color3.fromHex("C9A26B"), -- crates on the pad's edge, deeper than the tower's wood so they never read as tower
@@ -74,6 +75,7 @@ Theme.textSize = table.freeze({
 	title = 28,
 	heading = 22,
 	body = 18,
+	chip = 16, -- the status chip: smaller than body so the bar stays slim
 	caption = 14,
 })
 
@@ -127,6 +129,7 @@ Theme.pairs = table.freeze({
 	-- The HUD panels: everything readable on a panel, the orange accent against it, and the gold stars
 	{ "onPanel", "panel", Theme.min.contrast },
 	{ "onPanelMuted", "panel", Theme.min.contrast },
+	{ "onPanel", "disabledOnPanel", Theme.min.contrast }, -- the disabled DETONATE's white label
 	{ "primary", "panel", 3 },
 	{ "star", "panel", 3 },
 	{ "trackOnPanel", "panel", 1.5 },
@@ -141,6 +144,7 @@ Theme.pairs = table.freeze({
 	-- Scenery: the pad must stand out from the lawn (it is where play happens), and the tower's materials must
 	-- not disappear into the hills and buildings behind them. Held to a low floor: these are backdrops.
 	{ "ground", "lawn", 1.15 },
+	{ "tile", "ground", 1.05 }, -- a checkerboard you notice but do not read
 	{ "paving", "ground", 1.1 }, -- visible as a grid from the far camera (1.05 was too faint), never louder than the target
 	{ "brick", "dirt", 1.3 }, -- the tower's base must stand out from its foundation
 	{ "brick", "hill", 1.3 },
