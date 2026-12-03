@@ -1,0 +1,97 @@
+# Topple Crew: quality score
+
+Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-12-03 against [../game-quality-framework.md](../game-quality-framework.md) from the repo, its docs and the board. **No player data exists** (the live game is the 26 Nov morning build; everything since is unpublished), so every line is scored on build evidence, not on players. Re-score after the first live week.
+
+## Verdict
+
+**Do not publish yet, because two hard gates are open. Both are quick.** After they pass, publish for data only: the low score is **21 of 40** (high 25), under the 24 line.
+
+- **Low total 21, high total 25** (2 lines unscored). That puts it in "publish to collect data, no promotion".
+- **Biggest lever: variety (line 8, scored 0).** Six hollow-square towers, one charge type, one objective: minute 10 looks like minute 2. Options #5, #6, #7 in [learn/22](../learn/22-topple-crew-improvement-options.md).
+- **Cheapest wins:** pasted screenshots to score the visuals (line 12), re-measure rendering after the scenery (line 14), a mute toggle and music (line 13).
+
+## Stage 1: Hard gates
+
+| Gate | Status | Evidence |
+|---|---|---|
+| No errors or soft-locks in a 10-minute play | **Open** | Unit tests and six-site replays on 26 Nov and 1 Dec. No 10-minute play since the 2 Dec HUD and world rebuild |
+| Content rating accurate and recorded | **Fails** | Label **unverified**: the API reads `AGE_RATING_UNSPECIFIED`. Dan opens Publish settings, Content ratings, and writes the label here ([learn/13](../learn/13-policy-safety-and-compliance.md)). The game is live to 16+, so some rating exists |
+| Player text filtered | **N/A** | No `TextBox`, name display or stored player text found in `games/topple-crew/src` (grep 3 Dec). Re-check before any crew names |
+| Honest metadata, custom icon and thumbnail | Pass | Description checked against the game; icon and one thumbnail live since 26 Nov ([../store-listing.md](../store-listing.md)). They are now stale against the new look |
+| Original, title not a look-alike | Pass | Title search 26 Nov: only one exact match, avoid the "Topple Crew: ..." form |
+| Safe content | Pass | Soft pastel blocks, no people in buildings ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
+| Remotes validated and rate-limited, server owns physics | Pass | `Plant_Test` (bad positions rejected), `RateLimit`, server `Demolition` |
+| Saves cannot be lost or overwritten | **Open** | ProfileStore with fakes, `PlayerData_Test` 13 tests, kick on failed load (`PlayerData.luau`). Real DataStore migration and takeover untested (#31, needs a published test place) |
+| Devices claimed are devices tested | Pass | Matrix 162 checks, 0 failing, both orientations (2 Dec). Console off and unbuilt |
+| Tests, lint, format | Pass | 222 tests passing (2 Dec), selene and stylua clean |
+| New player can finish round one unaided | Partly | Guide plan beat three others and gives at least one star about 80% of the time (bot rounds, small samples). No recorded new human |
+| Personal data only the user ID, deletion covers it | **Open** | ProfileStore keys by UserId; the deletion template coverage is **unverified** ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
+| Stage 1b budgets met or written down | Partly | See below |
+
+Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deletion), 1 stale (10-minute play).** Publishing needs those closed or written down by Dan with a reason.
+
+## Stage 1b: Budgets
+
+| Budget | Result |
+|---|---|
+| Blocks per site, moving blocks, settle time, particles | Within (26 Nov, 1 Dec; `Site_Test`, `FxPlan_Test`) |
+| Scenery parts | About 945 of 1,100 (`ScenePlan_Test`) |
+| Client rendering | **Stale.** 9,425 triangles and 9 draw calls on 26 Nov, before about 945 scenery parts, textured materials and the hills. Re-measure with `SceneAnalysisService` |
+| 60 fps on a phone | **Gap**, #25 |
+| Eight players | **Gap**, #25 |
+| Tap answer under 100 ms | Within on the 3G preset (#13, #40) |
+
+## Stage 2: Score
+
+| # | Line | Score | Evidence |
+|---|---|---|---|
+| 1 | Goal without reading text | 1 | Target ring, outlined blocks, pulsing DETONATE ([feel.md](../feel.md) rule 8). No new-player recording |
+| 2 | 100 ms answer, fun inside 60 s | 2 | Ghost charge and click under the 3G preset; the first plant and detonate land inside a round of 40 to 60 s |
+| 3 | Controls obvious on phone and computer | 1 | Tap or click to plant, drag to orbit. Orbit is not taught. No real-phone check (#9) |
+| 4 | First round winnable, second better | 2 | Guide plan measured against three others on six sites (about 80% get a star); the result says why and names the next star ([performance.md](../performance.md), #44). Small samples |
+| 5 | One-more-round pull | 1 | Next site starts automatically. No data on restarts |
+| 6 | Visible progress across sessions | 1 | Streak and best stars only. No levels, unlocks or collection |
+| 7 | Difficulty ramp and a dial | 1 | Six ordered sites and seven live tuning keys (unpublished). Skyline is still noisy (about 30% share) |
+| 8 | Variety: minute 10 differs from minute 2 | **0** | Six hollow-square towers, one charge type, one objective, about one six-round session of content |
+| 9 | No idle waiting | 1 | Non-planters watch the plan phase; the `Watched` share is tracked but unread |
+| 10 | One-sentence twist | 2 | "Plant charges with your crew and drop the tower on the target without flattening the café" ([../games/topple-crew.md](topple-crew.md)) |
+| 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |
+| 12 | Visual quality | **?** | [visual-review.md](../visual-review.md) has never been run on the world. Capture tools give a blank 3D view here, so only pasted pictures count. Cohesion alone was self-scored 1 (default avatar), polish 2 |
+| 13 | Audio | 1 | Every event has a sound and the ids and levels are unit-tested (`SfxPlan_Test`). No music, no mute, never listened to (#43) |
+| 14 | Performance on phone and full server | **?** | Server fine (60 Hz, one measured player). Client and eight players unmeasured; rendering measurement predates the scenery |
+| 15 | Touch targets, safe areas | 2 | Matrix 162/0, CoreUI safe insets, 48 px taps, text at least 14 px |
+| 16 | Distinct hook versus the genre's top games | 1 | Original per the title and genre check; the genre teardown ([learn/20](../learn/20-genre-teardown.md)) is from 1 Dec and was not checked against the live list since |
+| 17 | Icon, thumbnails, video | 1 | One thumbnail and the icon, live; thumbnails 2 and 3 open (#7); personalisation off; art predates the new look |
+| 18 | Co-play visible and easy | 1 | Invite button after results, private servers free. No crew colours, names or pings |
+| 19 | Monetisation and policy fit | 1 | None, which is safe. Rating label unrecorded |
+| 20 | Live-ops | 1 | Daily contract and seven tuning keys exist; keys are not published; no events, no update cadence, and the live build is a week behind |
+
+| | Total |
+|---|---|
+| Low (unscored = 0) | **21** |
+| High (unscored = 2) | **25** |
+
+By group (low): First minute 6 of 8, Core loop 6 of 12, Feel and polish 4 of 10 (12 and 14 unscored), Differentiation 5 of 10.
+
+## Stage 3: What has been done, and what is left
+
+| Test | State |
+|---|---|
+| Bot run of every site from the guide plan | Done 1 Dec: about 80% at least one star |
+| Replay after physics, block or scenery change | Scenery change is not a physics change; the 1 Dec replay stands. Re-run if blocks change |
+| Device matrix | Done 2 Dec: 162/0 |
+| Network test | Done 26 Nov |
+| Pasted screenshots for the visual review | **Waiting on Dan**: latest build's plan view, countdown, mid-collapse, 3-star and 0-star results, at phone landscape and portrait (#45) |
+| Published test place, save round trip | **Waiting on Dan** (#31) |
+| Real phone | **Waiting on Dan** (#9, #25) |
+| Eight players | **Waiting on Dan** (#25) |
+| Listen to the sounds | **Waiting on Dan** (#43) |
+| First live week | Not started: the build has not been published (#35) |
+
+## Order of work this suggests
+
+1. **Close the gates** (about 30 minutes of Dan's time): write down the content label, confirm the data-deletion template covers the saves, publish a test place for #31.
+2. **Publish the current build** (#35). It is the evidence source for everything else (north-star goal R1).
+3. **Score the visuals** from pasted screenshots (line 12), then re-measure rendering (line 14).
+4. **Lift variety** (line 8, the only 0): new sites and a second objective or charge type.
+5. **Re-score after a live week** and compare with the funnel.

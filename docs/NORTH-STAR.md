@@ -19,7 +19,7 @@ Learn Roblox properly and make one game really good: Topple Crew. A second game 
 | R1 | **Be live and measured.** Current build published, analytics flowing | Place and config published; funnel and D1 readable in Creator Hub |
 | R2 | **Know the platform.** Learning library written and linked from this repo | `docs/learn/` index complete; each doc has sources and a checked date |
 | R3 | **Make Topple Crew much better**, ranked by evidence, one change at a time | Top items from `docs/learn/22-topple-crew-improvement-options.md` shipped, each with a before and after number or a stated reason it cannot be measured yet |
-| R4 | **Keep quality gates green.** Tests, device matrix, perf budgets | 0 failing on every change |
+| R4 | **Keep quality gates green.** Tests, device matrix, perf budgets, and the [quality framework](game-quality-framework.md) gates | 0 failing on every change; Stage 1 gates all Yes before a publish |
 
 ## Metrics (all from Creator Hub, read after publishing)
 

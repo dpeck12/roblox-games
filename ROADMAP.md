@@ -49,7 +49,7 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 ## Where to find things
 
 - **Design and look:** [docs/design-system.md](docs/design-system.md), [docs/portrait.md](docs/portrait.md), [docs/games/topple-crew.md](docs/games/topple-crew.md)
-- **Testing and quality:** [docs/testing.md](docs/testing.md), [docs/display-testing.md](docs/display-testing.md), [docs/performance.md](docs/performance.md)
+- **Testing and quality:** [docs/game-quality-framework.md](docs/game-quality-framework.md) (gates, budgets, 40-point score; Topple Crew's score is in [docs/games/topple-crew-quality.md](docs/games/topple-crew-quality.md)), [docs/testing.md](docs/testing.md), [docs/display-testing.md](docs/display-testing.md), [docs/performance.md](docs/performance.md)
 - **Retention, analytics, tuning:** [docs/analytics.md](docs/analytics.md), [docs/daily-contract.md](docs/daily-contract.md), [docs/tuning.md](docs/tuning.md), [docs/growth-research.md](docs/growth-research.md)
 - **Store listing and settings:** [docs/store-listing.md](docs/store-listing.md) (thumbnail drafts are in `docs/store/`)
 - **Reuse and the next game:** [docs/kit.md](docs/kit.md), [docs/next-game-decision.md](docs/next-game-decision.md), [docs/tooling.md](docs/tooling.md)
