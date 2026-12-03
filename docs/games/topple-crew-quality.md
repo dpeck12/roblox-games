@@ -21,14 +21,14 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Original, title not a look-alike | Pass | Title search 26 Nov: only one exact match, avoid the "Topple Crew: ..." form |
 | Safe content | Pass | Soft pastel blocks, no people in buildings ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Remotes validated and rate-limited, server owns physics | Pass | `Plant_Test` (bad positions rejected), `RateLimit`, server `Demolition` |
-| Saves cannot be lost or overwritten | **Open** | ProfileStore with fakes, `PlayerData_Test` 13 tests, kick on failed load (`PlayerData.luau`). Real DataStore migration and takeover untested (#31, needs a published test place) |
+| Saves cannot be lost or overwritten | Partly (3 Dec 2026) | Real DataStore write **verified** on the test place: after one play session the store `ToppleCrew_v1_Profiles` held one profile, scope `global`, key = the player's user ID, 306 B. **Not yet verified:** reading it back on rejoin (the second browser join stalled on "Loading experience…" for 5 minutes, so it is unproven whether that is the slow browser client or a session-lock wait), cross-server takeover and old-save migration. Also found: ProfileStore's store is named `ToppleCrew_v1_Profiles`, so the RTBF template was corrected to match (see below) |
 | Devices claimed are devices tested | Pass | Matrix 162 checks, 0 failing, both orientations (2 Dec). Console off and unbuilt |
 | Tests, lint, format | Pass | 222 tests passing (2 Dec), selene and stylua clean |
 | New player can finish round one unaided | Partly | Guide plan beat three others and gives at least one star about 80% of the time (bot rounds, small samples). No recorded new human |
-| Personal data only the user ID, deletion covers it | Pass (3 Dec 2026) | ProfileStore keys by UserId. Two RTBF deletion templates created in Creator Hub (Data Stores Manager, RTBF Deletion): `ToppleCrew_v1 / global / {UserId}` and `ToppleCrew_v1 / global / player_{UserId}` (the pre-ProfileStore key). Not tested end to end: Roblox suggests a dummy account and an RTBF request on a test game ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
+| Personal data only the user ID, deletion covers it | Pass (3 Dec 2026) | ProfileStore keys by UserId. Two RTBF deletion templates in Creator Hub (Data Stores Manager, RTBF Deletion): `ToppleCrew_v1_Profiles / global / {UserId}` (the real ProfileStore store, **corrected 3 Dec 2026 after the first version named `ToppleCrew_v1` by mistake**) and `ToppleCrew_v1 / global / player_{UserId}` (the pre-ProfileStore key). Not tested end to end: Roblox suggests a dummy account and an RTBF request on a test game ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Stage 1b budgets met or written down | Partly | See below. Error visibility is covered by Creator Hub's Error Report (#49) |
 
-Gate result: **1 open (real-DataStore saves, #31).** The content rating and data-deletion gates passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
+Gate result: **1 partly open (saves: write verified, rejoin, takeover and migration not yet, #31).** The content rating and data-deletion gates passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
 
 ## Stage 1b: Budgets
 
@@ -56,7 +56,7 @@ Gate result: **1 open (real-DataStore saves, #31).** The content rating and data
 | 9 | No idle waiting | 1 | Non-planters watch the plan phase; the `Watched` share is tracked but unread |
 | 10 | One-sentence twist | 2 | "Plant charges with your crew and drop the tower on the target without flattening the café" ([../games/topple-crew.md](topple-crew.md)) |
 | 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |
-| 12 | Visual quality | **?** | [visual-review.md](../visual-review.md) has never been run on the world. Capture tools give a blank 3D view here, so only pasted pictures count. Cohesion alone was self-scored 1 (default avatar), polish 2 |
+| 12 | Visual quality | **1** | First scored review 3 Dec 2026: 6 of 12 (hierarchy 1, depth 2, cohesion 2, polish 1), fail ([visual-review.md](../visual-review.md), fixes in #51). Countdown, collapse and 3-star frames still to capture |
 | 13 | Audio | 1 | Every event has a sound and the ids and levels are unit-tested (`SfxPlan_Test`). A music bed with ducking and a saved mute toggle (3 Dec, #50, Play-checked). Never listened to; Dan accepted that on 3 Dec 2026 (#43 closed), so it stays 1 until players say otherwise. The music's licence for a published game is unverified (docs/sound.md) |
 | 14 | Performance on phone and full server | **?** | Server clean over a 10-minute bot soak; rendering re-measured 3 Dec at 107k triangles and 20 draw calls (inside the guide). Phone and eight players still unmeasured (#25) |
 | 15 | Touch targets, safe areas | 2 | Matrix 162/0, CoreUI safe insets, 48 px taps, text at least 14 px |
@@ -68,8 +68,8 @@ Gate result: **1 open (real-DataStore saves, #31).** The content rating and data
 
 | | Total |
 |---|---|
-| Low (unscored = 0) | **22** (was 21 before #48's silhouettes) |
-| High (unscored = 2) | **26** |
+| Low (unscored = 0) | **23** (line 12 now scored 1) |
+| High (unscored = 2) | **25** |
 
 By group (low): First minute 6 of 8, Core loop 7 of 12, Feel and polish 4 of 10 (12 and 14 unscored), Differentiation 5 of 10.
 

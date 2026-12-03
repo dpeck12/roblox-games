@@ -4,12 +4,12 @@ Written for: whoever (or whichever agent) changes how Topple Crew looks and has 
 
 The numeric checks (unit tests, the [device matrix](display-testing.md), contrast pairs) say the game is **legal and readable**. This review says whether it **looks made**. A change to the look should pass both.
 
-**Status: never run on the world.** On 1 Dec 2026 the HUD was reviewed from one screenshot (three defects found and fixed, see the design system), but the screenshots then stopped refreshing the 3D view, so the world, the tower and the target have not been scored. The first job of the next person with working screenshots is to run this and file what it finds.
+**Status: run once on the world, 3 Dec 2026, scoring 6 of 12 (fail, needs 8).** Screenshots came from playing the private test place in Chrome (see step 2 below), at a 999 x 522 desktop window. Plan view, one charge planted, a 0-star result and the next round were captured; the countdown, mid-collapse and a 3-star result were **not** (each tool call takes 2 to 3 s, so the 3 s countdown and short collapse were missed). Re-run those three, and a phone portrait size, next time.
 
 ## How to run it
 
 1. Start a Play session. Wait for a Plan phase, then capture: the plan view, the first-round guide, the countdown, mid-collapse, and the results card (3 stars and 0 stars). Do it at a phone-landscape size and a phone-portrait size (Device Simulator).
-2. **Best route (found 3 Dec 2026): play the published test place in Chrome and screenshot it.** `https://play.roblox.com/games/start?placeId=<place>` runs Roblox in the browser (beta), and Chrome's screenshot tool returns the real 3D scene, HUD and effects. Publish the build to the test experience first (Topple Crew Test, universe 10780788080, place 71297841922508, private). Studio's own capture tools below still do not work.
+2. **Best route (found 3 Dec 2026, loads in about 2 to 5 minutes the first time): play the published test place in Chrome and screenshot it.** `https://play.roblox.com/games/start?placeId=<place>` runs Roblox in the browser (beta), and Chrome's screenshot tool returns the real 3D scene, HUD and effects. Publish the build to the test experience first (Topple Crew Test, universe 10780788080, place 71297841922508, private). Studio's own capture tools below still do not work.
 3. **Check that two captures differ** before trusting them. Tried on 2 Dec 2026 and all failed the same way (the 3D area is flat white, the HUD or the editor's axis gizmo draws on top): `screen_capture` in Play, `screen_capture` in Edit mode with the world built and a set camera, the same with haze, bloom and colour correction switched off (so the haze is not the cause), and `video_capture` in Play (frames pulled out with OpenCV: all identical). The capture path does not render the 3D scene on this machine. What works: a screenshot the person pastes in, or computer use on the real desktop. On 1 Dec 2026 four captures in a row were identical while the game ran: the HUD showed, the world was frozen or blank.
 4. Look at each picture. Score the four dimensions below, each with a dash and one line of evidence that names the picture (for example: "plan view: the target ring is the second brightest thing after DETONATE").
 5. Fix anything scoring 0 or 1, run the device matrix, and capture again.
@@ -52,7 +52,18 @@ The numeric checks (unit tests, the [device matrix](display-testing.md), contras
 | 2 | Every state transition animates, every tap answers within 100 ms, disabled and ready are clearly different |
 | 3 | As 2, and the first 15 seconds are guided, the results card says why, and a win feels like one (see [feel.md](feel.md)) |
 
-## Known scores (self-assessment, 1 Dec 2026, not from pictures of the world)
+## Scores from pictures (3 Dec 2026, test place, desktop window)
+
+| Dimension | Score | Evidence |
+|---|---|---|
+| Hierarchy | **1** | Plan view: DETONATE (orange, glossy when ready) is the loudest thing, then the navy chip and daily line, and only then the tower. The chip and daily line sit **over the tower's middle**, and tall sites (Chimney, Tall, Skyline) run off the top of the screen at the start camera. The mint target ring is clear but small |
+| Depth | **2** | Soft shadow grounds the tower, hills and trees layer into the haze, clouds float; the tower reads against the sky |
+| Cohesion | **2** | Navy and orange HUD, one rounded font, orange crew avatar and pastel world agree. Roblox's own top bar, chat and player list are the only borrowed pieces |
+| Polish | **1** | The results card and states are clean and the stars pop. But the Roblox chat window covers the music button at join on a desktop window, the bottom half of the screen is empty tiles, and the guide's glowing blocks are tiny at 100 studs |
+
+**Fixes found** (ticket #51): frame tall towers, move the HUD stack off the tower, move the music button away from the chat, use the empty foreground, make the guide highlight readable at distance.
+
+## Earlier self-assessment (1 Dec 2026, not from pictures of the world)
 
 | Dimension | Score | Evidence |
 |---|---|---|
