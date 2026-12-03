@@ -26,7 +26,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Tests, lint, format | Pass | 222 tests passing (2 Dec), selene and stylua clean |
 | New player can finish round one unaided | Partly | Guide plan beat three others and gives at least one star about 80% of the time (bot rounds, small samples). No recorded new human |
 | Personal data only the user ID, deletion covers it | **Open** | ProfileStore keys by UserId; the deletion template coverage is **unverified** ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
-| Stage 1b budgets met or written down | Partly | See below |
+| Stage 1b budgets met or written down | Partly | See below. Error visibility is covered by Creator Hub's Error Report (#49) |
 
 Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deletion).** Tracked in #47 and #31. Publishing needs those closed or written down by Dan with a reason.
 

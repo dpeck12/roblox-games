@@ -34,12 +34,20 @@ end
 
 -- Load everything now, so the first tap is not silent while the audio downloads.
 task.spawn(function()
-	pcall(ContentProvider.PreloadAsync, ContentProvider, group:GetChildren())
+	local ok, err = pcall(ContentProvider.PreloadAsync, ContentProvider, group:GetChildren())
+	if not ok then
+		warn(`Sfx: preloading sounds failed: {err}`)
+	end
 end)
+
+-- Sound must never cost a round, so a failed play is swallowed, but it is still reported: a warning shows in Creator
+-- Hub's Error Report (docs/game-quality-framework.md). Once per sound name, and no ids in the text, so the report
+-- groups it as one row instead of one per play.
+local warned = {}
 
 -- Plays event `name` once. `volume` and `speed` override the plan's for this play.
 local function play(name, volume, speed)
-	pcall(function()
+	local ok, err = pcall(function()
 		local template = templates[name]
 		if not template then
 			return
@@ -51,6 +59,10 @@ local function play(name, volume, speed)
 		sound:Play()
 		Debris:AddItem(sound, math.max(template.TimeLength, 1) / math.max(sound.PlaybackSpeed, 0.1) + 0.5)
 	end)
+	if not ok and not warned[name] then
+		warned[name] = true
+		warn(`Sfx: playing "{name}" failed: {err}`)
+	end
 end
 
 function Sfx.plant()
