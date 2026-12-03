@@ -1,0 +1,62 @@
+# Live publish checklist
+
+Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35), and whoever publishes later. Prepared 3 Dec 2026. Nothing here has been published.
+
+## What is live now, and what would go live
+
+- **Live now:** published version **7**, 25 Nov 2026 9:48 AM (the published versions are 2, 4, 6 and 7; versions 8 to 66 are saves Studio made on its own, not published). The listing already has the custom icon, one thumbnail, the description and private servers.
+- **Would go live:** everything on `main` (commit `994a09b` or later), already in the open Studio place (five key scripts checked byte for byte against the repo on 3 Dec). In plain words: ten sites, the daily modifier, the chunky HUD and the lush world, the crew avatar, sound, music with a mute button, the countdown build-up and 3-star confetti, haptics, saved progress (ProfileStore), the daily contract and streak, analytics, and the tuning code.
+
+## Gates (docs/game-quality-framework.md, Stage 1)
+
+| Gate | State on 3 Dec 2026 |
+|---|---|
+| No errors in a 10-minute play | Pass: a bot played 36 rounds, no errors or warnings, server and client |
+| Content rating | Pass: submitted, global rating Minimal (ESRB Everyone, PEGI 3, USK 0) |
+| Player text filtered | N/A: the game shows no player text |
+| Honest metadata, icon, thumbnail | Pass, but the icon and thumbnail show the **old look** (#7) |
+| Remotes validated, server owns physics | Pass |
+| Saves | **Partly:** a real DataStore write is verified on the test place, and a rejoin came back with the saved round count. Cross-server takeover and old-save migration are **not** verified |
+| Devices | Pass: matrix 0 failing on the devices checked (both orientations) |
+| Tests, lint, types | Pass: 271 tests, selene, stylua, typecheck |
+| First round unaided | Partly: bot-measured about 80% get a star; no recorded new human |
+| Personal data and deletion | Pass: RTBF templates `ToppleCrew_v1_Profiles / {UserId}` and `ToppleCrew_v1 / player_{UserId}` |
+| Budgets | Within on the server; rendering 107k triangles (inside Roblox's guide); **phone frame rate and 8 players unmeasured** (#25) |
+
+**Decision under the framework:** quality score 24 of 40 (low) and 26 (high): *publish and keep updating, do not promote yet*. The open gate is the partly verified save path. A new player's saves are the one thing that would hurt if wrong, so the risk is writing a profile and failing to read it later; the evidence so far says it works.
+
+## Known things, not blockers
+
+- **Music licence unverified.** The track is Citrus Daydream from DistroKidOfficial on the Creator Store, a placeholder chosen without listening. Decide to keep it, or the music bed and mute button work with any track (`MusicPlan.id`).
+- **Icon and thumbnail are stale** against the new look. Players see them in search and on the page. #7 covers new ones (needs you for the upload).
+- **Guide arrows** (the first-round pointer) have not been seen on a real screen. A new account shows them.
+- **Audience stays 16+** (#8).
+- **Collapse and a 3-star result** were not captured with the new camera; seen working in Studio only.
+- **Config keys:** not needed. Every tuning value has a default in `Config.luau` and nothing has to exist in Creator Hub for the game to run (docs/tuning.md). Skip them for this publish: one change at a time. Add them later when there is data to tune from.
+
+## Before you publish (done, 3 Dec 2026)
+
+- Studio place is the live place (`PlaceId 72333323853992`), `StarterGui` empty, no stray attributes or objects in Workspace or ReplicatedStorage.
+- `ServerStorage.UnitTest` is in the place: server only, never sent to players, harmless.
+- Rojo is connected and the place matches `main`.
+
+## Your steps (about 2 minutes)
+
+1. In the Studio window that has Topple Crew open (**not** the Topple Crew Test one), click **File, then Publish to Roblox**. This is the plain publish to the live place, not "Publish to Roblox As…". If a dialog asks which game, it must say **Topple Crew** (place 72333323853992), not the Test one.
+2. Wait for "published".
+3. Tell me "published". I will:
+   - Open the live game in Chrome (`play.roblox.com/games/start?placeId=72333323853992`), play a round, and check the HUD, the framing, DETONATE in round 2, and that it saves.
+   - Read **Creator Hub, Monitoring, Error Report**, filtered to errors new since the published version, and the Performance page.
+   - Record the new published version number here.
+
+## If something is wrong: roll back
+
+1. Creator Hub, the place, **Version History**, find published version **7** (25 Nov 9:48 AM) and click **Restore**. That only saves it.
+2. In Studio, open the restored version and **File, Publish to Roblox**. (Roblox's page says restore does not publish by itself.)
+3. A save-format problem is the one thing a rollback cannot undo: profiles written by the new build stay in the data store. The new build keeps the old fields and adds `muted`, which old code ignores, so a rolled-back build still reads them.
+
+## After publishing: what to read (analytics.md)
+
+- **First day:** Error Report (new errors), Performance (crashes, out-of-memory exits; charts need 100 daily players).
+- **First week:** funnel steps (where joiners stop), `RoundScored` by site, `Watched` share, daily contract completion and streak spread, `CollapseTimed` capped share. One change at a time.
+- **Day-1 return** only once a pooled cohort is around 400 players; before that read counts, not rates.
