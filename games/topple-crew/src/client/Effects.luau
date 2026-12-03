@@ -3,6 +3,7 @@
 -- collapse is the show.
 
 local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -202,9 +203,9 @@ function Effects.endAnticipation()
 end
 
 -- Frames the tower under the HUD (#51): works out where the top of the tower is on screen and lifts the camera so it
--- sits just below the top HUD (`hudBottom`, in screen pixels). A short tower already below it lowers the lift back to
+-- sits just below the top HUD (`hudBottom`, in GUI pixels: measured from below Roblox's top bar). A short tower already below it lowers the lift back to
 -- zero. The lift eases in over half a second and never goes past MAX_LIFT.
-local MAX_LIFT = 50
+local MAX_LIFT = 80
 function Effects.frameTower(hudBottom)
 	local camera = Workspace.CurrentCamera
 	local site = Workspace:FindFirstChild("Site")
@@ -232,8 +233,11 @@ function Effects.frameTower(hudBottom)
 		return -- behind the camera: nothing sensible to measure
 	end
 	local screenY = point.Y / height
-	local wanted =
-		Framing.liftToPlace(screenY, math.clamp((hudBottom + 12) / height, 0.05, 0.6), distance, camera.FieldOfView)
+	-- GUI pixels start below the top bar (58 px on a desktop window), but WorldToViewportPoint measures from the very
+	-- top of the viewport, so add the inset: leaving it out put the tower top behind the HUD in the browser.
+	local inset = GuiService:GetGuiInset().Y
+	local targetY = math.clamp((hudBottom + inset + 12) / height, 0.05, 0.7)
+	local wanted = Framing.liftToPlace(screenY, targetY, distance, camera.FieldOfView)
 	local target = math.clamp(lift + wanted, 0, MAX_LIFT)
 	local from = lift
 	local started = os.clock()
