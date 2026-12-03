@@ -1,3 +1,4 @@
+--!strict
 --[[
 	A per-player, per-key cooldown for remotes a client can fire as fast as it likes.
 	`allow(player, key, seconds)` is true (and starts the cooldown) if that player has not done `key`
@@ -7,11 +8,11 @@
 
 local RateLimit = {}
 
-function RateLimit.new(clock)
+function RateLimit.new(clock: () -> number)
 	local limit = {}
-	local last = {} -- [player] = { [key] = clock time }
+	local last: { [any]: { [string]: number } } = {} -- [player] = { [key] = clock time }
 
-	function limit.allow(player, key, seconds)
+	function limit.allow(player: any, key: string, seconds: number): boolean
 		local now = clock()
 		local keys = last[player]
 		if not keys then
@@ -26,7 +27,7 @@ function RateLimit.new(clock)
 		return true
 	end
 
-	function limit.forget(player)
+	function limit.forget(player: any)
 		last[player] = nil
 	end
 

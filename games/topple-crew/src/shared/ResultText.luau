@@ -1,3 +1,4 @@
+--!strict
 --[[
 	The words on the results card: a title, a detail line and a tip that names the one next thing that
 	would earn another star. Pure (no Instances), so it is unit tested (ResultText_Test).
@@ -8,9 +9,11 @@
 
 local ResultText = {}
 
+export type Outcome = { stars: number, onTarget: number, cafeSafe: boolean, spare: number }
+
 -- outcome = { stars, onTarget (0-1), cafeSafe, spare }; share = the on-target share a star needs (0-1).
 -- Returns { title, detail, tip }.
-function ResultText.explain(outcome, share)
+function ResultText.explain(outcome: Outcome, share: number)
 	local percent = math.round(outcome.onTarget * 100)
 	local needed = math.round(share * 100)
 	if outcome.stars == 0 then

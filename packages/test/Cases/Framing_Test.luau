@@ -72,7 +72,7 @@ return function(t)
 	-- A scene with no span is a bug in the caller, not something to guess at.
 	t.test("a missing or non-positive span is rejected", function()
 		expect.throws(function()
-			Framing.startZoom(PORTRAIT, FOV, MIN, MAX, nil)
+			Framing.startZoom(PORTRAIT, FOV, MIN, MAX, nil :: any)
 		end)
 		expect.throws(function()
 			Framing.startZoom(PORTRAIT, FOV, MIN, MAX, 0)

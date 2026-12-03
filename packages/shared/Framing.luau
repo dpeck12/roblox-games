@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Camera framing: how far back to start so everything that matters is on screen.
 
@@ -14,7 +15,13 @@ local Framing = {}
 -- aspect ratio (width / height) and vertical field of view in degrees, clamped to
 -- [minZoom, maxZoom], to fit `span` studs across the screen. A non-positive aspect
 -- returns maxZoom (show more, not less).
-function Framing.startZoom(aspect, verticalFovDegrees, minZoom, maxZoom, span)
+function Framing.startZoom(
+	aspect: number,
+	verticalFovDegrees: number,
+	minZoom: number,
+	maxZoom: number,
+	span: number
+): number
 	if aspect <= 0 then
 		return maxZoom
 	end

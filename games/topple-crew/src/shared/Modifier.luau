@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Daily modifiers: a twist on today's contract site, so the daily is not only "the site of the day". Pure data and
 	rules, no services, unit tested (Modifier_Test). See docs/daily-contract.md.
@@ -8,6 +9,8 @@
 ]]
 
 local Modifier = {}
+
+export type Modifier = { key: string, name: string, chargeDelta: number, targetScale: number }
 
 local MIN_CHARGES, MAX_CHARGES = 1, 10
 
@@ -23,17 +26,17 @@ Modifier.list = table.freeze({
 
 -- The modifier for a UTC day number (whole days since 1 Jan 1970). Cycles through the list. The list length is 3
 -- and the site count is 10, so every site meets every modifier within 30 days.
-function Modifier.forDay(day)
+function Modifier.forDay(day: number): Modifier
 	return Modifier.list[day % #Modifier.list + 1]
 end
 
 -- Charges a round gets on `modifier`, from the base count.
-function Modifier.charges(modifier, base)
+function Modifier.charges(modifier: Modifier, base: number): number
 	return math.clamp(base + modifier.chargeDelta, MIN_CHARGES, MAX_CHARGES)
 end
 
 -- Target radius on `modifier`.
-function Modifier.radius(modifier, base)
+function Modifier.radius(modifier: Modifier, base: number): number
 	return base * modifier.targetScale
 end
 

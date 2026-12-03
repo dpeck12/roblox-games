@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Where the scenery goes: layered hills, groves of trees, a lush border of bushes and flowers, ponds, clouds
 	and distant buildings that frame the demolition site, so the horizon is not an endless pale floor. Pure data
@@ -35,14 +36,14 @@ local BUILDING_NEAR, BUILDING_FAR = 200, 270
 
 -- A small seeded generator (Park-Miller): the same numbers on every server and in the Lune tests, which have
 -- no Random class.
-local function newRandom(seed)
+local function newRandom(seed: number)
 	local state = seed % 2147483647
 	local random = {}
-	function random:NextNumber(low, high)
+	function random:NextNumber(low: number, high: number): number
 		state = (state * 48271) % 2147483647
 		return low + (state / 2147483647) * (high - low)
 	end
-	function random:NextInteger(low, high)
+	function random:NextInteger(low: number, high: number): number
 		return math.min(high, low + math.floor(random:NextNumber(0, high - low + 1)))
 	end
 	return random
@@ -56,7 +57,7 @@ function ScenePlan.ponds()
 	}
 end
 
-local function inPond(x, z, margin)
+local function inPond(x: number, z: number, margin: number): boolean
 	for _, pond in ScenePlan.ponds() do
 		if math.sqrt((x - pond.x) ^ 2 + (z - pond.z) ^ 2) < pond.radius + margin then
 			return true
@@ -66,7 +67,7 @@ local function inPond(x, z, margin)
 end
 
 -- Pushes a point out to `minimum` studs from the tower, keeping its direction.
-local function atLeast(x, z, minimum)
+local function atLeast(x: number, z: number, minimum: number): (number, number)
 	local distance = math.sqrt(x * x + z * z)
 	if distance >= minimum then
 		return x, z
@@ -120,7 +121,8 @@ function ScenePlan.trees()
 
 	local trees = {}
 	for _ = 1, TREE_COUNT do
-		local x, z
+		local x, z = 0, 0
+		local found = false
 		for _ = 1, 8 do -- try a few spots; a tree never grows in a pond
 			if random:NextNumber(0, 1) < GROVE_SHARE then
 				local grove = groves[random:NextInteger(1, GROVE_COUNT)]
@@ -132,16 +134,16 @@ function ScenePlan.trees()
 			end
 			x, z = atLeast(x, z, ScenePlan.CLEAR)
 			if not inPond(x, z, 4) then
+				found = true
 				break
 			end
-			x = nil
 		end
 		-- (these draws happen whether or not the tree is kept, so a change to a pond moves few trees)
 		local height, kind, tone =
 			random:NextNumber(14, 32),
 			if random:NextNumber(0, 1) < 0.55 then "round" else "pine",
 			random:NextInteger(1, 2)
-		if x then
+		if found then
 			table.insert(trees, { x = x, z = z, height = height, kind = kind, tone = tone })
 		end
 	end
@@ -263,7 +265,7 @@ function ScenePlan.dirt()
 end
 
 -- Where a floor decoration may go: far enough from the play area, the spawn and the camera's start, and on the pad.
-local function floorSpot(random, near, far, reach)
+local function floorSpot(random: any, near: number, far: number, reach: number): (number?, number?, number?)
 	for _ = 1, 40 do
 		local angle, distance = random:NextNumber(0, math.pi * 2), random:NextNumber(near, far)
 		local x, z = math.cos(angle) * distance, math.sin(angle) * distance
@@ -279,7 +281,7 @@ local function floorSpot(random, near, far, reach)
 			return x, z, angle
 		end
 	end
-	return nil
+	return nil, nil, nil
 end
 
 -- Grass patches on the pad, toward its edge, so the pad's outline is organic and the floor is not one flat colour.
@@ -290,7 +292,7 @@ function ScenePlan.patches()
 		local radius = random:NextNumber(6, 14)
 		-- the pad is square, so its corners are up to 155 studs out; floorSpot rejects anything off the pad
 		local x, z = floorSpot(random, ScenePlan.PLAY_RADIUS + radius, 150, radius)
-		if x then
+		if x and z then
 			table.insert(patches, { x = x, z = z, radius = radius })
 		end
 	end
@@ -301,10 +303,10 @@ end
 -- a barrier is one item (built as a body and a stripe). `yaw` is in radians.
 function ScenePlan.props()
 	local random = newRandom(SEED + 7)
-	local props = {}
+	local props: { { kind: string, x: number, z: number, y: number?, size: number?, yaw: number } } = {}
 	for _ = 1, CRATE_STACKS do
 		local x, z = floorSpot(random, ScenePlan.PLAY_RADIUS + 6, 150, 6)
-		if x then
+		if x and z then
 			local yaw = random:NextNumber(0, math.pi)
 			local ax, az = math.cos(yaw), math.sin(yaw) -- the stack's long direction
 			table.insert(props, { kind = "crate", x = x, z = z, y = 1.5, size = 3, yaw = yaw })
@@ -314,7 +316,7 @@ function ScenePlan.props()
 	end
 	for _ = 1, BARRIER_COUNT do
 		local x, z, angle = floorSpot(random, 90, 150, 6)
-		if x then
+		if x and z and angle then
 			table.insert(props, { kind = "barrier", x = x, z = z, yaw = angle + math.pi / 2 }) -- along the pad's edge
 		end
 	end

@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Pure rules for the daily contract and a player's saved progress. No services,
 	no Instances, so they are unit tested (Progress_Test). See docs/daily-contract.md.
@@ -13,40 +14,42 @@
 
 local Progress = {}
 
+export type Data = { streak: number, lastDay: number, bestStars: { [string]: number }, rounds: number }
+
 local SECONDS_PER_DAY = 86400
 
 -- Whole days since 1 Jan 1970 UTC.
-function Progress.dayNumber(unixSeconds)
+function Progress.dayNumber(unixSeconds: number): number
 	return math.floor(unixSeconds / SECONDS_PER_DAY)
 end
 
 -- Which site (1-based) is today's, for `siteCount` sites. Changes every day and
 -- cycles through all of them.
-function Progress.featuredIndex(day, siteCount)
+function Progress.featuredIndex(day: number, siteCount: number): number
 	return day % siteCount + 1
 end
 
 -- What a new player has saved.
-function Progress.defaults()
+function Progress.defaults(): Data
 	return { streak = 0, lastDay = -1, bestStars = {}, rounds = 0 }
 end
 
 -- Streak to show on `day`: still alive if the contract was done today or yesterday,
 -- otherwise 0 (a whole day was missed).
-function Progress.currentStreak(data, day)
+function Progress.currentStreak(data: Data, day: number): number
 	if data.lastDay == day or data.lastDay == day - 1 then
 		return data.streak
 	end
 	return 0
 end
 
-function Progress.contractDone(data, day)
+function Progress.contractDone(data: Data, day: number): boolean
 	return data.lastDay == day
 end
 
 -- Marks today's contract done. Returns (completedNow, streak). Doing it twice in
 -- one day changes nothing.
-function Progress.completeContract(data, day)
+function Progress.completeContract(data: Data, day: number): (boolean, number)
 	if data.lastDay == day then
 		return false, data.streak
 	end
@@ -60,7 +63,7 @@ function Progress.completeContract(data, day)
 end
 
 -- Counts a scored round the player took part in and keeps their best stars per site.
-function Progress.recordRound(data, siteName, stars)
+function Progress.recordRound(data: Data, siteName: string, stars: number)
 	data.rounds += 1
 	local best = data.bestStars[siteName] or 0
 	if stars > best then

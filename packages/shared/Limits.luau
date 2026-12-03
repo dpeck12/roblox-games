@@ -1,3 +1,4 @@
+--!strict
 --[[
 	The hard minimums every game's UI must meet on every device, enforced by UiAudit
 	and the device matrix. They are the design system's floor, not a game's taste:

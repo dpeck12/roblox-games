@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Design tokens for Topple Crew: the single source of colour, type, space and
 	shape. UI code reads roles from here, never hex or raw numbers. See
@@ -121,7 +122,7 @@ Theme.luminance = Contrast.luminance
 Theme.contrast = Contrast.ratio
 
 -- Pairs the design relies on, checked by UiAudit.checkTheme.
-Theme.pairs = table.freeze({
+local PAIRS: { { any } } = {
 	{ "text", "surface", Theme.min.contrast },
 	{ "textMuted", "surface", Theme.min.contrast },
 	{ "onPrimary", "primary", Theme.min.contrast },
@@ -150,7 +151,8 @@ Theme.pairs = table.freeze({
 	{ "brick", "hill", 1.3 },
 	{ "brick", "town1", 1.3 },
 	{ "wood", "hill", 1.1 },
-})
+}
+Theme.pairs = table.freeze(PAIRS)
 
 function Theme.checkTheme()
 	return Contrast.checkPairs(Theme.colour, Theme.pairs)

@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Which sound plays for which event, and how pitch and volume follow the game state (issue #40).
 	Pure data and maths, so it is unit tested (SfxPlan_Test); the client's Sfx module plays it.
@@ -32,17 +33,17 @@ SfxPlan.sources = table.freeze({
 })
 
 -- Countdown ticks rise in pitch as the count falls: 3 is 1.0, 2 is 1.2, 1 is 1.4. Clamped so any count is sane.
-function SfxPlan.tickSpeed(count)
+function SfxPlan.tickSpeed(count: number): number
 	return math.clamp(1.6 - 0.2 * count, 0.8, 1.6)
 end
 
 -- Each star chimes a little higher than the one before: 1.0, 1.12, 1.24.
-function SfxPlan.starSpeed(index)
+function SfxPlan.starSpeed(index: number): number
 	return 1 + (index - 1) * 0.12
 end
 
 -- Seconds after the results card opens that star `index` pops in (Ui.showResult), so its chime lines up.
-function SfxPlan.starDelay(index)
+function SfxPlan.starDelay(index: number): number
 	return 0.15 + index * 0.15
 end
 
@@ -53,7 +54,7 @@ SfxPlan.fanfare = table.freeze({
 })
 
 -- The blast is louder with more charges: a third of the way up from one charge, full at three or more.
-function SfxPlan.blastVolume(charges)
+function SfxPlan.blastVolume(charges: number): number
 	local base = SfxPlan.sounds.blast.volume
 	return base * math.clamp(0.55 + 0.15 * charges, 0.55, 1)
 end

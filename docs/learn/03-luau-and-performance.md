@@ -34,7 +34,9 @@ Luau checks types in three modes, set by a comment on line 1:
 | `--!nonstrict` | **The default** (luau.org). Only annotated things are enforced; when the checker cannot tell, it uses `any` and stays silent |
 | `--!strict` | Tracks types through the whole file and flags mismatches |
 
-**Finding for this repo:** a search of every `.luau` file found no `--!` line, so all code is in the default nonstrict mode. `tools/typecheck.luau` (luau-lsp) therefore passes without really checking much. Moving the pure modules to `--!strict` first (`Progress`, `Theme`, `Contrast`, `Framing`, `Limits`, `RestTracker`) is cheap: they have no engine calls.
+**Finding for this repo (1 Dec 2026):** a search of every `.luau` file found no `--!` line, so all code was in the default nonstrict mode and `tools/typecheck.luau` (luau-lsp) passed without really checking much.
+
+**Done 3 Dec 2026 (#42):** 13 pure modules are `--!strict`: `Progress`, `Theme`, `Modifier`, `FxPlan`, `SfxPlan`, `Guide`, `ResultText`, `ScenePlan`, `RateLimit`, and the kit's `Contrast`, `Framing`, `Limits`, `RestTracker`. Moving them found no bug, but needed annotations (the first run gave about 80 errors, nearly all "unknown type used in an operation" on untyped parameters). Two spots changed shape: `ScenePlan.trees` used `x = nil` as a "no spot found" flag (now an explicit `found`), and `floorSpot` returns `nil, nil, nil` when it fails. A deliberate type error in a strict file fails `lune run tools/typecheck`. Rule for new pure modules: start the file with `--!strict`. Modules that touch the engine (Ui, Effects, Site, Round) stay nonstrict for now.
 
 Syntax you need: `local x: number = 1`, `function f(a: string, b: number?): boolean`, optional with `?`, lists `{string}`, maps `{[string]: number}`, function types `(number) -> number`, `typeof(value)`, casts with `::`, generics `type List<T> = {T}`, and `export type` in a module so others write `Module.TypeName`. Roblox classes and enums are types (`Part`, `Enum.Material`).
 

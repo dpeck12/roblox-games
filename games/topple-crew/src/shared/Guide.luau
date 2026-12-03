@@ -1,3 +1,4 @@
+--!strict
 --[[
 	The first-round guide (issue #39): a player who has not yet finished a round is shown which blocks to
 	tap and then to press DETONATE. Pure (no Instances), so it is unit tested (Guide_Test).
@@ -20,20 +21,22 @@ local TEXT = {
 }
 
 -- How many charges the guide asks for, given the charges on offer this round.
-function Guide.count(chargesMax)
+function Guide.count(chargesMax: number): number
 	return math.min(chargesMax, GUIDED_CHARGES)
 end
 
 -- state = { phase, countdown, planted, max, rounds }. `rounds` is the player's saved round count, or false
 -- when it has not loaded (no guide: unknown is not "new"). Returns "plant", "detonate" or nil.
-function Guide.step(state)
+function Guide.step(
+	state: { phase: string, countdown: number, planted: number, max: number, rounds: number | boolean }
+): string?
 	if state.phase ~= "Plan" or state.countdown > 0 or state.rounds ~= 0 or state.max <= 0 then
 		return nil
 	end
 	return if state.planted >= Guide.count(state.max) then "detonate" else "plant"
 end
 
-function Guide.text(step)
+function Guide.text(step: string?): string?
 	return if step then TEXT[step] else nil
 end
 
@@ -43,7 +46,7 @@ end
 -- measured on 1 Dec 2026 (docs/performance.md); picking the blocks nearest the target did much worse.
 -- `blocks` is a list of things with a Position; returns up to `count` of them (fewer if the face is smaller,
 -- none if the list is empty).
-function Guide.pickBases(blocks, targetCentre, count)
+function Guide.pickBases(blocks: { BasePart }, targetCentre: Vector3, count: number): { BasePart }
 	if #blocks == 0 or count < 1 then
 		return {}
 	end

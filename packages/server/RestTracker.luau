@@ -1,3 +1,4 @@
+--!strict
 --[[
 	Decides when physics things have come to rest by how far they DRIFT, not how fast
 	they move. A big welded chunk can rock in place with bursts of speed while going
@@ -15,10 +16,10 @@
 
 local RestTracker = {}
 
-function RestTracker.new(radius, seconds)
-	local state = setmetatable({}, { __mode = "k" }) -- [key] = { anchor, held }
+function RestTracker.new(radius: number, seconds: number)
+	local state: { [any]: { anchor: Vector3, held: number } } = setmetatable({}, { __mode = "k" }) :: any -- [key] = { anchor, held }
 	local tracker = {}
-	function tracker:update(key, position, dt)
+	function tracker:update(key: any, position: Vector3, dt: number): boolean
 		local entry = state[key]
 		if not entry then
 			state[key] = { anchor = position, held = 0 }
