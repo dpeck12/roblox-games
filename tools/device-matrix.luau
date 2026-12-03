@@ -101,6 +101,16 @@ local STATES = {
 		end,
 	},
 	{
+		name = "result-3-stars-confetti",
+		settle = 1.0, -- the layer is skipped by the audit (decoration), but its frames must not break the card
+		apply = function(ui)
+			ui.setStatus(nil)
+			ui.setDetonate("hidden")
+			ui.showResult({ stars = 3, onTarget = 0.66, cafeSafe = true, spare = 12 })
+			ui.confetti(3)
+		end,
+	},
+	{
 		name = "result-3-stars",
 		settle = 1.0, -- the stars pop in one by one
 		apply = function(ui)

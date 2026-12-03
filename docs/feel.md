@@ -30,6 +30,10 @@ Feel is what the player notices without being able to say why: the click when a 
 3. If it moves, animate it with a `Theme.motion` token. If it costs particles, keep the budget.
 4. Run the unit tests and the device matrix, play a round, and update this table.
 
+## Checked in Play (3 Dec 2026, Studio, one player, #46)
+
+A bot played rounds with the guide plan. Countdown: charge markers grew from 1.6 to 1.86 studs at the first count and 2.13 at the second, turning from orange (`ff825d`) towards white (`ff9b7d`), with a camera rumble of 0.035 to 0.065 studs and back to exactly 0 after the blast. Results: 3-star rounds showed the confetti layer with 30 pieces, 2-star rounds none, and the layer was gone after 3 s. Avatar: no shirt, pants or accessory, torso `ff6a3d`, head `e9c99a`. No errors or warnings on server or client. Device matrix: 162 checks, 0 failing, with a new confetti state. Edit-mode caveat: the matrix must `require` fresh clones of any module it reads that changed (the Ui, Theme, FxPlan, Config) or it audits a stale copy.
+
 ## Not yet there
 
 - **A camera pull-back during the countdown.** The countdown now swells the markers and rumbles; the camera does not move back.
