@@ -12,7 +12,8 @@ Written for: Dan, to paste into Creator Hub, and for whoever changes the listing
 | Audience | 16+ | Unchanged. Under-16 later (#8) | Needs Roblox Plus, ID verification and two-step verification; revisit when retention data shows it is worth it |
 | Devices | Desktop, mobile, tablet on; console off | Unchanged | Console has no controls built |
 | Voice chat | On | Unchanged | Not used by the game |
-| Age rating field | `AGE_RATING_UNSPECIFIED` in the API | Unchanged | The Creator Hub questionnaire result is not shown in this API response; check the Maturity & Compliance page if in doubt |
+| Age rating field | `AGE_RATING_UNSPECIFIED` in the API | Unchanged | The Creator Hub page (Publish settings, Content rating) shows the global rating "Content May Vary" until the questionnaire is done (3 Dec 2026) |
+| Genre | None | **Simulation, Physics Sim** (3 Dec 2026) | Needed to unlock the content-rating questionnaire. Best fit among Roblox's genres ("physics and interactions within the environment"); locked for 3 months |
 
 To undo: VR is `vrEnabled` and private servers `privateServerPriceRobux` on `/cloud/v2/universes/10778848769` (PATCH with an `updateMask`), or the same settings in Creator Hub.
 
