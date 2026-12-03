@@ -302,12 +302,14 @@ function Ui.mount(onDetonate, parent, onInvite, onMute)
 		onDetonate()
 	end)
 
-	-- Music toggle (top left): a 48 px round button with a note, struck through when the music is off. Top left, and
-	-- no wider than 48, so it clears the status chip on a phone held upright (the chip is centred, up to 240 wide).
+	-- Music toggle: a 48 px round button with a note, struck through when the music is off.
 	local MUTE_SIZE = 48
 	local muteButton = new("TextButton", {
 		Name = "Mute",
-		Position = UDim2.fromOffset(SPACE.md, CHIP_TOP),
+		-- Bottom right, just left of DETONATE: Roblox's chat window covers the top left on a desktop window (found in the
+		-- browser on 3 Dec 2026, #51), and the thumb is already there on a phone.
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -(SPACE.lg + 136 + SPACE.lg), 1, -SPACE.lg), -- a full 24 px clear of DETONATE: its pulse grows it
 		Size = UDim2.fromOffset(MUTE_SIZE, MUTE_SIZE),
 		BackgroundColor3 = C.panel,
 		AutoButtonColor = false,
@@ -451,6 +453,12 @@ function Ui.mount(onDetonate, parent, onInvite, onMute)
 	function api.setMuted(muted)
 		muteStrike.Visible = muted
 		muteButton.TextColor3 = if muted then C.onPanelMuted else C.onPanel
+	end
+
+	-- Where the top HUD (status chip and daily line) ends, in the pixels `Camera:WorldToViewportPoint` uses, so the
+	-- camera can keep the tower below it (Effects.frameTower).
+	function api.topHudBottom()
+		return gui.AbsolutePosition.Y + CHIP_TOP + CHIP_HEIGHT + cardExtra.Y + SPACE.xs + CONTRACT_HEIGHT + cardExtra.Y
 	end
 
 	function api.setStatus(text)

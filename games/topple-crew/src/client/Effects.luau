@@ -10,10 +10,18 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Framing = require(ReplicatedStorage.Kit.Framing)
 local FxPlan = require(ReplicatedStorage.Shared.FxPlan)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
 local Effects = {}
+
+-- The camera is lifted a little so a tall tower clears the HUD (frameTower). Humanoid.CameraOffset carries that lift
+-- and the shake together, so everything that sets it goes through setOffset.
+local lift = 0
+local function setOffset(humanoid, jitter)
+	humanoid.CameraOffset = Vector3.new(0, lift, 0) + jitter
+end
 
 local function glow(position)
 	local ball = Instance.new("Part")
@@ -106,13 +114,15 @@ local function shake(strength, seconds)
 	connection = RunService.RenderStepped:Connect(function()
 		local t = (os.clock() - started) / seconds
 		if t >= 1 then
-			humanoid.CameraOffset = Vector3.zero
+			setOffset(humanoid, Vector3.zero)
 			connection:Disconnect()
 			return
 		end
 		local amount = strength * (1 - t)
-		humanoid.CameraOffset =
+		setOffset(
+			humanoid,
 			Vector3.new((math.random() - 0.5) * amount, (math.random() - 0.5) * amount, (math.random() - 0.5) * amount)
+		)
 	end)
 end
 
@@ -166,10 +176,13 @@ local function rumble()
 		local character = Players.LocalPlayer.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
-			humanoid.CameraOffset = Vector3.new(
-				(math.random() - 0.5) * rumbleStuds,
-				(math.random() - 0.5) * rumbleStuds,
-				(math.random() - 0.5) * rumbleStuds
+			setOffset(
+				humanoid,
+				Vector3.new(
+					(math.random() - 0.5) * rumbleStuds,
+					(math.random() - 0.5) * rumbleStuds,
+					(math.random() - 0.5) * rumbleStuds
+				)
 			)
 		end
 	end)
@@ -182,10 +195,62 @@ function Effects.endAnticipation()
 		local character = Players.LocalPlayer.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
-			humanoid.CameraOffset = Vector3.zero
+			setOffset(humanoid, Vector3.zero)
 		end
 	end
 	rumbleStuds = 0
+end
+
+-- Frames the tower under the HUD (#51): works out where the top of the tower is on screen and lifts the camera so it
+-- sits just below the top HUD (`hudBottom`, in screen pixels). A short tower already below it lowers the lift back to
+-- zero. The lift eases in over half a second and never goes past MAX_LIFT.
+local MAX_LIFT = 50
+function Effects.frameTower(hudBottom)
+	local camera = Workspace.CurrentCamera
+	local site = Workspace:FindFirstChild("Site")
+	local tower = site and site:FindFirstChild("Tower")
+	local character = Players.LocalPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not (camera and tower and humanoid) then
+		return
+	end
+	local topY = -math.huge
+	local topPart
+	for _, block in tower:GetChildren() do
+		if block:IsA("BasePart") and block.Position.Y > topY then
+			topY, topPart = block.Position.Y, block
+		end
+	end
+	if not topPart then
+		return
+	end
+	local top = topPart.Position + Vector3.new(0, topPart.Size.Y / 2, 0)
+	local point, onScreen = camera:WorldToViewportPoint(top)
+	local height = math.max(camera.ViewportSize.Y, 1)
+	local distance = math.max(point.Z, 1)
+	if point.Z <= 0 then
+		return -- behind the camera: nothing sensible to measure
+	end
+	local screenY = point.Y / height
+	local wanted =
+		Framing.liftToPlace(screenY, math.clamp((hudBottom + 12) / height, 0.05, 0.6), distance, camera.FieldOfView)
+	local target = math.clamp(lift + wanted, 0, MAX_LIFT)
+	local from = lift
+	local started = os.clock()
+	task.spawn(function()
+		while true do
+			local t = math.clamp((os.clock() - started) / 0.5, 0, 1)
+			lift = from + (target - from) * (1 - (1 - t) ^ 2)
+			if humanoid.Parent and not rumbling then
+				setOffset(humanoid, Vector3.zero)
+			end
+			if t >= 1 then
+				return
+			end
+			RunService.RenderStepped:Wait()
+		end
+	end)
+	return onScreen
 end
 
 -- `step` of `steps` counts so far (1 is the first count).

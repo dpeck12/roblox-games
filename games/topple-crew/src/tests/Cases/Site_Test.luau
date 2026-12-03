@@ -33,6 +33,19 @@ return function(t)
 		end
 	end)
 
+	-- The camera starts far enough back to fit the tallest tower under the HUD (Config.SITE_HEIGHT, Framing).
+	t.test("no tower is taller than Config.SITE_HEIGHT", function()
+		for i = 1, Site.count() do
+			local site = build(i)
+			local top = 0
+			for _, block in site.towerBlocks do
+				top = math.max(top, block.Position.Y + block.Size.Y / 2)
+			end
+			site.folder:Destroy()
+			expect.truthy(top <= Config.SITE_HEIGHT, `{i}: {top} studs`)
+		end
+	end)
+
 	-- A daily modifier scales the zone: the scoring radius and both rings follow it, and every site's whole zone
 	-- stays inside the camera's span (Config.SITE_SPAN) at the biggest scale.
 	t.test("a modifier scales the target zone, scoring radius and rings together", function()

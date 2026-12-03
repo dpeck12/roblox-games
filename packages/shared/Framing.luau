@@ -30,4 +30,23 @@ function Framing.startZoom(
 	return math.clamp(span / (2 * tanHalfHorizontal), minZoom, maxZoom)
 end
 
+-- Distance (studs) from the camera at which something `height` studs tall fills `fraction` of the screen's height
+-- (0 to 1), for a vertical field of view in degrees. Tall things need the camera further back than the width
+-- alone says: a 66-stud tower cut off at the top of the screen at the start distance (3 Dec 2026, #51).
+function Framing.distanceForHeight(height: number, verticalFovDegrees: number, fraction: number): number
+	assert(
+		height > 0 and fraction > 0 and fraction <= 1,
+		"Framing.distanceForHeight needs a height and a fraction in (0, 1]"
+	)
+	return height / (2 * math.tan(math.rad(verticalFovDegrees / 2)) * fraction)
+end
+
+-- Studs to raise the camera (and so what it looks at) to move a point on screen down to `targetY`. `screenY` is where
+-- the point is now (0 is the top of the screen, 1 the bottom) and `distance` how far it is from the camera. A point
+-- already below `targetY` gives a negative number (lower the camera). Raising the camera moves the picture down.
+function Framing.liftToPlace(screenY: number, targetY: number, distance: number, verticalFovDegrees: number): number
+	local studsPerScreen = 2 * distance * math.tan(math.rad(verticalFovDegrees / 2))
+	return (targetY - screenY) * studsPerScreen
+end
+
 return table.freeze(Framing)

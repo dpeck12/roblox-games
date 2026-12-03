@@ -76,6 +76,9 @@ Config.RESULT_SECONDS = 6
 -- Studs across the screen a whole site needs (the tower at one end, the farthest target zone
 -- at the other, about 62 studs, plus a margin). The camera starts far enough back to fit it.
 Config.SITE_SPAN = 70
+-- Studs tall the tallest tower is (22 layers of 3 studs), with a margin. The camera starts far enough back to fit it
+-- under the HUD (Framing.distanceForHeight); Site_Test fails if a tower is taller.
+Config.SITE_HEIGHT = 69
 Config.CONTRACT_STARS = 2 -- stars needed on the daily site to finish the daily contract
 
 return table.freeze(Config)

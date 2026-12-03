@@ -130,6 +130,31 @@ local function showGuideBlocks(count)
 		highlight.FillTransparency = 0.5
 		highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		highlight.Parent = block
+		-- A pointer above the block: the outline is a few pixels at the start distance (3 Dec 2026, #51), so a
+		-- bobbing orange arrow with a white edge says where to tap, and stays one size on screen.
+		local pointer = Instance.new("BillboardGui")
+		pointer.Name = "GuidePointer"
+		pointer.Adornee = block
+		pointer.AlwaysOnTop = true
+		pointer.Size = UDim2.fromOffset(44, 44)
+		pointer.StudsOffsetWorldSpace = Vector3.new(0, 3, 0)
+		pointer.Parent = highlight
+		local arrow = Instance.new("TextLabel")
+		arrow.BackgroundTransparency = 1
+		arrow.Size = UDim2.fromScale(1, 1)
+		arrow.Text = "▼"
+		arrow.TextSize = 40
+		arrow.FontFace = Font.fromEnum(Enum.Font.SourceSansBold)
+		arrow.TextColor3 = Config.COLOURS.accent
+		arrow.TextStrokeColor3 = Color3.new(1, 1, 1)
+		arrow.TextStrokeTransparency = 0
+		arrow.Parent = pointer
+		local bob = Theme.motion.pulse
+		TweenService:Create(
+			arrow,
+			TweenInfo.new(bob.time, bob.style, bob.direction, -1, true),
+			{ Position = UDim2.fromOffset(0, 8) }
+		):Play()
 		local pulse = Theme.motion.pulse
 		TweenService:Create(
 			highlight,
@@ -367,21 +392,42 @@ end)
 -- The distance depends on the screen: held upright, a phone shows far less width, so
 -- the camera starts further back to keep the target zone on screen (Framing, docs/portrait.md).
 local MIN_START_ZOOM = 60
+local SPAWN_TO_TOWER = 50 -- studs from where the player stands to the tower (the camera is this much nearer the avatar)
+local TOWER_SHARE = 0.4 -- how much of the screen's height the tallest tower should fill
+local function frameTower()
+	Effects.frameTower(ui.topHudBottom())
+end
+
 local function zoomOut()
 	local camera = Workspace.CurrentCamera
 	local size = camera.ViewportSize
+	-- Far enough back for the site's width AND for the tallest tower's height (it was cut off at the top of the screen).
+	local heightZoom = Framing.distanceForHeight(Config.SITE_HEIGHT, camera.FieldOfView, TOWER_SHARE) - SPAWN_TO_TOWER
 	local zoom = Framing.startZoom(
 		size.X / math.max(size.Y, 1),
 		camera.FieldOfView,
-		MIN_START_ZOOM,
+		math.max(MIN_START_ZOOM, heightZoom),
 		player.CameraMaxZoomDistance,
 		Config.SITE_SPAN
 	)
 	local normalMin = player.CameraMinZoomDistance
 	player.CameraMinZoomDistance = zoom
-	task.wait(0.1)
+	-- Hold the minimum until the camera has really moved out (a slow device can take more than a tenth of a second),
+	-- but never for more than two seconds.
+	local started = os.clock()
+	repeat
+		task.wait(0.1)
+	until (camera.CFrame.Position - camera.Focus.Position).Magnitude >= zoom - 1 or os.clock() - started > 2
 	player.CameraMinZoomDistance = normalMin
+	task.wait(0.3)
+	frameTower()
 end
+-- Every round builds a new site (a different height): lift the camera again once it has arrived.
+Workspace.ChildAdded:Connect(function(child)
+	if child.Name == "Site" then
+		task.delay(1, frameTower)
+	end
+end)
 player.CharacterAdded:Connect(zoomOut)
 if player.Character then
 	task.spawn(zoomOut)

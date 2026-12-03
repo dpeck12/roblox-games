@@ -63,6 +63,8 @@ The numeric checks (unit tests, the [device matrix](display-testing.md), contras
 
 **Fixes found** (ticket #51): frame tall towers, move the HUD stack off the tower, move the music button away from the chat, use the empty foreground, make the guide highlight readable at distance.
 
+**Fixes built 3 Dec 2026, not yet re-captured:** the camera starts far enough back for the tallest tower (`Config.SITE_HEIGHT`, `Framing.distanceForHeight`) and every round it is lifted (`Effects.frameTower`, `Framing.liftToPlace`) so the top of the tower sits just under the HUD. Measured in Studio Play on six sites the tower top lands at 28 to 30% of the screen height on every one (lift 13 to 42 studs, camera 73 studs out). The music button is now bottom right, 24 px left of DETONATE. The guide points with a bobbing orange arrow above each block. Matrix: 0 failing on the checked devices. Re-capture to confirm by eye, then re-score.
+
 ## Earlier self-assessment (1 Dec 2026, not from pictures of the world)
 
 | Dimension | Score | Evidence |
