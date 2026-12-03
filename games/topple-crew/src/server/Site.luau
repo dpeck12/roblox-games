@@ -25,6 +25,53 @@ local TOWER_BAND = 4 -- layers per colour band
 -- Sites rotate each round, in this order. Each one is a hollow-square tower with a
 -- target zone and a café. Keep each site under about 300 blocks (see the design doc).
 -- Block count = towerSide * 4 - 4 per layer, times towerLayers, plus the café.
+-- Silhouettes. A shape says how big the grid is and which cells hold a block; every site picks one (default
+-- "square", the hollow square). Each returns dims (cells in x, layers, cells in z) and include(x, y, z).
+local SHAPES = {}
+
+function SHAPES.square(layout)
+	local side = layout.towerSide
+	return Vector3.new(side, layout.towerLayers, side),
+		function(x, _, z)
+			return x == 0 or z == 0 or x == side - 1 or z == side - 1
+		end
+end
+
+-- A slim column carrying a wide hollow tank: top-heavy, so it tips easily. Layers = column + 1 floor + tank walls.
+function SHAPES.tank(layout)
+	local column, walls = layout.columnLayers, layout.tankLayers
+	return Vector3.new(4, column + 1 + walls, 4),
+		function(x, y, z)
+			if y < column then
+				return x >= 1 and x <= 2 and z >= 1 and z <= 2
+			elseif y == column then
+				return true -- the tank's floor, welded to the column and to the wall above
+			end
+			return x == 0 or z == 0 or x == 3 or z == 3
+		end
+end
+
+-- Two spires, one behind the other, joined by a deck near the top. The long axis is z, towards the target: with it
+-- along x the whole thing swung sideways (mean landing x of -23, into the cafe) and reached only 19% on target.
+function SHAPES.twin(layout)
+	local deck = layout.deckLayers
+	return Vector3.new(2, layout.towerLayers, 7),
+		function(_, y, z)
+			if y >= layout.towerLayers - deck then
+				return true
+			end
+			return z <= 1 or z >= 5
+		end
+end
+
+-- An L-shaped footprint with arms two blocks wide (the one inner cell is left hollow like the square's middle).
+function SHAPES.corner(layout)
+	return Vector3.new(5, layout.towerLayers, 5),
+		function(x, _, z)
+			return (x <= 1 or z <= 1) and not (x == 1 and z == 1)
+		end
+end
+
 local SITES = {
 	{
 		name = "Classic",
@@ -34,10 +81,25 @@ local SITES = {
 		targetRadius = 16,
 	},
 	{
+		name = "Chimney",
+		towerSide = 2, -- a solid 2 x 2 column: slim and easy to tip
+		towerLayers = 22,
+		targetCentre = Vector3.new(0, 0, 34),
+		targetRadius = 14,
+	},
+	{
 		name = "Tall",
 		towerSide = 3,
 		towerLayers = 22,
 		targetCentre = Vector3.new(0, 0, 36),
+		targetRadius = 14,
+	},
+	{
+		name = "Water Tower",
+		shape = "tank",
+		columnLayers = 10,
+		tankLayers = 4,
+		targetCentre = Vector3.new(0, 0, 32),
 		targetRadius = 14,
 	},
 	{
@@ -48,11 +110,26 @@ local SITES = {
 		targetRadius = 14,
 	},
 	{
+		name = "Twin Spires",
+		shape = "twin",
+		towerLayers = 22, -- was 18: two 2-deep spires only reached 9 to 26% on target and hit the cafe twice in three rounds
+		deckLayers = 2,
+		targetCentre = Vector3.new(0, 0, 34),
+		targetRadius = 16,
+	},
+	{
 		name = "Far",
 		towerSide = 4,
 		towerLayers = 14,
 		targetCentre = Vector3.new(0, 0, 44), -- target sits further out
 		targetRadius = 12,
+	},
+	{
+		name = "Corner",
+		shape = "corner",
+		towerLayers = 16, -- was 14, radius 14: 28, 38 and 51% in three rounds
+		targetCentre = Vector3.new(0, 0, 32),
+		targetRadius = 16,
 	},
 	{
 		name = "Protected",
@@ -480,16 +557,15 @@ function Site.build(previous, index)
 	local tower = Instance.new("Folder")
 	tower.Name = "Tower"
 	tower.Parent = folder
+	local towerDims, towerInclude = SHAPES[layout.shape or "square"](layout)
 	buildGrid(site, {
 		parent = tower,
 		into = site.towerBlocks,
 		role = "tower",
 		blockSize = TOWER_BLOCK,
-		dims = Vector3.new(layout.towerSide, layout.towerLayers, layout.towerSide),
+		dims = towerDims,
 		centre = Vector3.zero,
-		include = function(x, _, z)
-			return x == 0 or z == 0 or x == layout.towerSide - 1 or z == layout.towerSide - 1
-		end,
+		include = towerInclude,
 		materialFor = function(y)
 			return if (y // TOWER_BAND) % 2 == 0 then "brick" else "wood"
 		end,

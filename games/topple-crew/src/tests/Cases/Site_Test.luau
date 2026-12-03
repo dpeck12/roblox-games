@@ -15,9 +15,22 @@ return function(t)
 		return site
 	end
 
-	-- The roadmap's week 3 rotation has six sites.
-	t.test("there are six sites", function()
-		expect.equal(Site.count(), 6)
+	-- Six original towers plus four new silhouettes (#48): a slim chimney, a water tower, twin spires, an L-shaped corner.
+	t.test("there are ten sites, no two with the same silhouette and size", function()
+		expect.equal(Site.count(), 10)
+		local seen = {}
+		for i = 1, Site.count() do
+			local site = build(i)
+			local mins, maxs = Vector3.one * math.huge, Vector3.one * -math.huge
+			for _, block in site.towerBlocks do
+				mins = mins:Min(block.Position)
+				maxs = maxs:Max(block.Position)
+			end
+			local key = `{#site.towerBlocks}:{maxs.X - mins.X}:{maxs.Y - mins.Y}:{maxs.Z - mins.Z}`
+			site.folder:Destroy()
+			expect.falsy(seen[key], `{site.name} repeats another site's footprint`)
+			seen[key] = true
+		end
 	end)
 
 	-- After the last site the rotation starts again.

@@ -27,7 +27,7 @@ Three kinds of check, all driven from Studio through the connector:
 | `Progress_Test` | 13 | Daily contract rules: UTC day number, featured site cycle, streak start, extend, restart after a missed day, best stars |
 | `Contract_Test` | 10 | Who gets credit (planters only, today's site, enough stars, once a day), HUD attributes, late-loading data |
 | `Cases/Kit/*` | 33 | The shared kit ([kit.md](kit.md)): `Contrast` 9, `Framing` 9, `Rest` 8 (the rest tracker that ends a collapse by drift, not speed), `AnalyticsKit` 7. Runs in every game that maps the kit; CI also runs it against practice-obby (`GAME=practice-obby lune run tools/test`) |
-| `Site_Test` | 9 | Six sites, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
+| `Site_Test` | 9 | Ten sites with distinct silhouettes, rotation wraps, unique names, each within the 300 block budget with roles and a ground-level target |
 | `Analytics_Test` | 22 | Funnel steps fire once and in order, `RoundScored` fields, a failing service never throws, `RoundShape`, `FirstPlant` and the round bucket (#38) |
 | `Plant_Test` | 8 | The PlantCharge path (#37): positions that are NaN, infinite, far away or not a vector are rejected; the per-player rate limit |
 | `ResultText_Test` | 7 | The results card words: title, detail, and the one tip that names the next star (#39) |

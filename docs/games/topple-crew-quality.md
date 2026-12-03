@@ -52,7 +52,7 @@ Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deleti
 | 5 | One-more-round pull | 1 | Next site starts automatically. No data on restarts |
 | 6 | Visible progress across sessions | 1 | Streak and best stars only. No levels, unlocks or collection |
 | 7 | Difficulty ramp and a dial | 1 | Six ordered sites and seven live tuning keys (unpublished). Skyline is still noisy (about 30% share) |
-| 8 | Variety: minute 10 differs from minute 2 | **0** | Six hollow-square towers, one charge type, one objective, about one six-round session of content |
+| 8 | Variety: minute 10 differs from minute 2 | **1** (was 0) | 3 Dec: ten sites with four different silhouettes (chimney, water tower, twin spires, L corner). Still one charge type and one objective (#48 continues) |
 | 9 | No idle waiting | 1 | Non-planters watch the plan phase; the `Watched` share is tracked but unread |
 | 10 | One-sentence twist | 2 | "Plant charges with your crew and drop the tower on the target without flattening the café" ([../games/topple-crew.md](topple-crew.md)) |
 | 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |
@@ -68,10 +68,10 @@ Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deleti
 
 | | Total |
 |---|---|
-| Low (unscored = 0) | **21** |
-| High (unscored = 2) | **25** |
+| Low (unscored = 0) | **22** (was 21 before #48's silhouettes) |
+| High (unscored = 2) | **26** |
 
-By group (low): First minute 6 of 8, Core loop 6 of 12, Feel and polish 4 of 10 (12 and 14 unscored), Differentiation 5 of 10.
+By group (low): First minute 6 of 8, Core loop 7 of 12, Feel and polish 4 of 10 (12 and 14 unscored), Differentiation 5 of 10.
 
 ## Stage 3: What has been done, and what is left
 

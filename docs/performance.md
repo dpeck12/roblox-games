@@ -78,6 +78,24 @@ With P1 on the final layouts the guide gives at least one star about 80% of the 
 
 **Re-run:** the harness was a client script that, per round, picks blocks as `Guide.pickBases` does, plants, detonates and reads `ResultOnTarget`. It needs `chargesPerSite` left at 3.
 
+## Ten sites (#48, 3 Dec 2026)
+
+Four new silhouettes joined the six: **Chimney** (2 x 2 column, 22 layers, 88 blocks), **Water Tower** (column plus tank, 104), **Twin Spires** (two spires joined by a deck, 188) and **Corner** (L-shaped footprint, 16 layers, 240). Replayed in Studio Play with the guide plan (`Guide.pickBases`, 3 charges), one player, 3 rounds per site; 0 script errors. Share on target, stars, collapse length (the Collapse phase as the client sees it):
+
+| Site | Share on target (%) | Stars | Cafe | Longest collapse |
+|---|---|---|---|---|
+| Chimney | 45, 45, 45 | 3, 3, 3 | safe | 4.0 s |
+| Water Tower | 41, 64, 50 | 3, 3, 3 | safe | 5.1 s |
+| Twin Spires | 44, 20, 40 | 3, 0, 3 | safe | **10.5 s (the cap, once)** |
+| Corner | 45, 41, 46 | 3, 3, 3 | safe | 6.1 s |
+| Far | 38, 41, 35 | 0, 2, 0 | safe | 4.9 s |
+| Classic, Tall, Wide, Protected, Skyline | 40 to 71 | 2 each | safe | 4.5 to 5.6 s |
+
+- **Why the 3 stars:** a slim column has only two or four blocks on its target-facing base, so the guide plants fewer than three charges and the spare-charge star applies. Chimney and Water Tower are the easy openers.
+- **Twin Spires first failed twice.** With the long axis along x it swung sideways (mean landing x of -23, towards the cafe) and reached 9 to 26% in six rounds, hitting the cafe 3 times. With the long axis along z (towards the target) and 22 layers it reaches 20 to 44%. Corner at 14 layers and a 14 radius gave 28, 38 and 51%; 16 layers and radius 16 gave 41 to 46%.
+- **One 10.5 s collapse on Twin Spires** is the known tail (rocking big chunk, #24, #36), and Skyline hit 10.5 s once in an earlier cycle. Not new, but Twin Spires is the likeliest to repeat it. `CollapseTimed` will say.
+- **Far is the weakest** (0 stars in 2 of 3), as before; 3 rounds is a small sample.
+
 ## Not measured
 
 - Frame rate and memory on a real low-end phone (Roblox's built-in MicroProfiler and the performance stats on a device). `needs-human`, tracked as an issue.
