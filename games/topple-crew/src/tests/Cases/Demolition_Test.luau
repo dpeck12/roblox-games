@@ -150,6 +150,22 @@ return function(t)
 		end)
 	end)
 
+	-- A daily modifier gives the site its own charge count (site.chargesMax); the spare star follows it.
+	t.test("the spare-charge star follows the site's own charge count", function()
+		withSite(10, 0, 2, function(site)
+			site.chargesMax = 2
+			local r = Demolition.score(site)
+			expect.equal(r.spare, 0)
+			expect.equal(r.stars, 2)
+		end)
+		withSite(10, 0, 2, function(site)
+			site.chargesMax = 4
+			local r = Demolition.score(site)
+			expect.equal(r.spare, 2)
+			expect.equal(r.stars, 3)
+		end)
+	end)
+
 	-- A block exactly on the zone's edge is inside it.
 	t.test("a block on the radius counts as in the zone", function()
 		withSite(1, 0, 1, function(site)

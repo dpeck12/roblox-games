@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Modifier = require(ReplicatedStorage.Shared.Modifier)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local ScenePlan = require(script.Parent.ScenePlan)
 
@@ -75,6 +76,7 @@ end
 local SITES = {
 	{
 		name = "Classic",
+		modifiers = { light = true, tight = true },
 		towerSide = 4, -- blocks along each side (hollow square)
 		towerLayers = 16,
 		targetCentre = Vector3.new(0, 0, 32),
@@ -82,6 +84,7 @@ local SITES = {
 	},
 	{
 		name = "Chimney",
+		modifiers = { light = true },
 		towerSide = 2, -- a solid 2 x 2 column: slim and easy to tip
 		towerLayers = 22,
 		targetCentre = Vector3.new(0, 0, 34),
@@ -96,6 +99,7 @@ local SITES = {
 	},
 	{
 		name = "Water Tower",
+		modifiers = { light = true, tight = true },
 		shape = "tank",
 		columnLayers = 10,
 		tankLayers = 4,
@@ -104,6 +108,7 @@ local SITES = {
 	},
 	{
 		name = "Wide",
+		modifiers = { tight = true },
 		towerSide = 6, -- 20 blocks a layer: wide, but still tall enough to tip (13 layers = 260 blocks)
 		towerLayers = 13, -- was 8 (18 wide by 24 tall): too squat to tip, it collapsed in place and scored 0% under every plan (#44)
 		targetCentre = Vector3.new(0, 0, 34),
@@ -111,6 +116,7 @@ local SITES = {
 	},
 	{
 		name = "Twin Spires",
+		modifiers = { light = true },
 		shape = "twin",
 		towerLayers = 22, -- was 18: two 2-deep spires only reached 9 to 26% on target and hit the cafe twice in three rounds
 		deckLayers = 2,
@@ -126,6 +132,7 @@ local SITES = {
 	},
 	{
 		name = "Corner",
+		modifiers = { light = true },
 		shape = "corner",
 		towerLayers = 16, -- was 14, radius 14: 28, 38 and 51% in three rounds
 		targetCentre = Vector3.new(0, 0, 32),
@@ -141,6 +148,7 @@ local SITES = {
 	},
 	{
 		name = "Skyline",
+		modifiers = { light = true, tight = true },
 		towerSide = 4,
 		towerLayers = 20,
 		targetCentre = Vector3.new(0, 0, 38),
@@ -520,6 +528,17 @@ function Site.buildWorld()
 	spawn.Parent = Workspace
 end
 
+-- True when a daily modifier (by key) may apply on this site. The guide plan replayed each modifier on every site
+-- (docs/performance.md); a modifier is allowed only where it kept the 2-star contract reachable.
+function Site.allows(name, modifierKey)
+	for _, layout in SITES do
+		if layout.name == name then
+			return layout.modifiers ~= nil and layout.modifiers[modifierKey] == true
+		end
+	end
+	return false
+end
+
 -- Number of distinct sites. Round rotates through them.
 function Site.count()
 	return #SITES
@@ -531,7 +550,9 @@ function Site.nameAt(index)
 end
 
 -- Removes the previous site and builds a fresh one of the given index (1-based).
-function Site.build(previous, index)
+-- `modifier` (shared/Modifier) scales the target zone; it defaults to none.
+function Site.build(previous, index, modifier)
+	modifier = modifier or Modifier.none
 	local layout = SITES[(index - 1) % #SITES + 1]
 	if previous then
 		previous.folder:Destroy()
@@ -550,7 +571,7 @@ function Site.build(previous, index)
 		welds = {}, -- [block] = { WeldConstraint }
 		centres = { tower = Vector3.zero, cafe = cafeCentre }, -- [role] = ground centre of that building
 		charges = {}, -- { { block, position, marker } }
-		target = { centre = layout.targetCentre, radius = layout.targetRadius },
+		target = { centre = layout.targetCentre, radius = Modifier.radius(modifier, layout.targetRadius) },
 		name = layout.name,
 	}
 
@@ -611,8 +632,8 @@ function Site.build(previous, index)
 		part.Parent = folder
 		return part
 	end
-	disc("TargetZone", layout.targetRadius, 0.05, Theme.colour.targetEdge)
-	disc("TargetFill", layout.targetRadius - TARGET_RIM, 0.07, Theme.colour.target)
+	disc("TargetZone", site.target.radius, 0.05, Theme.colour.targetEdge)
+	disc("TargetFill", site.target.radius - TARGET_RIM, 0.07, Theme.colour.target)
 
 	folder.Parent = Workspace
 

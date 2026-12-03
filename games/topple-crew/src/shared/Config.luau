@@ -39,6 +39,7 @@ Config.ATTR = table.freeze({
 	CafeSafe = "ResultCafeSafe",
 	Spare = "ResultSpare",
 	DailySite = "DailySite", -- name of today's contract site
+	Modifier = "Modifier", -- name of this round's daily modifier ("" when the round has none; see shared/Modifier)
 	ContractStars = "ContractStars", -- stars needed for the daily contract (tunable, see server/Tuning)
 	StarShare = "StarShare", -- share of the tower that must land on target for a star (tunable)
 })

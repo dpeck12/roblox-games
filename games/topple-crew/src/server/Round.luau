@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Analytics = require(script.Parent.Analytics)
 local Contract = require(script.Parent.Contract)
 local Demolition = require(script.Parent.Demolition)
+local Modifier = require(ReplicatedStorage.Shared.Modifier)
 local Progress = require(script.Parent.Progress)
 local RateLimit = require(script.Parent.RateLimit)
 local Site = require(script.Parent.Site)
@@ -126,11 +127,27 @@ function Round.start()
 		roundNumber += 1
 		-- New tuning values apply from here, so a round never changes rules halfway through.
 		Tuning.refresh()
-		set(ATTR.ChargesMax, Tuning.get("CHARGES_PER_SITE"))
 		set(ATTR.ContractStars, Tuning.get("CONTRACT_STARS"))
 		set(ATTR.StarShare, Tuning.get("TARGET_SHARE_FOR_STAR"))
-		site = Site.build(site, roundNumber + siteOffset)
-		local dailyName = Site.nameAt(Progress.featuredIndex(Progress.dayNumber(os.time()), Site.count()))
+		-- The daily modifier applies only on today's site (same for everyone, from the UTC day).
+		local day = Progress.dayNumber(os.time())
+		local dailyName = Site.nameAt(Progress.featuredIndex(day, Site.count()))
+		local modifier = Modifier.none
+		if Site.nameAt(roundNumber + siteOffset) == dailyName and Site.allows(dailyName, Modifier.forDay(day).key) then
+			modifier = Modifier.forDay(day)
+		end
+		-- Test seam for replays: a server-set ForceModifier attribute (a modifier key) applies it on every site.
+		-- Clients cannot set attributes on ReplicatedStorage for the server to read.
+		local forcedKey = ReplicatedStorage:GetAttribute("ForceModifier")
+		for _, candidate in Modifier.list do
+			if candidate.key == forcedKey then
+				modifier = candidate
+			end
+		end
+		site = Site.build(site, roundNumber + siteOffset, modifier)
+		site.chargesMax = Modifier.charges(modifier, Tuning.get("CHARGES_PER_SITE"))
+		set(ATTR.ChargesMax, site.chargesMax)
+		set(ATTR.Modifier, modifier.name)
 		set(ATTR.DailySite, dailyName)
 		contract.beginRound(os.time(), dailyName)
 		detonateRequested = false

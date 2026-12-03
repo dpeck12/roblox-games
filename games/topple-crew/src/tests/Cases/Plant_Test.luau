@@ -31,6 +31,14 @@ return function(t)
 		end)
 	end)
 
+	t.test("a site's own charge count caps planting (daily modifier)", function()
+		withSite(function(site, block)
+			site.chargesMax = 0
+			expect.falsy(Demolition.toggleCharge(site, block, block.Position + Vector3.new(2, 0, 0)))
+			expect.equal(#site.charges, 0)
+		end)
+	end)
+
 	t.test("a position far from the block is rejected", function()
 		withSite(function(site, block)
 			expect.falsy(Demolition.toggleCharge(site, block, block.Position + Vector3.new(500, 0, 0)))

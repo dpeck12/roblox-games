@@ -59,7 +59,12 @@ local function contractLine()
 	if done then
 		return `Daily contract done{streakText}`
 	end
-	return `Daily: {contractStars()} stars on {site}{streakText}` -- short, so it fits a phone held upright
+	-- A round with a daily modifier names it in place of "Daily" ("Light Touch: 2 stars on Skyline").
+	local label = get(ATTR.Modifier)
+	if not label or label == "" then
+		label = "Daily"
+	end
+	return `{label}: {contractStars()} stars on {site}{streakText}` -- short, so it fits a phone held upright
 end
 
 -- The small line at the bottom of the results card.
@@ -232,6 +237,7 @@ for _, attribute in { Config.PLAYER_ATTR.DailyStreak, Config.PLAYER_ATTR.DailyDo
 end
 player:GetAttributeChangedSignal(Config.PLAYER_ATTR.Rounds):Connect(render)
 ReplicatedStorage:GetAttributeChangedSignal(ATTR.DailySite):Connect(renderContract)
+ReplicatedStorage:GetAttributeChangedSignal(ATTR.Modifier):Connect(renderContract)
 render()
 
 -- The charge marker already on this block, if any. Markers sit on a block's

@@ -96,6 +96,25 @@ Four new silhouettes joined the six: **Chimney** (2 x 2 column, 22 layers, 88 bl
 - **One 10.5 s collapse on Twin Spires** is the known tail (rocking big chunk, #24, #36), and Skyline hit 10.5 s once in an earlier cycle. Not new, but Twin Spires is the likeliest to repeat it. `CollapseTimed` will say.
 - **Far is the weakest** (0 stars in 2 of 3), as before; 3 rounds is a small sample.
 
+## Daily modifiers (#48, 3 Dec 2026)
+
+Each modifier was forced onto every site (`ForceModifier`) and replayed with the guide plan using **every** charge (so no spare star; worst case for the contract), 2 to 3 rounds per site, 0 errors. Share on target in %, then stars:
+
+| Site | Light Touch (2 charges, zone x 1.3) | Tight Zone (4 charges, zone x 0.8) |
+|---|---|---|
+| Classic | 86, 88, 78 (2, 2, 2) | 53, 53, 53 (2, 2, 2) |
+| Chimney | 60, 60, 58 (2, 2, 2) | 40, 35, 36 (3, 0, 0) |
+| Tall | 21, 57, 59 (0, 2, 2) | 34, 25, 32 (0, 0, 0) |
+| Water Tower | 87, 75, 75 (2, 2, 2) | 40, 50, 40 (3, 3, 3) |
+| Wide | 0, 0, 0 (0, 0, 0) | 40, 50, 48 (2, 2, 2) |
+| Twin Spires | 42, 48, 47 (2, 2, 2) | 23, 36, 38 (0, 0, 0) |
+| Far | 19, 30, 23 (0, 0, 0) | 45, 35, 32 (2, 0, 0) |
+| Corner | 69, 74, 78 (2, 2, 2) | 40, 35 (3, 0) |
+| Protected | 0, 0 (0, 0) | 41, 38 (2, 0) |
+| Skyline | 66, 72 (2, 2) | 40, 41 (2, 2) |
+
+Allowed (every sampled round reached 2 stars): Light Touch on Classic, Chimney, Water Tower, Twin Spires, Corner and Skyline; Tight Zone on Classic, Wide, Skyline and Water Tower. Wide and Protected cannot be toppled with two charges by this plan (0%); Far, Tall and Protected are marginal. A smarter human plan may do better, but a daily that might be impossible is worse than a plain one. Longest collapse 7.8 s (Twin Spires, Light Touch); none at the cap.
+
 ## Not measured
 
 - Frame rate and memory on a real low-end phone (Roblox's built-in MicroProfiler and the performance stats on a device). `needs-human`, tracked as an issue.

@@ -52,7 +52,7 @@ Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deleti
 | 5 | One-more-round pull | 1 | Next site starts automatically. No data on restarts |
 | 6 | Visible progress across sessions | 1 | Streak and best stars only. No levels, unlocks or collection |
 | 7 | Difficulty ramp and a dial | 1 | Six ordered sites and seven live tuning keys (unpublished). Skyline is still noisy (about 30% share) |
-| 8 | Variety: minute 10 differs from minute 2 | **1** (was 0) | 3 Dec: ten sites with four different silhouettes (chimney, water tower, twin spires, L corner). Still one charge type and one objective (#48 continues) |
+| 8 | Variety: minute 10 differs from minute 2 | **1** (was 0) | 3 Dec: ten sites with four different silhouettes (chimney, water tower, twin spires, L corner), and a daily modifier on today's site (Light Touch, Tight Zone). Still one charge type and one star rule. Not 2 until players show minute 10 feels different |
 | 9 | No idle waiting | 1 | Non-planters watch the plan phase; the `Watched` share is tracked but unread |
 | 10 | One-sentence twist | 2 | "Plant charges with your crew and drop the tower on the target without flattening the café" ([../games/topple-crew.md](topple-crew.md)) |
 | 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |

@@ -86,7 +86,7 @@ function Demolition.toggleCharge(site, block, position)
 		end
 	end
 
-	if #site.charges >= Tuning.get("CHARGES_PER_SITE") then
+	if #site.charges >= (site.chargesMax or Tuning.get("CHARGES_PER_SITE")) then
 		return false
 	end
 
@@ -333,7 +333,7 @@ function Demolition.score(site)
 		end
 	end
 
-	local spare = Tuning.get("CHARGES_PER_SITE") - #site.charges
+	local spare = (site.chargesMax or Tuning.get("CHARGES_PER_SITE")) - #site.charges
 
 	local stars = 0
 	if onTarget >= Tuning.get("TARGET_SHARE_FOR_STAR") then

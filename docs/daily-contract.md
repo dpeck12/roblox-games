@@ -8,12 +8,28 @@ Roblox ranks games partly on **play days per user** across day 1, days 2 to 7 an
 
 ## The daily contract
 
-- Each **UTC day** one site is "today's site". Everyone, on every server, gets the same one: `day number % 6 + 1`, where the day number is days since 1 Jan 1970. On 26 Nov 2026 (day 20783) that is Skyline.
+- Each **UTC day** one site is "today's site". Everyone, on every server, gets the same one: `day number % 10 + 1` (ten sites since 3 Dec 2026, six before), where the day number is days since 1 Jan 1970.
 - The **first round of every server is today's site**, then the usual rotation continues, so a player always meets it quickly.
 - A player **completes the contract** by planting in a round on today's site that ends with **2 or more stars** (`Config.CONTRACT_STARS`). Watching someone else's drop does not count.
 - Completing it on consecutive days builds a **streak**. Missing a whole day ends it. The streak shows as soon as it is alive (done today or yesterday), so a player who last finished yesterday sees "1-day streak" and can extend it.
 - Doing it twice in a day counts once.
 - Progress is saved per player (streak, last day done, best stars per site, rounds played) through `PlayerData`. If loading fails (a DataStore outage, or Studio without API access) the player plays with defaults and nothing is saved, so an outage cannot overwrite real progress with a blank save.
+
+### Daily modifier (#48, 3 Dec 2026)
+
+On today's site the round carries a **modifier**, picked from the UTC day (`shared/Modifier.luau`, `day % 3`), so the daily is a twist and not only the same site:
+
+| Day type | Charges | Target zone | HUD line |
+|---|---|---|---|
+| Plain (every third day) | as tuned (3) | as built | `Daily: 2 stars on Skyline` |
+| **Light Touch** | one fewer (2) | radius x 1.3 | `Light Touch: 2 stars on Skyline` |
+| **Tight Zone** | one more (4) | radius x 0.8 | `Tight Zone: 2 stars on Skyline` |
+
+- Each is a trade, so it is never only harder. The charge dots and the target ring change size on screen, which says what it means; the contract still needs 2 stars.
+- It applies only to rounds on today's site, only on sites where it is allowed (`Site.allows`, below), and shows as the contract line's label (attribute `Modifier` on ReplicatedStorage, empty on other rounds).
+- The charge count lives on the site (`site.chargesMax`), so the spare-charge star follows it (`Demolition.score` and `toggleCharge`).
+- **Where each is allowed** comes from replays of all ten sites with the guide's plan using every charge (3 rounds a site, one player, Studio, [performance.md](performance.md)): Light Touch on Classic, Chimney, Water Tower, Twin Spires, Corner and Skyline (all rounds 2 stars); Tight Zone on Classic, Wide, Skyline and Water Tower. On other sites the day is plain. The bot is not a good player and samples are small, so read "allowed" as "reachable with a plain plan", not as a guarantee.
+- **Replay seam:** setting the attribute `ForceModifier` (a modifier key) on ReplicatedStorage in Edit mode applies it to every site's round (clear it afterwards).
 
 ### What the player sees
 
@@ -29,7 +45,8 @@ Roblox ranks games partly on **play days per user** across day 1, days 2 to 7 an
 |---|---|
 | `server/Progress.luau` | Pure rules: day number, featured site, streak, best stars. No services |
 | `server/Contract.luau` | Applies the rules to real players: saved data, who gets credit, publishes `DailyStreak` and `DailyDone` as Player attributes. Takes players, analytics and store as arguments so tests pass fakes |
-| `server/Round.luau` | Starts round one on today's site; calls the contract at the start and end of every round; sets `DailySite` on ReplicatedStorage |
+| `shared/Modifier.luau` | Pure data and rules for the daily modifiers (`Modifier_Test`) |
+| `server/Round.luau` | Picks the modifier for today's site, starts round one on today's site; calls the contract at the start and end of every round; sets `DailySite` on ReplicatedStorage |
 | `client/init.client.luau`, `client/Ui.luau` | The contract line and the results footer |
 
 `Contract.openStore` is the one place that knows how progress is saved. When saving moves to another package (#17) only that function changes.

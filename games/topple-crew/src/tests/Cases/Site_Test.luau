@@ -33,6 +33,52 @@ return function(t)
 		end
 	end)
 
+	-- A daily modifier scales the zone: the scoring radius and both rings follow it, and every site's whole zone
+	-- stays inside the camera's span (Config.SITE_SPAN) at the biggest scale.
+	t.test("a modifier scales the target zone, scoring radius and rings together", function()
+		local Modifier = require(game:GetService("ReplicatedStorage").Shared.Modifier)
+		for _, modifier in Modifier.list do
+			for i = 1, Site.count() do
+				local plain = build(i)
+				local site = Site.build(nil, i, modifier)
+				site.folder.Parent = ServerStorage
+				local ok, err = pcall(function()
+					expect.near(site.target.radius, plain.target.radius * modifier.targetScale, 1e-6)
+					expect.near(site.folder.TargetZone.Size.Y, site.target.radius * 2, 1e-3)
+					expect.truthy(site.folder.TargetFill.Size.Y < site.folder.TargetZone.Size.Y)
+					local far = Vector3.new(site.target.centre.X, 0, site.target.centre.Z).Magnitude
+						+ site.target.radius
+					expect.truthy(far <= Config.SITE_SPAN, `{site.name} with {modifier.key} reaches {far}`)
+				end)
+				plain.folder:Destroy()
+				site.folder:Destroy()
+				if not ok then
+					error(err, 0)
+				end
+			end
+		end
+	end)
+
+	-- Modifiers apply only where the replays showed the contract stays reachable; every real modifier is allowed on
+	-- several sites, and an unknown site or key is never allowed.
+	t.test("each modifier is allowed on at least three sites, and unknown names are refused", function()
+		local Modifier = require(game:GetService("ReplicatedStorage").Shared.Modifier)
+		for _, modifier in Modifier.list do
+			if modifier.key ~= "none" then
+				local sites = 0
+				for i = 1, Site.count() do
+					if Site.allows(Site.nameAt(i), modifier.key) then
+						sites += 1
+					end
+				end
+				expect.truthy(sites >= 3, `{modifier.key} is allowed on {sites} sites`)
+			end
+		end
+		expect.falsy(Site.allows("No Such Site", "light"))
+		expect.falsy(Site.allows("Classic", "bogus"))
+		expect.falsy(Site.allows("Wide", "light"))
+	end)
+
 	-- After the last site the rotation starts again.
 	t.test("the rotation wraps", function()
 		local first, wrapped = build(1), build(Site.count() + 1)
