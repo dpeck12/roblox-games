@@ -1,6 +1,6 @@
 # Live publish checklist
 
-Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35), and whoever publishes later. Prepared 3 Dec 2026. Nothing here has been published.
+Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35), and whoever publishes later. Prepared 3 Dec 2026. **Published by Dan the same evening: live version is now 66** (see "Result" at the end).
 
 ## What is live now, and what would go live
 
@@ -60,3 +60,12 @@ Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35
 - **First day:** Error Report (new errors), Performance (crashes, out-of-memory exits; charts need 100 daily players).
 - **First week:** funnel steps (where joiners stop), `RoundScored` by site, `Watched` share, daily contract completion and streak spread, `CollapseTimed` capped share. One change at a time.
 - **Day-1 return** only once a pooled cohort is around 400 players; before that read counts, not rates.
+
+## Result (3 Dec 2026, after Dan published)
+
+- **Version:** the live published version is **66** (3 Dec, 6:58 PM). Version 7 (25 Nov, 9:48 AM) is the rollback target.
+- **The live game runs the new build** (checked in Chrome, `play.roblox.com/games/start?placeId=72333323853992`): ten-site build, chunky HUD, tower framed under the HUD, music button beside DETONATE, DETONATE present, and, because this live profile was new, the **first-round guide with its orange bobbing arrows** over the base blocks (the arrows are clearly readable).
+- **A full round ran live** and showed the results card.
+- **Saves work live:** after leaving, the live data store holds `ToppleCrew_v1_Profiles`, 1 key, 307 B. The deletion template points at that store name.
+- **Error Report (Creator Hub, Analytics, Error report):** one entry, **14 server warnings**, "ConfigService: Config value not found for key", first seen 7:26 PM. It is the seven tuning keys not existing in Creator Hub yet (7 keys x 2 refreshes); the game uses the defaults, so nothing is wrong, but it fills the Error Report with noise. Fix: publish the seven keys at their defaults (Creator Hub, Configs; docs/tuning.md), or add an Ignore rule for that message. Decision pending.
+- **Not yet checked live:** Performance page (needs 100 daily players for charts), the collapse and a 3-star result on the live game, a phone.
