@@ -32,7 +32,7 @@ Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35
 - **Guide arrows** (the first-round pointer) have not been seen on a real screen. A new account shows them.
 - **Audience stays 16+** (#8).
 - **Collapse and a 3-star result** were not captured with the new camera; seen working in Studio only.
-- **Config keys:** not needed. Every tuning value has a default in `Config.luau` and nothing has to exist in Creator Hub for the game to run (docs/tuning.md). Skip them for this publish: one change at a time. Add them later when there is data to tune from.
+- **Config keys:** not needed for the game to run (every value has a default in `Config.luau`), but the live Error Report filled with "not found" warnings, so the seven keys were published at their defaults on 3 Dec (see Result).
 
 ## Before you publish (done, 3 Dec 2026)
 
@@ -67,5 +67,5 @@ Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35
 - **The live game runs the new build** (checked in Chrome, `play.roblox.com/games/start?placeId=72333323853992`): ten-site build, chunky HUD, tower framed under the HUD, music button beside DETONATE, DETONATE present, and, because this live profile was new, the **first-round guide with its orange bobbing arrows** over the base blocks (the arrows are clearly readable).
 - **A full round ran live** and showed the results card.
 - **Saves work live:** after leaving, the live data store holds `ToppleCrew_v1_Profiles`, 1 key, 307 B. The deletion template points at that store name.
-- **Error Report (Creator Hub, Analytics, Error report):** one entry, **14 server warnings**, "ConfigService: Config value not found for key", first seen 7:26 PM. It is the seven tuning keys not existing in Creator Hub yet (7 keys x 2 refreshes); the game uses the defaults, so nothing is wrong, but it fills the Error Report with noise. Fix: publish the seven keys at their defaults (Creator Hub, Configs; docs/tuning.md), or add an Ignore rule for that message. Decision pending.
+- **Error Report (Creator Hub, Analytics, Error report):** one entry, **14 server warnings**, "ConfigService: Config value not found for key", first seen 7:26 PM. It is the seven tuning keys not existing in Creator Hub yet (7 keys x 2 refreshes); the game uses the defaults, so nothing is wrong, but it fills the Error Report with noise. Fix chosen by Dan: publish the seven keys at their defaults. **Done 3 Dec, 11:29 PM:** all seven are in Creator Hub, Configs, Active configs, with the default values from docs/tuning.md. Still to check: the Error Report shows no new "Config value not found" warnings after the next server starts.
 - **Not yet checked live:** Performance page (needs 100 daily players for charts), the collapse and a 3-star result on the live game, a phone.
