@@ -546,10 +546,14 @@ function Ui.mount(onDetonate, parent, onInvite, onMute)
 		if state == "hidden" then
 			fade(detonate, false)
 		else
-			detonate.Visible = true
+			-- Show it with a fade-in, not by setting the properties: a fade-OUT from the end of the last round is usually
+			-- still running when the new round starts (the HUD re-renders as the charge count resets, a few milliseconds
+			-- before the phase changes), and a plain assignment does not stop it. It finished and hid the button, so from
+			-- round 2 DETONATE was missing until a charge was planted (found in the browser, 3 Dec 2026). A new tween on
+			-- the same property cancels the old one.
+			fade(detonate, true)
 			-- Ready: glossy orange, dark label. Disabled: dark slate with a white label and a dark lip, which looks
 			-- like a button waiting for you, not a dead grey disc. Never a faded orange: that put the label at 1.6:1.
-			detonate.GroupTransparency = 0
 			shine.Visible = detonateEnabled
 			button.TextColor3 = if detonateEnabled then C.onPrimary else C.onPanel
 			TweenService

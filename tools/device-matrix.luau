@@ -98,6 +98,25 @@ local STATES = {
 		end,
 	},
 	{
+		-- The round-2 bug: the previous round's fade-out of DETONATE was still running when the new round showed it, and
+		-- finished by hiding it. Hide, then show straight away, and the button must be there after the fade settles.
+		name = "detonate-after-hide",
+		settle = 0.6,
+		apply = function(ui)
+			ui.setCharges(0, 3)
+			ui.setStatus("Tap the tower to plant")
+			ui.setDetonate("hidden")
+			ui.setDetonate("disabled")
+		end,
+		check = function(ui)
+			local detonate = ui.gui:FindFirstChild("Detonate")
+			if not detonate or not detonate.Visible or detonate.GroupTransparency > 0.05 then
+				return "DETONATE is hidden after hide-then-show"
+			end
+			return nil
+		end,
+	},
+	{
 		name = "result-invite",
 		settle = 1.0,
 		apply = function(ui)
@@ -194,6 +213,12 @@ for _, deviceName in DEVICES do
 			state.apply(ui)
 			task.wait(state.settle or 0.45)
 			local issues = UiAudit.run(ui.gui)
+			if state.check then
+				local problem = state.check(ui)
+				if problem then
+					table.insert(issues, { rule = "state", path = "Hud.Detonate", detail = problem })
+				end
+			end
 			checked += 1
 			local label = string.format(
 				"%-22s %-9s %4dx%-4d %-15s",
