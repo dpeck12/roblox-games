@@ -13,9 +13,11 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Framing = require(ReplicatedStorage.Kit.Framing)
+local FxPlan = require(ReplicatedStorage.Shared.FxPlan)
 local Guide = require(ReplicatedStorage.Shared.Guide)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Effects = require(script.Effects)
+local Haptics = require(script.Haptics)
 local Sfx = require(script.Sfx)
 local Ui = require(script.Ui)
 
@@ -137,6 +139,7 @@ local function showGuideBlocks(count)
 end
 
 local resultShown = false -- the results card is up for this round's score
+local countdownTotal = 0 -- how many counts this countdown has (the first number it showed)
 local lastTick = 0 -- the countdown number whose tick last played, so each number ticks once
 local render
 
@@ -146,6 +149,7 @@ ui = Ui.mount(
 		-- Respond at once; the server's countdown follows a moment later on a slow
 		-- connection. render() puts the real state back if nothing changes.
 		Sfx.press()
+		Haptics.press()
 		ui.setDetonate("disabled")
 		ui.setStatus("Here we go…")
 		task.delay(2, function()
@@ -194,6 +198,15 @@ function render()
 		lastTick = countdown
 		if phase == PHASE.Plan and countdown > 0 then
 			Sfx.tick(countdown)
+			Haptics.tick()
+			-- The countdown builds (feel rule 11): the first count seen is the length of the countdown.
+			countdownTotal = math.max(countdownTotal, countdown)
+			local count = countdownTotal - countdown + 1
+			Effects.anticipate(count, countdownTotal)
+			Sfx.rumble(FxPlan.anticipation(count, countdownTotal).rumbleVolume)
+		else
+			countdownTotal = 0
+			Effects.endAnticipation()
 		end
 	end
 	if phase == PHASE.Plan and countdown > 0 then
@@ -223,7 +236,14 @@ function render()
 			onTarget = get(ATTR.OnTarget) or 0,
 			cafeSafe = get(ATTR.CafeSafe) == true,
 			spare = get(ATTR.Spare) or 0,
-		}, Sfx.star)
+		}, function(index)
+			Sfx.star(index)
+			Haptics.star()
+			if index == 3 then
+				ui.confetti(3)
+				Sfx.fanfare()
+			end
+		end)
 		ui.setInviteAvailable(inviteAllowed)
 	end
 	renderContract()
@@ -266,12 +286,14 @@ local function showTapFeedback(block, position)
 	if existing then
 		Effects.pendingRemove(existing)
 		Sfx.remove()
+		Haptics.remove()
 	elseif (get(ATTR.ChargesPlanted) or 0) >= (get(ATTR.ChargesMax) or 0) then
 		ui.setStatus("All charges used")
 		task.delay(1.8, render)
 	else
 		Effects.pendingPlant(position)
 		Sfx.plant()
+		Haptics.plant()
 	end
 end
 
@@ -317,6 +339,7 @@ end)
 blast.OnClientEvent:Connect(function(positions)
 	Effects.blast(positions)
 	Sfx.blast(#positions)
+	Haptics.blast(#positions)
 end)
 
 -- Start each life zoomed out far enough to see the whole site. Forcing the

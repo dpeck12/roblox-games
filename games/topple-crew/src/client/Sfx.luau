@@ -88,6 +88,18 @@ function Sfx.blast(charges)
 	task.delay(0.35, play, "debris")
 end
 
+-- The low rumble under the countdown, louder each count (volume from FxPlan.anticipation).
+function Sfx.rumble(volume)
+	play("rumble", volume)
+end
+
+-- The extra chimes of a perfect round, after the third star's own chime.
+function Sfx.fanfare()
+	for _, chime in SfxPlan.fanfare do
+		task.delay(chime.delay, play, "star", nil, chime.speed)
+	end
+end
+
 -- Star number `index` of the results card.
 function Sfx.star(index)
 	play("star", nil, SfxPlan.starSpeed(index))

@@ -56,4 +56,47 @@ function FxPlan.puffAllowed(puffsSoFar, secondsSinceLast)
 	return puffsSoFar < FxPlan.MAX_PUFFS and secondsSinceLast >= FxPlan.PUFF_GAP
 end
 
+-- Anticipation (feel rule 11): the countdown builds. `step` is 1 for the first count and `steps` for the last
+-- (the number of counts, normally 3). Everything rises with progress and stays below the blast itself, so the
+-- blast is still the biggest moment: the rumble shake peaks at under a third of a one-charge blast's.
+function FxPlan.anticipation(step, steps)
+	local total = math.max(steps, 1)
+	local progress = math.clamp(step / total, 0, 1)
+	return {
+		progress = progress,
+		markerScale = 1 + 0.5 * progress, -- charge markers swell
+		markerWhite = 0.5 * progress, -- and burn towards white (0 is the normal orange)
+		rumbleStuds = 0.05 + 0.12 * progress, -- constant low shake
+		rumbleVolume = 0.25 + 0.4 * progress, -- of the plan's rumble sound
+	}
+end
+
+-- Confetti for a perfect round (feel rule 12): pieces on a 3-star result, none otherwise. Capped, because every
+-- piece is a GUI frame the phone has to tween.
+FxPlan.CONFETTI_PIECES = 30
+
+function FxPlan.confettiPieces(stars)
+	return if stars >= 3 then FxPlan.CONFETTI_PIECES else 0
+end
+
+-- Haptics (feel rule 13): motor, intensity 0 to 1, seconds. Intensity is scaled again by the player's own haptic
+-- setting, so these are the most the game asks for. Taps are light and brief, the blast is the strongest.
+FxPlan.haptics = table.freeze({
+	plant = table.freeze({ motor = "Small", strength = 0.3, seconds = 0.04 }),
+	remove = table.freeze({ motor = "Small", strength = 0.2, seconds = 0.03 }),
+	press = table.freeze({ motor = "Large", strength = 0.5, seconds = 0.08 }),
+	tick = table.freeze({ motor = "Small", strength = 0.35, seconds = 0.05 }),
+	star = table.freeze({ motor = "Small", strength = 0.4, seconds = 0.06 }),
+})
+
+-- The blast: stronger and longer with more charges, never more than full for 0.4 s.
+function FxPlan.blastHaptic(charges)
+	local c = count(charges)
+	return {
+		motor = "Large",
+		strength = math.clamp(0.5 + 0.15 * c, 0.5, 1),
+		seconds = math.clamp(0.15 + 0.05 * c, 0.2, 0.4),
+	}
+end
+
 return FxPlan

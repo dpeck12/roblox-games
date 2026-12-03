@@ -18,6 +18,7 @@ SfxPlan.sounds = table.freeze({
 	tick = table.freeze({ id = 15675059323, volume = 0.6, speed = 1 }), -- pitch set per count, see tickSpeed
 	blast = table.freeze({ id = 9119037874, volume = 1, speed = 0.9 }),
 	debris = table.freeze({ id = 9125869804, volume = 0.7, speed = 1 }),
+	rumble = table.freeze({ id = 9125869804, volume = 0.5, speed = 0.5 }), -- the debris sound slowed to a low rumble; volume set per count
 	star = table.freeze({ id = 9116394545, volume = 0.6, speed = 1 }), -- pitch set per star, see starSpeed
 })
 
@@ -44,6 +45,12 @@ end
 function SfxPlan.starDelay(index)
 	return 0.15 + index * 0.15
 end
+
+-- The chimes after the third star of a perfect round: higher again, a little apart, after the star chime itself.
+SfxPlan.fanfare = table.freeze({
+	table.freeze({ delay = 0.15, speed = 1.5 }),
+	table.freeze({ delay = 0.3, speed = 1.8 }),
+})
 
 -- The blast is louder with more charges: a third of the way up from one charge, full at three or more.
 function SfxPlan.blastVolume(charges)

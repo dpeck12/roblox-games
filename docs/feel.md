@@ -18,6 +18,10 @@ Feel is what the player notices without being able to say why: the click when a 
 | 8 | **A new player is guided, once**: outlined blocks, then a pulsing DETONATE, gone after the first scored round | `Guide`, `Ui.setDetonatePulse` | `Guide_Test`; the plan beat four others in a measured test (#44) |
 | 9 | **Ready and disabled look different, and both are readable** | `Theme.colour.disabled` | `Theme_Test` (10:1 label) |
 | 10 | **The effect never costs the round**: audio and effects are protected calls, and the server owns all physics | `Sfx.play`, `Demolition` | Play check |
+| 11 | **The countdown builds**: each count swells and whitens the charge markers, adds a low rumble sound and a small camera shake, all under a third of a blast's | `Effects.anticipate`, `Sfx.rumble`, `FxPlan.anticipation` | `FxPlan_Test`, `SfxPlan_Test`; Play check |
+| 12 | **A perfect round is celebrated**: on 3 stars, 30 confetti pieces fall (opaque, once, no flash) and two higher chimes follow the third star | `Ui.confetti`, `Sfx.fanfare`, `FxPlan.confettiPieces`, `SfxPlan.fanfare` | `FxPlan_Test`, `SfxPlan_Test`; the matrix skips the confetti layer (decoration) |
+| 13 | **Phones answer in the hand**: a short pulse on plant, remove, detonate, each tick and each star, and a blast pulse that grows with charges | `Haptics`, `FxPlan.haptics`, `FxPlan.blastHaptic` | `FxPlan_Test` (every pulse is short and in range). Cannot be felt in Studio |
+| 14 | **The crew looks like a crew**: every avatar is stripped of clothing and accessories and takes the palette (orange torso and legs, sand head and arms) | `server/Crew.luau` | `Crew_Test` |
 
 ## Adding something new
 
@@ -28,9 +32,7 @@ Feel is what the player notices without being able to say why: the click when a 
 
 ## Not yet there
 
-- **Anticipation before the blast.** The countdown ticks, but nothing builds: no rumble, no charge glow rising, no camera pull-back.
-- **A reward moment on a 3-star result.** Stars pop in one by one with rising chimes; there is no confetti or crew-wide moment (the design doc promised confetti).
-- **Haptics on phones** (`HapticService`).
-- **Music**, and any way to mute it.
-- **The avatar.** Players see the default Roblox character standing in the field, which does not match the soft toy-model look.
-- **A feel check on a real phone.** The simulator sends perfect clicks and does not play sound through a phone speaker.
+- **A camera pull-back during the countdown.** The countdown now swells the markers and rumbles; the camera does not move back.
+- **A crew-wide moment.** Confetti and a fanfare play for everyone who sees a 3-star result, but nothing names the crew.
+- **Music**, and any way to mute it (#50).
+- **A feel check on a real phone** (haptics included). Built 3 Dec 2026 and unit-tested only for the numbers; whether the rumble, the confetti and the pulses *feel* right needs a person, and haptics cannot run in Studio. The avatar restyle is also unseen by eye.

@@ -58,4 +58,26 @@ return function(t)
 		expect.near(SfxPlan.starDelay(1), 0.3, 1e-9)
 		expect.near(SfxPlan.starDelay(3), 0.6, 1e-9)
 	end)
+
+	-- Anticipation and the perfect-round fanfare (feel rules 11 and 12)
+	t.test(
+		"the countdown rumble has a sound, quieter than the blast and slower (lower) than the debris it reuses",
+		function()
+			local rumble = SfxPlan.sounds.rumble
+			expect.truthy(rumble)
+			expect.truthy(rumble.volume < SfxPlan.sounds.blast.volume)
+			expect.truthy(rumble.speed < SfxPlan.sounds.debris.speed)
+		end
+	)
+
+	t.test("the fanfare chimes rise above the third star and come in order", function()
+		expect.truthy(#SfxPlan.fanfare >= 1)
+		local speed, delay = SfxPlan.starSpeed(3), 0
+		for _, chime in SfxPlan.fanfare do
+			expect.truthy(chime.speed > speed, "each chime is higher than the last")
+			expect.truthy(chime.delay > delay and chime.delay <= 0.5, "in order, and soon")
+			speed, delay = chime.speed, chime.delay
+		end
+		expect.truthy(speed <= 2, "no chime above double speed")
+	end)
 end

@@ -12,6 +12,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FxPlan = require(ReplicatedStorage.Shared.FxPlan)
 local ResultText = require(ReplicatedStorage.Shared.ResultText)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 
@@ -538,6 +539,47 @@ function Ui.mount(onDetonate, parent, onInvite)
 				end
 			end)
 		end
+	end
+
+	-- Confetti for a perfect round (feel rule 12): FxPlan.confettiPieces(stars) small pieces fall from the top in the
+	-- palette's own colours. No flash: they are opaque and fall once. They are decoration, so the audit skips them.
+	local confettiColours = { C.star, C.primary, C.target, C.petal1, C.petal4 }
+	function api.confetti(starCount)
+		local pieces = FxPlan.confettiPieces(starCount)
+		if pieces == 0 then
+			return
+		end
+		local layer = new("Frame", {
+			Name = "Confetti",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Active = false,
+			ClipsDescendants = true,
+			ZIndex = 20,
+			Parent = gui,
+		})
+		layer:SetAttribute("AuditSkip", "all") -- decoration, falls off screen by design
+		for i = 1, pieces do
+			local fall = 1.6 + math.random() * 1.0
+			local piece = new("Frame", {
+				Name = "Piece",
+				Size = UDim2.fromOffset(8, 14),
+				Position = UDim2.fromScale(math.random(), -0.05),
+				Rotation = math.random(0, 359),
+				BackgroundColor3 = confettiColours[i % #confettiColours + 1],
+				BorderSizePixel = 0,
+				ZIndex = 20,
+				Parent = layer,
+			})
+			TweenService:Create(
+				piece,
+				TweenInfo.new(fall, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ Position = UDim2.fromScale(math.random(), 1.08), Rotation = piece.Rotation + math.random(-360, 360) }
+			):Play()
+		end
+		task.delay(3, function()
+			layer:Destroy()
+		end)
 	end
 
 	function api.hideResult()

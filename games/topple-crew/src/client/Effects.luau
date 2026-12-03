@@ -152,6 +152,61 @@ function Effects.pendingPlant(position)
 	Debris:AddItem(ghost, PENDING_SECONDS)
 end
 
+-- The countdown builds (feel rule 11, FxPlan.anticipation): the charge markers swell and burn towards white, and a low
+-- rumble shakes the camera a little more each count. endAnticipation stops it (the blast calls it, and so does the HUD
+-- when the countdown ends without one).
+local rumbleStuds = 0
+local rumbling = nil
+
+local function rumble()
+	if rumbling then
+		return
+	end
+	rumbling = RunService.RenderStepped:Connect(function()
+		local character = Players.LocalPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.CameraOffset = Vector3.new(
+				(math.random() - 0.5) * rumbleStuds,
+				(math.random() - 0.5) * rumbleStuds,
+				(math.random() - 0.5) * rumbleStuds
+			)
+		end
+	end)
+end
+
+function Effects.endAnticipation()
+	if rumbling then
+		rumbling:Disconnect()
+		rumbling = nil
+		local character = Players.LocalPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.CameraOffset = Vector3.zero
+		end
+	end
+	rumbleStuds = 0
+end
+
+-- `step` of `steps` counts so far (1 is the first count).
+function Effects.anticipate(step, steps)
+	local plan = FxPlan.anticipation(step, steps)
+	local site = Workspace:FindFirstChild("Site")
+	if site then
+		local info = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		for _, child in site:GetChildren() do
+			if child.Name == "Charge" then
+				TweenService:Create(child, info, {
+					Size = Vector3.one * MARKER_SIZE * plan.markerScale,
+					Color = Config.COLOURS.accent:Lerp(Color3.new(1, 1, 1), plan.markerWhite),
+				}):Play()
+			end
+		end
+	end
+	rumbleStuds = plan.rumbleStuds
+	rumble()
+end
+
 -- Dims a charge marker you tapped to remove. The server destroys it when it
 -- agrees; if it never does, the marker comes back after PENDING_SECONDS.
 function Effects.pendingRemove(marker)
@@ -192,6 +247,7 @@ end
 
 -- positions: one per charge. The look grows with the number of charges (FxPlan), inside the particle budget.
 function Effects.blast(positions)
+	Effects.endAnticipation()
 	local charges = #positions
 	for _, position in positions do
 		glow(position)
