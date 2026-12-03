@@ -4,7 +4,7 @@ Written for: whoever (or whichever agent) changes how Topple Crew looks and has 
 
 The numeric checks (unit tests, the [device matrix](display-testing.md), contrast pairs) say the game is **legal and readable**. This review says whether it **looks made**. A change to the look should pass both.
 
-**Status: run once on the world, 3 Dec 2026, scoring 6 of 12 (fail, needs 8).** Screenshots came from playing the private test place in Chrome (see step 2 below), at a 999 x 522 desktop window. Plan view, one charge planted, a 0-star result and the next round were captured; the countdown, mid-collapse and a 3-star result were **not** (each tool call takes 2 to 3 s, so the 3 s countdown and short collapse were missed). Re-run those three, and a phone portrait size, next time.
+**Status: run twice on the world, 3 Dec 2026: 6 of 12 (fail) before the fixes, 8 of 12 (pass, provisional) after.** Screenshots came from playing the private test place in Chrome (see step 2 below), at a 999 x 522 desktop window. Plan view, one charge planted, a 0-star result and the next round were captured; the countdown, mid-collapse and a 3-star result were **not** (each tool call takes 2 to 3 s, so the 3 s countdown and short collapse were missed). Re-run those three, and a phone portrait size, next time.
 
 ## How to run it
 
@@ -52,7 +52,18 @@ The numeric checks (unit tests, the [device matrix](display-testing.md), contras
 | 2 | Every state transition animates, every tap answers within 100 ms, disabled and ready are clearly different |
 | 3 | As 2, and the first 15 seconds are guided, the results card says why, and a win feels like one (see [feel.md](feel.md)) |
 
-## Scores from pictures (3 Dec 2026, test place, desktop window)
+## Scores after the fixes (3 Dec 2026, test place, same desktop window): 8 of 12, pass with no 0, provisional
+
+| Dimension | Score | Evidence |
+|---|---|---|
+| Hierarchy | **2** | The tower stands centre stage fully below the HUD with its top in view; the mint target ring is clear; DETONATE is the one bright control when ready. Not 3: no phone-portrait capture and no far-start check on a phone |
+| Depth | **2** | Unchanged: soft shadow, layered hills and haze |
+| Cohesion | **2** | Unchanged |
+| Polish | **2** | Framing fixed, music button clear of chat and DETONATE, DETONATE back in round 2, countdown markers swell and whiten across 3, 2, 1. Not 3: guide arrows unseen (the guide only shows on a first round, so a new account is needed), collapse and a 3-star result not captured with the new framing |
+
+**Still to capture** to make it firm: the collapse, a 3-star result with confetti, a phone-portrait size, and the guide arrows on a fresh account.
+
+## Scores before the fixes (3 Dec 2026, test place, desktop window)
 
 | Dimension | Score | Evidence |
 |---|---|---|

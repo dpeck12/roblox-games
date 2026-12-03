@@ -21,7 +21,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Original, title not a look-alike | Pass | Title search 26 Nov: only one exact match, avoid the "Topple Crew: ..." form |
 | Safe content | Pass | Soft pastel blocks, no people in buildings ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Remotes validated and rate-limited, server owns physics | Pass | `Plant_Test` (bad positions rejected), `RateLimit`, server `Demolition` |
-| Saves cannot be lost or overwritten | Partly (3 Dec 2026) | Real DataStore write **verified** on the test place: after one play session the store `ToppleCrew_v1_Profiles` held one profile, scope `global`, key = the player's user ID, 306 B. **Not yet verified:** reading it back on rejoin (the second browser join stalled on "Loading experience…" for 5 minutes, so it is unproven whether that is the slow browser client or a session-lock wait), cross-server takeover and old-save migration. Also found: ProfileStore's store is named `ToppleCrew_v1_Profiles`, so the RTBF template was corrected to match (see below) |
+| Saves cannot be lost or overwritten | Partly (3 Dec 2026; rejoin read-back evidence added) | Real DataStore write **verified** on the test place: after one play session the store `ToppleCrew_v1_Profiles` held one profile, scope `global`, key = the player's user ID, 306 B. **Rejoin read-back (evidence, not a direct read):** a later join, after the first session had ended, loaded into the normal flow with no first-round guide, which the game shows only when the saved round count is 0, so the saved count came back. An earlier join stalled on "Loading experience…" for 5 minutes (browser client, or a session-lock wait; not resolved). **Not yet verified:** cross-server takeover and old-save migration. Also found: ProfileStore's store is named `ToppleCrew_v1_Profiles`, so the RTBF template was corrected to match (see below) |
 | Devices claimed are devices tested | Pass | Matrix 162 checks, 0 failing, both orientations (2 Dec). Console off and unbuilt |
 | Tests, lint, format | Pass | 222 tests passing (2 Dec), selene and stylua clean |
 | New player can finish round one unaided | Partly | Guide plan beat three others and gives at least one star about 80% of the time (bot rounds, small samples). No recorded new human |
@@ -56,7 +56,7 @@ Gate result: **1 partly open (saves: write verified, rejoin, takeover and migrat
 | 9 | No idle waiting | 1 | Non-planters watch the plan phase; the `Watched` share is tracked but unread |
 | 10 | One-sentence twist | 2 | "Plant charges with your crew and drop the tower on the target without flattening the café" ([../games/topple-crew.md](topple-crew.md)) |
 | 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |
-| 12 | Visual quality | **1** | First scored review 3 Dec 2026: 6 of 12 (hierarchy 1, depth 2, cohesion 2, polish 1), fail ([visual-review.md](../visual-review.md), fixes in #51). Countdown, collapse and 3-star frames still to capture |
+| 12 | Visual quality | **2** (provisional) | Scored from real screenshots 3 Dec 2026: 6 of 12 before the #51 fixes, **8 of 12 after** (hierarchy 2, depth 2, cohesion 2, polish 2; pass is 8 with no 0) ([visual-review.md](../visual-review.md)). Collapse, a 3-star result, phone portrait and the guide arrows still to capture |
 | 13 | Audio | 1 | Every event has a sound and the ids and levels are unit-tested (`SfxPlan_Test`). A music bed with ducking and a saved mute toggle (3 Dec, #50, Play-checked). Never listened to; Dan accepted that on 3 Dec 2026 (#43 closed), so it stays 1 until players say otherwise. The music's licence for a published game is unverified (docs/sound.md) |
 | 14 | Performance on phone and full server | **?** | Server clean over a 10-minute bot soak; rendering re-measured 3 Dec at 107k triangles and 20 draw calls (inside the guide). Phone and eight players still unmeasured (#25) |
 | 15 | Touch targets, safe areas | 2 | Matrix 162/0, CoreUI safe insets, 48 px taps, text at least 14 px |
@@ -68,8 +68,8 @@ Gate result: **1 partly open (saves: write verified, rejoin, takeover and migrat
 
 | | Total |
 |---|---|
-| Low (unscored = 0) | **23** (line 12 now scored 1) |
-| High (unscored = 2) | **25** |
+| Low (unscored = 0) | **24** (line 12 now 2) |
+| High (unscored = 2) | **26** |
 
 By group (low): First minute 6 of 8, Core loop 7 of 12, Feel and polish 4 of 10 (12 and 14 unscored), Differentiation 5 of 10.
 
