@@ -34,6 +34,7 @@ To swap the track: change `MusicPlan.id` and `source`, check it loads (Edit mode
 ## What was checked, and what was not
 
 - **Checked (1 Dec 2026):** all five assets load in Studio. In a Play session each event made the right sound once (3 ticks at 1.0, 1.2 and 1.4; one blast; one debris; one chime per earned star) and the Output showed no audio errors. Unit tests check the pitch and volume rules and that every id has a source.
+- **Decision (Dan, 3 Dec 2026): ship without a listen.** The sounds and the music are accepted as chosen; swap any that players or later listening show to be wrong. What stays open is the music's licence for a published game (see the Music section).
 - **Not checked:** how it sounds. These were chosen from names and descriptions, and nobody has listened through speakers in a build. Expect to swap some. To audition: use the Audio Discovery window in Studio, or press play and listen; to swap, change the id in `SfxPlan.sounds`, add its source to `SfxPlan.sources`, and add it to the table above.
 - **Not checked:** volume balance on a phone speaker, and whether the Pro Sound Effects assets stay available in a published experience (Roblox-hosted library audio is meant to be, but this has only been seen in Studio).
 
