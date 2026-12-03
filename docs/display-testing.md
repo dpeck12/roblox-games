@@ -12,6 +12,8 @@ The HUD is mounted on a list of simulated devices, in every HUD state, and check
 
 It takes about 40 seconds for 9 devices and 9 states (162 checks, 0 failing on 1 Dec 2026).
 
+**Leftover HUDs.** If a run errors part-way, the HUD it mounted stays in `StarterGui` and Studio saves it into the place, so a published build shows a stray results card (found 3 Dec 2026). The runner now clears any `Hud` in `StarterGui` before and after; if you write your own run, check `StarterGui` is empty before publishing.
+
 **Edit mode caches modules.** Requiring `Ui` again in the same Studio session returns the old copy after you change it, so a new `Ui` function shows as nil. Require a clone instead: `local m = ...Client.Ui:Clone(); m.Parent = ...Client; local Ui = require(m)`, and destroy it at the end.
 
 ## What is checked

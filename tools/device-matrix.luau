@@ -148,6 +148,17 @@ local function findDevice(service, wanted)
 	return nil
 end
 
+-- A run that errors part-way leaves its HUD behind in StarterGui, and Studio saves it into the place (3 Dec 2026: a
+-- stray results card with the matrix's test numbers shipped to the test place). Clear any before and after.
+local function clearStrayHud()
+	for _, child in StarterGui:GetChildren() do
+		if child.Name == "Hud" then
+			child:Destroy()
+		end
+	end
+end
+clearStrayHud()
+
 local service = game:GetService("StudioDeviceSimulatorService")
 local lines = {}
 local failures = 0
@@ -208,6 +219,7 @@ end
 
 pcall(service.SetOrientationAsync, service, Enum.ScreenOrientation.LandscapeLeft)
 pcall(service.StopSimulationAsync, service)
+clearStrayHud()
 
 table.insert(lines, 1, `{checked} checks, {failures} failing. Viewport reset to default.`)
 return table.concat(lines, "\n")
