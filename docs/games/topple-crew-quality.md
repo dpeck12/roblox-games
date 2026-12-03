@@ -14,7 +14,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 
 | Gate | Status | Evidence |
 |---|---|---|
-| No errors or soft-locks in a 10-minute play | **Open** | Unit tests and six-site replays on 26 Nov and 1 Dec. No 10-minute play since the 2 Dec HUD and world rebuild |
+| No errors or soft-locks in a 10-minute play | Pass (bot) | 3 Dec 2026, Studio Play: a bot played 36 rounds in 594 s with the guide plan, across the rotating sites. Zero errors and warnings on the server, zero errors on the client, no stuck phase. 28 rounds scored 2 stars, 8 scored 0. A human 10-minute play on the new HUD is still worth doing |
 | Content rating accurate and recorded | **Fails** | Label **unverified**: the API reads `AGE_RATING_UNSPECIFIED`. Dan opens Publish settings, Content ratings, and writes the label here ([learn/13](../learn/13-policy-safety-and-compliance.md)). The game is live to 16+, so some rating exists |
 | Player text filtered | **N/A** | No `TextBox`, name display or stored player text found in `games/topple-crew/src` (grep 3 Dec). Re-check before any crew names |
 | Honest metadata, custom icon and thumbnail | Pass | Description checked against the game; icon and one thumbnail live since 26 Nov ([../store-listing.md](../store-listing.md)). They are now stale against the new look |
@@ -28,7 +28,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Personal data only the user ID, deletion covers it | **Open** | ProfileStore keys by UserId; the deletion template coverage is **unverified** ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Stage 1b budgets met or written down | Partly | See below |
 
-Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deletion), 1 stale (10-minute play).** Publishing needs those closed or written down by Dan with a reason.
+Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deletion).** Tracked in #47 and #31. Publishing needs those closed or written down by Dan with a reason.
 
 ## Stage 1b: Budgets
 
@@ -36,7 +36,7 @@ Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deleti
 |---|---|
 | Blocks per site, moving blocks, settle time, particles | Within (26 Nov, 1 Dec; `Site_Test`, `FxPlan_Test`) |
 | Scenery parts | About 945 of 1,100 (`ScenePlan_Test`) |
-| Client rendering | **Stale.** 9,425 triangles and 9 draw calls on 26 Nov, before about 945 scenery parts, textured materials and the hills. Re-measure with `SceneAnalysisService` |
+| Client rendering | Within. Re-measured 3 Dec 2026 with the new world (945 scenery parts): **107,261 triangles and 20 draw calls** (was 9,425 and 9 on 26 Nov). About 13% of Roblox's rough 800,000-triangle guide and 3% of 600 draw calls. Studio on this PC, so it says nothing about a phone |
 | 60 fps on a phone | **Gap**, #25 |
 | Eight players | **Gap**, #25 |
 | Tap answer under 100 ms | Within on the 3G preset (#13, #40) |
@@ -58,7 +58,7 @@ Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deleti
 | 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |
 | 12 | Visual quality | **?** | [visual-review.md](../visual-review.md) has never been run on the world. Capture tools give a blank 3D view here, so only pasted pictures count. Cohesion alone was self-scored 1 (default avatar), polish 2 |
 | 13 | Audio | 1 | Every event has a sound and the ids and levels are unit-tested (`SfxPlan_Test`). No music, no mute, never listened to (#43) |
-| 14 | Performance on phone and full server | **?** | Server fine (60 Hz, one measured player). Client and eight players unmeasured; rendering measurement predates the scenery |
+| 14 | Performance on phone and full server | **?** | Server clean over a 10-minute bot soak; rendering re-measured 3 Dec at 107k triangles and 20 draw calls (inside the guide). Phone and eight players still unmeasured (#25) |
 | 15 | Touch targets, safe areas | 2 | Matrix 162/0, CoreUI safe insets, 48 px taps, text at least 14 px |
 | 16 | Distinct hook versus the genre's top games | 1 | Original per the title and genre check; the genre teardown ([learn/20](../learn/20-genre-teardown.md)) is from 1 Dec and was not checked against the live list since |
 | 17 | Icon, thumbnails, video | 1 | One thumbnail and the icon, live; thumbnails 2 and 3 open (#7); personalisation off; art predates the new look |
@@ -90,8 +90,8 @@ By group (low): First minute 6 of 8, Core loop 6 of 12, Feel and polish 4 of 10 
 
 ## Order of work this suggests
 
-1. **Close the gates** (about 30 minutes of Dan's time): write down the content label, confirm the data-deletion template covers the saves, publish a test place for #31.
+1. **Close the gates** (about 30 minutes of Dan's time, #47): write down the content label, confirm the data-deletion template covers the saves, publish a test place for #31.
 2. **Publish the current build** (#35). It is the evidence source for everything else (north-star goal R1).
-3. **Score the visuals** from pasted screenshots (line 12), then re-measure rendering (line 14).
-4. **Lift variety** (line 8, the only 0): new sites and a second objective or charge type.
+3. **Score the visuals** from pasted screenshots (line 12, #45). Rendering was re-measured on 3 Dec.
+4. **Lift variety** (line 8, the only 0, #48): new sites and a second objective or charge type. Also #49 (error visibility) and #50 (music and mute).
 5. **Re-score after a live week** and compare with the funnel.
