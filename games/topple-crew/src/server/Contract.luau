@@ -79,6 +79,7 @@ function Contract.new(deps)
 		player:SetAttribute(PLAYER_ATTR.DailyStreak, Progress.currentStreak(data, self.day))
 		player:SetAttribute(PLAYER_ATTR.DailyDone, Progress.contractDone(data, self.day))
 		player:SetAttribute(PLAYER_ATTR.Rounds, data.rounds)
+		player:SetAttribute(PLAYER_ATTR.Muted, Progress.isMuted(data))
 	end
 
 	-- Call at the start of every round with the time and today's site name.
@@ -90,6 +91,15 @@ function Contract.new(deps)
 			if data then
 				publish(player, data)
 			end
+		end
+	end
+
+	-- The player turned the music off or on. Ignored until their data has loaded (nothing to save it in).
+	function self.setMuted(player, muted)
+		local data = deps.store.get(player)
+		if data then
+			Progress.setMuted(data, muted)
+			publish(player, data)
 		end
 	end
 

@@ -57,7 +57,7 @@ Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deleti
 | 10 | One-sentence twist | 2 | "Plant charges with your crew and drop the tower on the target without flattening the café" ([../games/topple-crew.md](topple-crew.md)) |
 | 11 | Juice | 1 | Pictures and sounds on every event, payoff scales with charges ([feel.md](../feel.md) rules 1 to 4). No anticipation, no 3-star moment, no haptics |
 | 12 | Visual quality | **?** | [visual-review.md](../visual-review.md) has never been run on the world. Capture tools give a blank 3D view here, so only pasted pictures count. Cohesion alone was self-scored 1 (default avatar), polish 2 |
-| 13 | Audio | 1 | Every event has a sound and the ids and levels are unit-tested (`SfxPlan_Test`). No music, no mute, never listened to (#43) |
+| 13 | Audio | 1 | Every event has a sound and the ids and levels are unit-tested (`SfxPlan_Test`). A music bed with ducking and a saved mute toggle (3 Dec, #50, Play-checked). Still never listened to, and the music's licence is unverified (#43, docs/sound.md), so not 2 yet |
 | 14 | Performance on phone and full server | **?** | Server clean over a 10-minute bot soak; rendering re-measured 3 Dec at 107k triangles and 20 draw calls (inside the guide). Phone and eight players still unmeasured (#25) |
 | 15 | Touch targets, safe areas | 2 | Matrix 162/0, CoreUI safe insets, 48 px taps, text at least 14 px |
 | 16 | Distinct hook versus the genre's top games | 1 | Original per the title and genre check; the genre teardown ([learn/20](../learn/20-genre-teardown.md)) is from 1 Dec and was not checked against the live list since |

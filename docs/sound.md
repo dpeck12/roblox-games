@@ -20,7 +20,16 @@ Defined in [SfxPlan.luau](../games/topple-crew/src/shared/SfxPlan.luau), played 
 | Debris | Rock Drops Smashes Impacts `9125869804` | Pro Sound Effects | 0.35 s after the blast |
 | Each earned star | Magic Glows Soft Clusters Of Chiming Hits 1 `9116394545` | Pro Sound Effects | rises per star: 1.0, 1.12, 1.24; lines up with the star pop |
 
-No music yet, and no mute toggle: players use Roblox's own volume.
+## Music (#50, 3 Dec 2026)
+
+| | |
+|---|---|
+| Track | **Citrus Daydream** `84797666595507`, 166 s, looped. Free audio from the verified creator DistrokidOfficial on the Creator Store. **A placeholder chosen from its name and length, not by ear** (six candidates were checked to load: 62 to 219 s). The licence terms for use in a published game are **unverified**, and it is not in Roblox's own or a Pro Sound Effects / APM library like the rest of this page's rule, so decide before publishing whether to keep it |
+| Plan | `MusicPlan` (volume per moment, tested), played by `client/Music.luau` |
+| Volume | 0.22 while planning and on the results card; 60% of that under the countdown; 35% under the collapse, so the blast carries. Fades over 0.6 s |
+| Mute | A 48 px round button, top left, a note that is struck through when off. It turns the **music** off, not the effects. Saved with progress (`muted` in the saved data; old saves read as on), through the `SetMuted` remote (boolean only, one per 0.3 s per player) and the `Muted` player attribute |
+
+To swap the track: change `MusicPlan.id` and `source`, check it loads (Edit mode: a `Sound`, `ContentProvider:PreloadAsync`, `TimeLength`), and update this table.
 
 ## What was checked, and what was not
 
@@ -30,4 +39,4 @@ No music yet, and no mute toggle: players use Roblox's own volume.
 
 ## Not planned yet
 
-Debris thuds that scale with how many blocks land, a music bed with a mute toggle, haptics on phones, and a sound for a zero-star result.
+Debris thuds that scale with how many blocks land, and a sound for a zero-star result.

@@ -121,6 +121,13 @@ function Round.start()
 		end
 	end)
 	contract = Contract.new({ players = Players, analytics = Analytics, store = contractStore })
+
+	-- The music toggle: only a real boolean, and no faster than a person can tap.
+	remotes.SetMuted.OnServerEvent:Connect(function(player, muted)
+		if typeof(muted) == "boolean" and limiter.allow(player, "mute", 0.3) then
+			contract.setMuted(player, muted)
+		end
+	end)
 	local siteOffset = Progress.featuredIndex(Progress.dayNumber(os.time()), Site.count()) - 1
 
 	while true do

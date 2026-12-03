@@ -49,6 +49,7 @@ Config.PLAYER_ATTR = table.freeze({
 	DailyStreak = "DailyStreak", -- days in a row with the daily contract done
 	DailyDone = "DailyDone", -- true once today's contract is done
 	Rounds = "Rounds", -- scored rounds the player has planted in (saved); 0 means the first-round guide shows
+	Muted = "Muted", -- true when the player has turned the music off (saved)
 })
 
 -- Every block players can plant on has this attribute ("tower" or "cafe").
@@ -60,6 +61,7 @@ Config.REMOTES = table.freeze({
 	Detonate = "Detonate", -- client -> server
 	Blast = "Blast", -- server -> clients: ({Vector3}) for effects
 	Invite = "Invite", -- client -> server: the player opened the friend-invite prompt (analytics only)
+	SetMuted = "SetMuted", -- client -> server: (boolean) the player turned the music off or on (saved with their progress)
 	Impact = "Impact", -- server -> clients: (Vector3) a chunk of the tower hit the ground hard, for a dust puff
 })
 

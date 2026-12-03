@@ -216,4 +216,23 @@ return function(t)
 		expect.equal(players[1]:GetAttribute(DONE), true)
 		expect.equal(players[1]:GetAttribute(STREAK), 2)
 	end)
+
+	-- The music toggle (#50): saved in the player's data and published for their HUD.
+	t.test("turning the music off saves it and publishes it; turning it on undoes it", function()
+		local contract, players, data = setup(1)
+		contract.beginRound(NOW, "Classic")
+		expect.equal(players[1]:GetAttribute(Config.PLAYER_ATTR.Muted), false)
+		contract.setMuted(players[1], true)
+		expect.truthy(Progress.isMuted(data[players[1]]))
+		expect.equal(players[1]:GetAttribute(Config.PLAYER_ATTR.Muted), true)
+		contract.setMuted(players[1], false)
+		expect.equal(players[1]:GetAttribute(Config.PLAYER_ATTR.Muted), false)
+	end)
+
+	t.test("a mute before the player's data has loaded is ignored, not an error", function()
+		local contract, players, data = setup(1)
+		data[players[1]] = nil
+		contract.setMuted(players[1], true)
+		expect.equal(players[1]:GetAttribute(Config.PLAYER_ATTR.Muted), nil)
+	end)
 end

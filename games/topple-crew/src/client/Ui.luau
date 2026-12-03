@@ -173,7 +173,7 @@ end
 -- where the ScreenGui goes (default: the local player's PlayerGui); the device
 -- matrix passes StarterGui so it can audit the HUD in Edit mode. `onInvite` is
 -- called when "Invite friends" on the results card is tapped.
-function Ui.mount(onDetonate, parent, onInvite)
+function Ui.mount(onDetonate, parent, onInvite, onMute)
 	local gui = new("ScreenGui", {
 		Name = "Hud",
 		ResetOnSpawn = false,
@@ -302,6 +302,45 @@ function Ui.mount(onDetonate, parent, onInvite)
 		onDetonate()
 	end)
 
+	-- Music toggle (top left): a 48 px round button with a note, struck through when the music is off. Top left, and
+	-- no wider than 48, so it clears the status chip on a phone held upright (the chip is centred, up to 240 wide).
+	local MUTE_SIZE = 48
+	local muteButton = new("TextButton", {
+		Name = "Mute",
+		Position = UDim2.fromOffset(SPACE.md, CHIP_TOP),
+		Size = UDim2.fromOffset(MUTE_SIZE, MUTE_SIZE),
+		BackgroundColor3 = C.panel,
+		AutoButtonColor = false,
+		Text = "♪",
+		FontFace = Font.fromEnum(Enum.Font.SourceSansBold), -- the note glyph is not in every font
+		TextSize = 30,
+		TextColor3 = C.onPanel,
+		Parent = gui,
+	}, {
+		corner(UDim.new(1, 0)),
+		new(
+			"UIStroke",
+			{ Color = C.panelLip, Thickness = Theme.stroke.card, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }
+		),
+	})
+	local muteStrike = new("Frame", {
+		Name = "Strike",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(0.8, 0, 0, 4),
+		Rotation = -45,
+		BackgroundColor3 = C.primary,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 3,
+		Parent = muteButton,
+	}, { corner(UDim.new(1, 0)) })
+	muteButton.Activated:Connect(function()
+		if onMute then
+			onMute()
+		end
+	end)
+
 	-- Results card (centre).
 	local result, resultSurface = card({
 		Name = "Result",
@@ -408,6 +447,12 @@ function Ui.mount(onDetonate, parent, onInvite)
 	local api = { gui = gui }
 
 	-- Pass nil to hide the chip.
+	-- Shows whether the music is off (a struck-through note) or on.
+	function api.setMuted(muted)
+		muteStrike.Visible = muted
+		muteButton.TextColor3 = if muted then C.onPanelMuted else C.onPanel
+	end
+
 	function api.setStatus(text)
 		if text then
 			chipText.Text = text

@@ -14,7 +14,13 @@
 
 local Progress = {}
 
-export type Data = { streak: number, lastDay: number, bestStars: { [string]: number }, rounds: number }
+export type Data = {
+	streak: number,
+	lastDay: number,
+	bestStars: { [string]: number },
+	rounds: number,
+	muted: boolean?, -- the music is off; absent in saves from before it existed, which reads as on
+}
 
 local SECONDS_PER_DAY = 86400
 
@@ -31,7 +37,7 @@ end
 
 -- What a new player has saved.
 function Progress.defaults(): Data
-	return { streak = 0, lastDay = -1, bestStars = {}, rounds = 0 }
+	return { streak = 0, lastDay = -1, bestStars = {}, rounds = 0, muted = false }
 end
 
 -- Streak to show on `day`: still alive if the contract was done today or yesterday,
@@ -60,6 +66,15 @@ function Progress.completeContract(data: Data, day: number): (boolean, number)
 	end
 	data.lastDay = day
 	return true, data.streak
+end
+
+-- Music preference: saved with progress, and old saves without it have the music on.
+function Progress.isMuted(data: Data): boolean
+	return data.muted == true
+end
+
+function Progress.setMuted(data: Data, muted: boolean)
+	data.muted = muted
 end
 
 -- Counts a scored round the player took part in and keeps their best stars per site.

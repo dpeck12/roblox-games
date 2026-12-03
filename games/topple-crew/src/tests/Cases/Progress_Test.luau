@@ -123,4 +123,19 @@ return function(t)
 		expect.equal(data.bestStars.Wide, nil) -- zero stars is not a best
 		expect.equal(data.rounds, 4)
 	end)
+
+	-- The music preference (#50): saved with progress; saves from before it existed have the music on.
+	t.test("the music is on by default, and a save from before the setting reads as on", function()
+		expect.falsy(Progress.isMuted(Progress.defaults()))
+		local old = { streak = 3, lastDay = DAY, bestStars = {}, rounds = 4 } -- no `muted` field
+		expect.falsy(Progress.isMuted(old))
+	end)
+
+	t.test("setting the music off and on again is remembered", function()
+		local data = Progress.defaults()
+		Progress.setMuted(data, true)
+		expect.truthy(Progress.isMuted(data))
+		Progress.setMuted(data, false)
+		expect.falsy(Progress.isMuted(data))
+	end)
 end

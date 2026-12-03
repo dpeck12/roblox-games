@@ -18,6 +18,7 @@ local Guide = require(ReplicatedStorage.Shared.Guide)
 local Theme = require(ReplicatedStorage.Shared.Theme)
 local Effects = require(script.Effects)
 local Haptics = require(script.Haptics)
+local Music = require(script.Music)
 local Sfx = require(script.Sfx)
 local Ui = require(script.Ui)
 
@@ -27,6 +28,7 @@ local ATTR = Config.ATTR
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local plantCharge = remotes:WaitForChild(Config.REMOTES.PlantCharge)
 local detonate = remotes:WaitForChild(Config.REMOTES.Detonate)
+local setMuted = remotes:WaitForChild(Config.REMOTES.SetMuted)
 local blast = remotes:WaitForChild(Config.REMOTES.Blast)
 local inviteTapped = remotes:WaitForChild(Config.REMOTES.Invite)
 local impact = remotes:WaitForChild(Config.REMOTES.Impact)
@@ -138,6 +140,7 @@ local function showGuideBlocks(count)
 	end
 end
 
+local muted = false -- the music is off (saved with progress; the server publishes it as a player attribute)
 local resultShown = false -- the results card is up for this round's score
 local countdownTotal = 0 -- how many counts this countdown has (the first number it showed)
 local lastTick = 0 -- the countdown number whose tick last played, so each number ticks once
@@ -162,8 +165,17 @@ ui = Ui.mount(
 		-- Roblox's own invite prompt; the server only counts it (analytics).
 		pcall(SocialService.PromptGameInvite, SocialService, player)
 		inviteTapped:FireServer()
+	end,
+	function()
+		-- The music toggle: answer at once, then tell the server so it is saved. The player attribute the
+		-- server publishes brings every client back to the saved value.
+		muted = not muted
+		ui.setMuted(muted)
+		Music.update(get(ATTR.Phase) or "Plan", get(ATTR.Countdown) or 0, muted)
+		setMuted:FireServer(muted)
 	end
 )
+ui.setMuted(muted)
 
 -- Refreshes only the contract line and the results footer (not the whole HUD, so
 -- the stars do not replay when the streak arrives a moment after the result).
@@ -177,6 +189,7 @@ end
 
 function render()
 	local phase = get(ATTR.Phase)
+	Music.update(phase or "Plan", get(ATTR.Countdown) or 0, muted)
 	local planted = get(ATTR.ChargesPlanted) or 0
 	local max = get(ATTR.ChargesMax) or 0
 	ui.setCharges(planted, max)
@@ -256,8 +269,15 @@ for _, attribute in { Config.PLAYER_ATTR.DailyStreak, Config.PLAYER_ATTR.DailyDo
 	player:GetAttributeChangedSignal(attribute):Connect(renderContract)
 end
 player:GetAttributeChangedSignal(Config.PLAYER_ATTR.Rounds):Connect(render)
+player:GetAttributeChangedSignal(Config.PLAYER_ATTR.Muted):Connect(function()
+	muted = player:GetAttribute(Config.PLAYER_ATTR.Muted) == true
+	ui.setMuted(muted)
+	render()
+end)
 ReplicatedStorage:GetAttributeChangedSignal(ATTR.DailySite):Connect(renderContract)
 ReplicatedStorage:GetAttributeChangedSignal(ATTR.Modifier):Connect(renderContract)
+muted = player:GetAttribute(Config.PLAYER_ATTR.Muted) == true -- the saved choice, if it loaded before this script ran
+ui.setMuted(muted)
 render()
 
 -- The charge marker already on this block, if any. Markers sit on a block's

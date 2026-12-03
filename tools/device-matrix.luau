@@ -45,6 +45,15 @@ local STATES = {
 		end,
 	},
 	{
+		name = "plan-muted",
+		apply = function(ui)
+			ui.setMuted(true) -- the music button shows its struck-through note
+			ui.setCharges(2, 3)
+			ui.setStatus("Plant more, or detonate")
+			ui.setDetonate("ready")
+		end,
+	},
+	{
 		name = "plan-ready",
 		apply = function(ui)
 			ui.setCharges(2, 3)
@@ -170,7 +179,7 @@ for _, deviceName in DEVICES do
 		task.wait(0.3)
 		local viewport = workspace.CurrentCamera.ViewportSize
 		for _, state in STATES do
-			local ui = Ui.mount(function() end, StarterGui)
+			local ui = Ui.mount(function() end, StarterGui, nil, function() end)
 			state.apply(ui)
 			task.wait(state.settle or 0.45)
 			local issues = UiAudit.run(ui.gui)
