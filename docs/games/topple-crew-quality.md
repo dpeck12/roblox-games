@@ -15,7 +15,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Gate | Status | Evidence |
 |---|---|---|
 | No errors or soft-locks in a 10-minute play | Pass (bot) | 3 Dec 2026, Studio Play: a bot played 36 rounds in 594 s with the guide plan, across the rotating sites. Zero errors and warnings on the server, zero errors on the client, no stuck phase. 28 rounds scored 2 stars, 8 scored 0. A human 10-minute play on the new HUD is still worth doing |
-| Content rating accurate and recorded | **Fails** | Read from Creator Hub on 3 Dec 2026 (Publish settings, Content rating): the global rating is the default **"Content May Vary"**, IARC "Not started". The questionnaire was blocked until a genre was set; the genre is now **Simulation, Physics Sim** (set 3 Dec 2026 by Claude at Dan's request; **Roblox allows a genre change only every 3 months**). "Start questionnaire" is now enabled and still needs answering ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
+| Content rating accurate and recorded | Pass (3 Dec 2026) | Read from Creator Hub on 3 Dec 2026 (Publish settings, Content rating): the global rating is the default **"Content May Vary"**, IARC "Not started". The questionnaire was blocked until a genre was set; the genre is now **Simulation, Physics Sim** (set 3 Dec 2026 by Claude at Dan's request; **Roblox allows a genre change only every 3 months**). **Questionnaire submitted 3 Dec 2026** (answers by Claude with Dan's go; violence answered No because the Yes follow-ups name humans, creatures, robots, vehicles, gore and blood, none of which is in the game). Result: Roblox maturity rating **Minimal**; IARC: ESRB Everyone, PEGI 3, USK 0, ACB General (effective 27 Jan 2027) and the rest the lowest grade, interactive element "Users Interact" (Roblox chat). Editable and re-submittable at any time; **re-answer if the game adds violence, characters, purchases or player text** ([learn/13](../learn/13-policy-safety-and-compliance.md)). The audience setting stays 16+ (#8) |
 | Player text filtered | **N/A** | No `TextBox`, name display or stored player text found in `games/topple-crew/src` (grep 3 Dec). Re-check before any crew names |
 | Honest metadata, custom icon and thumbnail | Pass | Description checked against the game; icon and one thumbnail live since 26 Nov ([../store-listing.md](../store-listing.md)). They are now stale against the new look |
 | Original, title not a look-alike | Pass | Title search 26 Nov: only one exact match, avoid the "Topple Crew: ..." form |
@@ -28,7 +28,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Personal data only the user ID, deletion covers it | **Open** | ProfileStore keys by UserId; the deletion template coverage is **unverified** ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Stage 1b budgets met or written down | Partly | See below. Error visibility is covered by Creator Hub's Error Report (#49) |
 
-Gate result: **2 open (rating label, real-DataStore saves), 1 unverified (deletion).** Tracked in #47 and #31. Publishing needs those closed or written down by Dan with a reason.
+Gate result: **2 open (real-DataStore saves #31, data-deletion templates #47).** The content rating gate passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
 
 ## Stage 1b: Budgets
 
