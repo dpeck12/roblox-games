@@ -25,10 +25,10 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Devices claimed are devices tested | Pass | Matrix 162 checks, 0 failing, both orientations (2 Dec). Console off and unbuilt |
 | Tests, lint, format | Pass | 222 tests passing (2 Dec), selene and stylua clean |
 | New player can finish round one unaided | Partly | Guide plan beat three others and gives at least one star about 80% of the time (bot rounds, small samples). No recorded new human |
-| Personal data only the user ID, deletion covers it | **Open** | ProfileStore keys by UserId; the deletion template coverage is **unverified** ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
+| Personal data only the user ID, deletion covers it | Pass (3 Dec 2026) | ProfileStore keys by UserId. Two RTBF deletion templates created in Creator Hub (Data Stores Manager, RTBF Deletion): `ToppleCrew_v1 / global / {UserId}` and `ToppleCrew_v1 / global / player_{UserId}` (the pre-ProfileStore key). Not tested end to end: Roblox suggests a dummy account and an RTBF request on a test game ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Stage 1b budgets met or written down | Partly | See below. Error visibility is covered by Creator Hub's Error Report (#49) |
 
-Gate result: **2 open (real-DataStore saves #31, data-deletion templates #47).** The content rating gate passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
+Gate result: **1 open (real-DataStore saves, #31).** The content rating and data-deletion gates passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
 
 ## Stage 1b: Budgets
 
