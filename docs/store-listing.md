@@ -74,3 +74,18 @@ The seven keys from [tuning.md](tuning.md) are **staged as a draft** at their cu
 - Take the second and third thumbnails (#7). The description, icon, first thumbnail and title check are done.
 - Under-16 audience deferred (#8).
 - Real-phone and two-player checks (#9, #14, #25).
+
+## New-look drafts (4 Dec 2026, #7) - not uploaded
+
+The icon and thumbnail 1 that are live show the **old look**. These are fresh frames of the current build (live version 66), taken in Chrome from the live game, which gives real 3D screenshots at 2500 px wide. Each is cropped to a 16:9 box that leaves out Roblox's own menu, the player list and the corner buttons, then scaled to 1920 x 1080 (about 17% up). The game's HUD pills ("Here it goes...", "Plant more, or detonate", "Blast in 3...") stay in on purpose: they show what the game is.
+
+| File | Shows |
+|---|---|
+| [thumbnail-1-collapse-1920x1080.jpg](store/thumbnail-1-collapse-1920x1080.jpg) | The tower cracking with smoke puffs and debris at the base ("Here it goes...") |
+| [thumbnail-2-plant-arch-1920x1080.jpg](store/thumbnail-2-plant-arch-1920x1080.jpg) | A different site, the arch, with three orange charges planted ("Plant more, or detonate") |
+| [thumbnail-3-countdown-arch-1920x1080.jpg](store/thumbnail-3-countdown-arch-1920x1080.jpg) | The arch with glowing charges ("Blast in 3...") |
+| [icon-512-v2.jpg](store/icon-512-v2.jpg) | Tight square crop of the cracking tower, smoke and debris; no text; checked at 150 px and 64 px |
+
+**Limits, said plainly:** thumbnails 2 and 3 are the same site a second apart, so a set with more variety would want another site's collapse. The arch collapse and a 3-star result were missed (screenshots lag a second or two behind the game, so the timing is luck). No avatar crowd or saved cafe. The avatar is small in thumbnail 1. How to take more: join with `play.roblox.com/games/start?placeId=72333323853992`, keep that tab in front (a background tab shows stale frames), plant by synthetic pointer events on the canvas, park the pointer at (1,1), and take PNG screenshots in a burst around the countdown.
+
+**To go live (needs Dan):** Creator Hub, the experience, Places, the start place: replace the Icon with `icon-512-v2.jpg` and replace or add the Thumbnails (Roblox's page needs 2 or more thumbnails for Home Page personalization).
