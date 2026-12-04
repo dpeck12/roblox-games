@@ -16,7 +16,7 @@ Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35
 | Player text filtered | N/A: the game shows no player text |
 | Honest metadata, icon, thumbnail | Pass, but the icon and thumbnail show the **old look** (#7) |
 | Remotes validated, server owns physics | Pass |
-| Saves | **Partly:** a real DataStore write is verified on the test place, and a rejoin came back with the saved round count. Cross-server takeover and old-save migration are **not** verified |
+| Saves | **Partly:** a real DataStore write is verified on the test place, and a rejoin came back with the saved round count. **Old-save migration verified 4 Dec 2026** (see below). Cross-server takeover is **not** verified |
 | Devices | Pass: matrix 0 failing on the devices checked (both orientations) |
 | Tests, lint, types | Pass: 271 tests, selene, stylua, typecheck |
 | First round unaided | Partly: bot-measured about 80% get a star; no recorded new human |
@@ -70,3 +70,10 @@ Written for: Dan, before the first publish of Topple Crew since 25 Nov 2026 (#35
 - **Error Report (Creator Hub, Analytics, Error report):** one entry, **14 server warnings**, "ConfigService: Config value not found for key", first seen 7:26 PM. It is the seven tuning keys not existing in Creator Hub yet (7 keys x 2 refreshes); the game uses the defaults, so nothing is wrong, but it fills the Error Report with noise. Fix chosen by Dan: publish the seven keys at their defaults. **Done 3 Dec, 11:29 PM:** all seven are in Creator Hub, Configs, Active configs, with the default values from docs/tuning.md. Checked at about 11:50 PM, after a fresh live server started and ran two rounds: the Error Report total is still 14 (all first seen 7:26 PM, V66), so no new warnings so far. The report can lag, so look again on 4 Dec before closing #35.
 - **Seen live 3 Dec, 11:40 PM (browser):** a collapse with the new camera (tower breaking up, debris, "Here it goes..."), a second site with the tall thin tower, and the results card ("So close, 3% on target, need 40%", daily line, Invite friends). The "need 40%" matches the published `targetShareForStar`. A 3-star result was not captured: blind taps score 0 stars.
 - **Not yet checked live:** Performance page (needs 100 daily players for charts), the collapse and a 3-star result on the live game, a phone.
+
+## Old-save migration check (4 Dec 2026, test place only, #31)
+
+- **Setup:** the test profile for talan_2000 (`global/12053421256`, 4 rounds, already migrated) was marked for deletion with Dan's go-ahead (30-day undo). A temporary server script wrote an old-format save `{ rounds = 12, streak = 2, bestStars = {3,2,1}, lastDay = 5 }` to `ToppleCrew_v1` at `player_12053421256`, and Dan published the test place.
+- **Result:** joining the test place in Chrome created a fresh profile, and after leaving, `ToppleCrew_v1_Profiles` held `rounds 12, streak 2, bestStars [3,2,1], lastDay 5, muted false` with `RobloxMetaData.legacyMigrated = true`. The session was released (no `ActiveSession`).
+- **Cleanup:** the temporary script was removed and the place saved (version 9). **Dan still needs to publish the test place once more** so the published copy no longer has the script. The old key stays in the test store and is harmless; the code never changes it.
+- **Still not verified:** cross-server takeover (needs two accounts or two servers).

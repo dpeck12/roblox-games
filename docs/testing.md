@@ -107,5 +107,5 @@ A second 3G round with a different outcome (on target 0.275, previous round 0) s
 | Leave and rejoin straight away (new Player object, same user) | Loads at once with the saved value, no kick |
 | Second session for the same key on the same server | **Found a bug:** the real ProfileStore *throws* here, and `PlayerData.load` did not catch it, so the player was neither kicked nor given a session. Fixed (the error is caught, a warning is logged, the player is kicked like any other failed load) with a test written first. Re-checked with the real module: the duplicate is kicked, the first holder is untouched |
 
-**Not checkable here** (needs a published server, tracked as an issue): the one-time migration of old saves from a real DataStore, and a real session takeover between two servers (it depends on MessagingService and the DataStore). The Lune tests cover the logic of both with fakes.
+**Old-save migration: checked on a real server, 4 Dec 2026** (test place; see live-publish-checklist.md). **Not checkable here** (needs a published server, tracked as an issue): a real session takeover between two servers (it depends on MessagingService and the DataStore). The Lune tests cover the logic of both with fakes.
 

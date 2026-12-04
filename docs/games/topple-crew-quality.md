@@ -28,7 +28,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 | Personal data only the user ID, deletion covers it | Pass (3 Dec 2026) | ProfileStore keys by UserId. Two RTBF deletion templates in Creator Hub (Data Stores Manager, RTBF Deletion): `ToppleCrew_v1_Profiles / global / {UserId}` (the real ProfileStore store, **corrected 3 Dec 2026 after the first version named `ToppleCrew_v1` by mistake**) and `ToppleCrew_v1 / global / player_{UserId}` (the pre-ProfileStore key). Not tested end to end: Roblox suggests a dummy account and an RTBF request on a test game ([learn/13](../learn/13-policy-safety-and-compliance.md)) |
 | Stage 1b budgets met or written down | Partly | See below. Error visibility is covered by Creator Hub's Error Report (#49) |
 
-Gate result: **1 partly open (saves: write verified, rejoin, takeover and migration not yet, #31).** The content rating and data-deletion gates passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
+Gate result: **1 partly open (saves: write, rejoin and old-save migration verified on a real server on 4 Dec 2026; cross-server takeover still not, #31).** The content rating and data-deletion gates passed on 3 Dec 2026. Publishing needs those closed or written down by Dan with a reason.
 
 ## Stage 1b: Budgets
 
