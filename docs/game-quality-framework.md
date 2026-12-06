@@ -4,6 +4,15 @@ Written for: whoever decides whether a Roblox game build goes live, and whether 
 
 Score each game in its own file, `docs/games/<game>-quality.md`. The first one is [games/topple-crew-quality.md](games/topple-crew-quality.md).
 
+**Version 2 (2026-12-06).** v1 (3 Dec) said what to check. v2 adds what v1 lacked, found by using it on Topple Crew for three days:
+
+1. **Evidence levels** (E0 to E4) with a cap, because scores were drifting up on build facts alone.
+2. **Anchors** for every line (what a 0, 1 and 2 look like), so two people give the same score.
+3. **Four new lines** (21 to 24: decision depth, session shape, accessibility, failure that teaches), because the 20 lines could not see why a game with ten sites still has one decision. Max is now 48.
+4. **Four new tests Claude can run alone** (Stage 3b), so more lines get real evidence without waiting for a person.
+5. **Stage 5, the improvement loop**: how a score becomes ranked work, one change at a time, with a ledger.
+6. **Stage 4, calibration**: which dashboard number confirms which line, so the rubric gets corrected by players.
+
 ## What is different on Roblox
 
 | Browser portals | Roblox | What it changes |
@@ -17,7 +26,7 @@ So the decision rule is not "may I submit?". It is two questions: **may this bui
 
 ## How to score
 
-Four stages. Do them in order.
+Five stages (1, 1b, 2, 3 and 3b, then 4 and 5 once there is something to calibrate or improve). Do them in order.
 
 ### Stage 1: Hard gates (all must be Yes to publish)
 
@@ -57,22 +66,65 @@ Fail any one and the build does not go live. These are the things that remove a 
 | Player data: load fails safe, one owner, release on leave | | [learn/04](learn/04-data-saving-and-live-ops.md) | `PlayerData_Test` (fakes). Real DataStore takeover is **Gap** (#31) |
 | Client memory, load and join time | | | **Not sourced.** I found no Roblox number in this repo's docs, so no line is set. Add one when it is read from Roblox's performance docs |
 
-### Stage 2: Quality score (0 to 2 per line, max 40)
+### Stage 2: Quality score (0 to 2 per line, max 48)
 
 0 = missing or poor, 1 = acceptable, 2 = clearly good. **Base each score on evidence** (a test result, a measurement, a recording, a number from the dashboard), and write the evidence next to it. If there is no evidence yet, write `?`: an unscored line counts as 0 in the **low** total and as 2 in the **high** total, and both totals are shown.
 
+**Evidence levels.** Tag every score with the best level you have:
+
+| Level | Meaning | Example |
+|---|---|---|
+| E0 | Asserted: it should be so | "controls are obvious" |
+| E1 | Built: the code or asset exists, read in the repo | a mute button exists |
+| E2 | Tested: a unit test, a bot run, a Studio measurement or the device matrix shows it | `SfxPlan_Test`, 36 bot rounds, matrix 162/0 |
+| E3 | Recorded: a person played or looked, and it is written down | pasted screenshots scored, a phone test |
+| E4 | Players: Creator Hub numbers from organic players | funnel step 1 to 2, day-1 return |
+
+**The cap.** Lines marked † are about what players understand, choose or feel. **Without E3 or E4 they score at most 1**, however good the build looks. A 2 on any other line needs E2 or better. A line scored from E0 is written `?`, not a number. Reason: v1's totals rose from 21 to 24 in one day on build work alone, and none of that said whether a player noticed.
+
+**Totals.** Lines 1 to 20 are the v1 score (max 40) and are always reported so scores stay comparable across dates. Lines 21 to 24 are added for v2 (max 48 in all). Decision lines scale proportionally: 24 of 40 becomes **29 of 48**, 32 of 40 becomes **38 of 48** (60% and 80%, rounded). Still our own numbers, not calibrated (Stage 4).
+
+**Anchors.** What each score looks like, so a second scorer lands on the same number. A line is 1 when it clearly meets the 1 column and not the 2 column.
+
+| # | 0 | 1 | 2 |
+|---|---|---|---|
+| 1 † | A new player needs the text to know the goal | Visual cues exist but nobody has been watched | A recorded new player (or funnel step 1 to 2 over about 85%) acts in 10 s with no text |
+| 2 | First action lags 100 ms or fun arrives after 60 s | One of the two met | Both measured: tap response under 100 ms on the 3G preset, first payoff inside 60 s |
+| 3 † | Controls differ by device or one device fails | Consistent by design, tested only in the emulator | Real phone and computer played, no mis-taps noted, any hidden gesture taught |
+| 4 | Most first rounds fail | Winnable by plan but nobody measured | Bot or recorded first-round star rate at 70% or more on every site, and round 2 scores higher than round 1 |
+| 5 † | Players must press something to continue | Next round starts by itself | Restart-without-leaving rate read from data and above 50% |
+| 6 † | Nothing persists | One saved number (streak, best) | A visible ladder or collection with a next goal always on screen, and a reward within the first 3 rounds |
+| 7 | No ramp, or a wall | Ordered difficulty plus a dial | Per-site star rate measured, ordered easy to hard, no site under 50% and none at 100% |
+| 8 † | The same round repeats | Different silhouettes or one extra rule | Rounds 1, 5, 10 and 20 each differ in at least 3 ways a player can see (site, rule, tool, modifier, goal), and players are observed noticing |
+| 9 † | Players watch others for most of a round | Some are idle in some phases | Every player has something to do in every phase (measured `Watched` share under 20%) |
+| 10 | Needs a paragraph | One sentence, needs the game's words | One sentence a stranger repeats back correctly |
+| 11 | An event lacks a picture or a sound | Every event has both | Payoff scales with effort, anticipation exists, and a recording shows it reads at phone size |
+| 12 | Visual review under 8 of 12, or a 0 | 8 to 9 with no 0, from pictures | 10 or more with no 0, all states captured, phone portrait included |
+| 13 | An event is silent | Every event has a sound, a mute exists | Listened to at phone volume, levels checked, licences verified |
+| 14 | Unmeasured or failing | Within budget on the server and in Studio | Phone frame rate and an 8-player server both measured within budget |
+| 15 | Anything off-screen or under 48 px | Matrix 0 failing | Matrix 0 failing and a real phone confirms |
+| 16 | A close copy of a bigger game | Original, genre checked once | Checked against the live list this month, and the hook is absent from the top games |
+| 17 | Default or stale art | Custom, current, one thumbnail | Several active thumbnails with a test result read, current with the game |
+| 18 | Solo is the only way | Invite and private servers exist | Teammates visible to each other, a way to coordinate without chat, measured crew share |
+| 19 | Pay-to-win, random paid items, or an unrecorded label | None of those, label recorded | Optional, fair, tested purchases, label current |
+| 20 | Needs a rebuild to change anything | Live values and one content cycle | A dated cadence kept for two cycles, with events |
+| 21 † | One plan is as good as any other | Several plans exist and a bot finds a spread | Plan-spread test passes on most sites (Stage 3b) and players are seen choosing differently |
+| 22 † | Sessions end by accident | A round has an arc | Rounds per session in the target band, the end of a round names the next thing, read from data |
+| 23 | Colour or sound alone carries a signal | Contrast and size pass | Colour-blind simulation passes, motion can be reduced, play works muted, no flash faster than 3 per second |
+| 24 † | A failure says nothing | The result says why and the next star | A recorded player acts on the tip, and star rate rises from round 1 to round 3 |
+
 **A. First minute (Roblox's first-play bounce and play-through signals)**
-1. The player understands the goal without reading text
+1. The player understands the goal without reading text †
 2. The first interaction answers inside 100 ms and the first fun moment comes inside 60 s
-3. Controls are obvious and consistent on phone and on computer
+3. Controls are obvious and consistent on phone and on computer †
 4. The first round is winnable and short, and the second feels better than the first
 
 **B. Core loop and retention (days 1, 2 to 7 and 8 to 28)**
-5. "One more round" pull: players start the next round without being asked
-6. Progress is visible across sessions (unlocks, streak, best, collection)
+5. "One more round" pull: players start the next round without being asked †
+6. Progress is visible across sessions (unlocks, streak, best, collection) †
 7. The difficulty has a ramp, not a wall, and a dial to tune it live
-8. Enough variety that minute 10 differs from minute 2
-9. No idle waiting: a player is never watching someone else for long
+8. Enough variety that minute 10 differs from minute 2 †
+9. No idle waiting: a player is never watching someone else for long †
 10. A twist a player could say in one sentence
 
 **C. Feel and polish**
@@ -88,6 +140,12 @@ Fail any one and the build does not go live. These are the things that remove a 
 18. Social: co-play is visible and easy (invite, private servers, the crew can see each other)
 19. Monetisation and policy fit: nothing intrusive, nothing pay-to-win, nothing random-paid, and the rating label recorded
 20. Live-ops: a way to add content and change values without a rebuild, and a cadence (Roblox suggests small updates every 2 to 4 weeks, bigger ones every 2 to 3 months, [learn/12](learn/12-analytics-and-experiments.md))
+
+**E. Depth and care** (added in v2)
+21. **Decision depth** †: the plan phase has choices whose results differ, and a better plan earns more than a random one. A game can have ten sites and still one decision.
+22. **Session shape** †: a session has an arc and natural stopping points. Rounds per session sit in a target band (Roblox gives none; ours is 4 to 10 rounds, 15 to 25 minutes, to be calibrated at Stage 4). The result card names what comes next.
+23. **Accessibility and comfort**: colour is never the only cue; text and targets pass the limits; a way to reduce shake and flashing; the game is playable with sound off; no flash faster than three per second (the common photosensitivity guideline, WCAG 2.3.1. Not yet checked against Topple Crew's effects; Stage 3b does it.)
+24. **Failure that teaches** †: a miss says why and gives one thing to try, and a bad round costs nothing the player cares about.
 
 ### Stage 3: Evidence (cheap tests, mostly without people)
 
@@ -111,22 +169,64 @@ Stage 2 scores are guesses until these are done. Record each result with its dat
 
 Small numbers: a cohort under about 100 players tells you nothing about a rate (a true 10% reads anywhere from 4% to 16%). With a few dozen players you can still read funnel gaps such as "half never planted" ([learn/12](learn/12-analytics-and-experiments.md)).
 
+### Stage 3b: Tests Claude can run alone (added in v2)
+
+Each gives a line real E2 evidence without a person. Pass lines are our own; adjust after Stage 4. Each lives in `games/<game>/src/tests/Cases/` as a Lune test unless it says Studio.
+
+| Test | What it does | Pass line | Maps to |
+|---|---|---|---|
+| **Variety audit** | Lists, for a fixed rotation, what differs in rounds 1, 5, 10 and 20 from site, modifier, rule, tool and goal, as data from the site and modifier tables | Each of those rounds differs from the one before in at least 3 of the 5 ways | Line 8 |
+| **Plan-spread test** (Studio, the #44 harness) | Plays each site with N different plans (guide, spread, high, one-sided, random) and reads stars | On at least 7 of 10 sites, the best plan beats the median plan by 0.5 stars or more, and no plan is best everywhere | Line 21 |
+| **Colour-blind and flash audit** | Simulates deuteranopia, protanopia and tritanopia (Machado matrices) on every colour pair that carries a signal (target, café, charge, ghost, star) and checks the pair stays distinguishable; counts flashes per second in `FxPlan` and the countdown | Each signal pair keeps a contrast of at least 3.0 under all three; no effect flashes faster than 3 per second | Line 23 |
+| **Progression pacing simulation** | Replays a fixed pattern of rounds against the saved data and reports the round at which each reward or milestone arrives | First reward within 3 rounds, the next within 8, and no gap over 15 rounds without a new thing to want | Lines 5, 6, 22 |
+
+The plan-spread test is the one that matters most. If every plan scores the same, the plan phase is theatre and no number of sites fixes line 8.
+
 ## Decision
 
 Roblox lets you update at will, so the rule gates **going live** and **spending effort on promotion** separately.
 
 - **Any hard gate fails:** do not publish. Fix, re-check.
-- **Gates pass, low total under 24 of 40:** publish only to start collecting organic data. No ad spend, no events, no thumbnail push. Spend the next work on the lowest lines and re-score.
-- **Low total 24 to 31:** publish and keep updating. Run the first-week reads. Fix the funnel's biggest drop before anything else.
-- **Low total 32 or more and Stage 3 passes:** worth promoting: turn on thumbnail personalisation, plan an event, consider ads (ad traffic does not count for ranking, so ads only after the first minute is fixed, [learn/10](learn/10-discovery-and-recommendation.md)).
+- **Gates pass, low total under 29 of 48 (24 of 40 on lines 1 to 20):** publish only to start collecting organic data. No ad spend, no events, no thumbnail push. Spend the next work on the lowest lines and re-score.
+- **Low total 29 to 37 (24 to 31 of 40):** publish and keep updating. Run the first-week reads. Fix the funnel's biggest drop before anything else.
+- **Low total 38 or more (32 of 40) and Stage 3 passes:** worth promoting: turn on thumbnail personalisation, plan an event, consider ads (ad traffic does not count for ranking, so ads only after the first minute is fixed, [learn/10](learn/10-discovery-and-recommendation.md)).
 
-The numbers 24 and 32 are the browser-games thresholds carried over unchanged. They are **not calibrated for Roblox**. After the first month of real data, compare the score with day-1 and play-through and move them (step 4 of "How to use this").
+The v1 numbers 24 and 32 were the browser-games thresholds carried over unchanged; v2 scales them to 29 and 38 for the 48-point total. They are **not calibrated for Roblox**. After the first month of real data, compare the score with day-1 and play-through and move them (step 4 of "How to use this").
 
 ### Triage when a check fails
 
 - **Critical** (a hard gate, a crash, a lost save, a missing content label): blocks the release.
 - **Major** (a Stage 1b row, a broken control on one device, an audio bug): fix before promoting. A data-gathering publish may go with it written down.
 - **Minor** (cosmetic, one device): ship with a note in the quality file; a ticket only if it recurs.
+
+## Stage 4: Calibration against players (added in v2)
+
+A rubric nobody checks against players only measures our taste. Once there is data, each line below has a number that should agree with the score. Disagreement means the line or its anchor is wrong, not the players.
+
+| Line | Dashboard number that should agree | Disagreement means |
+|---|---|---|
+| 1, 2 | Funnel step 1 to 2 and 2 to 3 (Roblox first-play bounce) | Score the line down to 1 and find where joiners stop |
+| 3, 15 | Funnel by platform (phone against computer) | A platform far below the other has a control or layout problem the emulator hid |
+| 4, 24 | `RoundScored` stars by round index, first 3 rounds | If stars do not rise from round 1 to 3, the tip does not teach |
+| 5, 22 | Rounds per player per session | Outside the 4 to 10 band: move the band, or the pull is wrong |
+| 6, 20 | Day-1 and day-2-to-7 return, play days | Progress and cadence are not holding players |
+| 8, 21 | Share of rounds by site and by plan type; star spread by site | One site or plan dominates: the variety is nominal |
+| 9, 18 | `Watched` share; stars for crews of 2 or more against solo | Idle or lonely play |
+
+**Monthly:** put the score, the build and these numbers in one row of the ledger (Stage 5). After three rows, test whether the low total tracks day-1 return. If it does not, change the lines before changing the thresholds.
+
+## Stage 5: The improvement loop (added in v2)
+
+How a scorecard becomes work, so effort goes to the lines that move the game.
+
+1. **Score and tag.** Fill the quality file with scores and evidence levels. Lines capped by †, or marked `?`, are the *evidence gaps*; lines at 0 or 1 with E2 are the *build gaps*.
+2. **List levers.** For each gap, one or two changes that would move it. Write for each: the line, the points it could earn, the effort (S, M, L as in [learn/22](learn/22-topple-crew-improvement-options.md)), the risk, and whether Claude can verify it alone.
+3. **Rank by this order.** (a) A failing gate or Stage 1b miss. (b) A build gap that Claude can verify alone, biggest points first. (c) An evidence gap Claude can close alone (a Stage 3b test). (d) A lever that needs a person, put on the board as `needs-human` and not worked. Within a tier, prefer the line that is a prerequisite for others (decision depth before more sites).
+4. **One change at a time per measurable area** ([NORTH-STAR.md](NORTH-STAR.md) rule 1). Two changes may ship together only if they move different funnel steps or different lines, and the ledger says so.
+5. **Write the change record before building**, in the ticket: the line, the hypothesis ("a spread of plans scores differently, so line 21 rises from 0 to 1"), the check that decides it (the test or measurement, named), the rollback, and the evidence level it will reach. A change with no named check is not started.
+6. **Build, then run the check and record it.** A lever is done when its check passes at the stated level, not when the code merges. If the check fails, change the plan or revert; do not move the line.
+7. **Ledger.** One row per change in the quality file: date, build, line, before, after, evidence level, check result. The ledger is the history that Stage 4 compares with player data.
+8. **Stop rule.** Stop building when the low total clears the next decision band **and** every Stage 3 and 3b test that needs no person passes. What is left is the human list (phone, ears, real players) and the data wait.
 
 ## Release and monitoring
 
@@ -141,9 +241,9 @@ The numbers 24 and 32 are the browser-games thresholds carried over unchanged. T
 
 ## How to use this
 
-1. Copy Stage 2 into `docs/games/<game>-quality.md` and score it with evidence.
-2. Run the Stage 3 tests that do not need a person, then list the ones that do on the board as `needs-human`.
-3. Apply the decision rule and note the result in ROADMAP.md.
+1. Copy Stage 2 into `docs/games/<game>-quality.md` and score it with evidence levels (E0 to E4) and the † cap.
+2. Run the Stage 3 and 3b tests that do not need a person, then list the ones that do on the board as `needs-human`.
+3. Apply the decision rule and note the result in ROADMAP.md. Then run Stage 5 to turn the gaps into ranked work.
 4. After each month of live data, compare the score with day-1 return and play-through, and adjust the lines and thresholds. Over time this becomes our own calibrated Roblox rubric.
 
 ## Where the pieces live
