@@ -6,9 +6,9 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 
 ## Where things stand (end of 26 Nov 2026)
 
-- **Repo:** `c:\Users\DanPeck\roblox-games`, branch `main`, clean and pushed. CI runs lint, format, Wally install, type-check (luau-lsp), the Lune unit tests for Topple Crew and the kit tests against practice-obby, then builds both places.
+- **Repo:** `<repo root>`, branch `main`, clean and pushed. CI runs lint, format, Wally install, type-check (luau-lsp), the Lune unit tests for Topple Crew and the kit tests against practice-obby, then builds both places.
 - **Tests:** 132 for Topple Crew (including 33 kit tests) and 33 kit tests for practice-obby, all passing; run with `lune run tools/test` (and `GAME=practice-obby lune run tools/test`). Device matrix: 60 to 63 checks, 0 failing, both orientations (Studio only, `tools/device-matrix.luau`).
-- **Tooling:** rojo, selene, stylua, lune, wally and luau-lsp are pinned in `rokit.toml` and live in `C:\Users\DanPeck\.rokit\bin` (not on PATH in bash: use full paths or PowerShell).
+- **Tooling:** rojo, selene, stylua, lune, wally and luau-lsp are pinned in `rokit.toml` and live in `%USERPROFILE%\.rokit\bin` (not on PATH in bash: use full paths or PowerShell).
 - **Not decided on purpose:** the next game (#12) waits for real retention data.
 
 ### What is live and what is not
@@ -29,7 +29,7 @@ Living handoff doc. Update it at the end of every session so work can resume aft
 
 ### Loose ends on this machine
 
-- Close the Studio window `kit-check.rbxl` **without saving** (it holds throwaway scratch scripts and edits), then delete the folder `C:\Users\DanPeck\roblox-games-kit`.
+- Close the Studio window `kit-check.rbxl` **without saving** (it holds throwaway scratch scripts and edits), then delete the folder `<repo root>-kit`.
 - Roblox.com in Dan's Chrome shows an "Updated Agreements" prompt; only Dan should click it.
 
 ## Open work (the board is the source of truth)

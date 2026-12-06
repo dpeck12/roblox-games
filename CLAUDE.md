@@ -17,7 +17,7 @@ Work is tracked on the GitHub Project board **roblox-games**: https://github.com
 
 ## Conventions
 
-- Run tools by full path: `C:\Users\DanPeck\.rokit\bin` has rojo, selene and stylua. Before committing: `selene games packages tools`, `stylua --check games packages tools`, `rojo build games/topple-crew -o build/topple-crew.rbxl`.
+- Run tools by full path: `%USERPROFILE%\.rokit\bin` has rojo, selene and stylua. Before committing: `selene games packages tools`, `stylua --check games packages tools`, `rojo build games/topple-crew -o build/topple-crew.rbxl`.
 - Verify with Studio bots and the matrix, not by asking a person to play. Run the **device matrix** ([docs/display-testing.md](docs/display-testing.md)) after any UI change; it must report 0 failing. Run the **unit tests** ([docs/testing.md](docs/testing.md)) after any change to scoring, sites, config, theme or analytics; 0 failing. New rules get a test that was seen to fail first.
 - UI reads colours, sizes and spacing from `Theme` ([docs/design-system.md](docs/design-system.md)), never raw hex or numbers.
 - Game-neutral code lives in the shared kit (`packages/shared`, `packages/server`, `packages/test`; [docs/kit.md](docs/kit.md)). A game requires the kit, never the reverse; a kit change needs a test seen failing first and a green run for every game that maps it (`lune run tools/test` and `GAME=practice-obby lune run tools/test`). Do not move code into the kit on speculation.

@@ -54,3 +54,7 @@ stylua games packages tools                          # format
 - **Phone first.** Most Roblox players are on phones. Test on a real phone and in Studio's device emulator before every publish.
 - **Code in git, maps on Roblox.** Scripts live here. Anything built by hand in Studio is saved with the place on Roblox, not in git.
 - **Original work.** No copies of existing games, their names, characters or art.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
