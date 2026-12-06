@@ -7,7 +7,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 **Publish and keep updating; do not promote.** The build has been live since 3 Dec (version 66). Re-scored 6 Dec 2026 under **framework v2** (stricter anchors, evidence levels, four new lines): **low 23 of 48, high 26** (v1-comparable lines 1 to 20: **20 of 40**). The decision bands are now 29 and 38 of 48, so this is in "publish only to collect data, no promotion".
 
 - **The drop from 24 to 20 on lines 1 to 20 is the anchors, not the game.** Four lines (4, 10, 12 and 15) lost a point each because v2 asks for evidence v1 did not. Nothing in the build got worse. See the ledger.
-- **Biggest finding: decision depth (line 21, scored 0).** The plan-spread test (6 Dec, 50 bot rounds, below) shows the plan phase has one right answer: cut the base face that points at the target. It earned a star on 9 of 10 sites; cutting the middle, the top, the far side or random blocks earned a star on 4, 3, 0 and 0. So plans matter, but there is nothing to choose between, and ten sites only repeat the same decision. This is why variety (line 8) stays at 1. A second finding follows from it: after the first round the guide is gone, and a player who does anything but the face plan scores zero stars.
+- **Biggest finding: decision depth (line 21, scored 0).** The plan-spread test (6 Dec, 50 bot rounds, below) shows the plan phase has one right answer: cut the base face that points at the target. It earned a star on 9 of 10 sites; cutting the middle, the top, the far side or random blocks earned a star on 3, 3, 0 and 0. So plans matter, but there is nothing to choose between, and ten sites only repeat the same decision. This is why variety (line 8) stays at 1. A second finding follows from it: after the first round the guide is gone, and a player who does anything but the face plan scores zero stars.
 - **Second: nothing to want across sessions (lines 5, 6, 22).** Progress is a streak and best stars. No reward arrives in the first three rounds, so the pacing test fails by inspection.
 - **Accessibility (line 23) is better than expected:** every signal pair passes a colour-blind simulation and nothing flashes (E2, `Accessibility_Test`). The one real gap, shake with no way to reduce it, is fixed this session.
 - **Not scored from data:** no player has been measured. Every † line is capped at 1.
@@ -98,10 +98,10 @@ Harness: [tools/plan-spread-rig.luau](../../tools/plan-spread-rig.luau). 5 plans
 | Corner | 3 | 0 | 0 | 0 | 0 |
 | Protected | 2 | 0 | 0 | 0 | 0 |
 | Skyline | 2 | 2 | 0 | 0 | 0 |
-| **Sites with 1+ star** | **9 of 10** | 4 | 3 | 0 | 0 |
+| **Sites with 1+ star** | **9 of 10** | 3 | 3 | 0 | 0 |
 | Mean stars | 2.1 | 0.8 | 0.7 | 0 | 0 |
 
-**Against the pass line:** clause 1 (best plan beats the median plan by 0.5 stars on at least 7 sites) **passes on 9 of 10**. Clause 2 (no plan is best everywhere) **fails**: the guide plan is best or tied-best on 9 of 10 sites, beaten only on Twin Spires (one run, so possibly luck). Line 21 stays 0. A 3-star round here means 40% on target, café safe and a spare charge; it happens when a site's base face has only two blocks (Chimney, Water Tower, Corner, three of the guide's 3-star rounds).
+**Against the pass line:** clause 1 (best plan beats the median plan by 0.5 stars on at least 7 sites) **passes on 9 of 10**. Clause 2 (no plan is best everywhere) **fails**: the guide plan is best or tied-best on 9 of 10 sites, beaten only on Twin Spires (one run, so possibly luck). Line 21 stays 0. A 3-star round here means 40% on target, café safe and a spare charge; it happens when a site's base face has only two blocks (Chimney, Water Tower and Corner gave the guide's three 3-star rounds).
 
 **What it says:**
 1. **The plan phase matters** (it is not theatre): the same site gives 0 to 3 stars depending on the plan.
