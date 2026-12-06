@@ -7,7 +7,7 @@ Written for: Dan, and whoever decides what Topple Crew needs next. Scored 2026-1
 **Publish and keep updating; do not promote.** The build has been live since 3 Dec (version 66). Re-scored 6 Dec 2026 under **framework v2** (stricter anchors, evidence levels, four new lines): **low 23 of 48, high 26** (v1-comparable lines 1 to 20: **20 of 40**). The decision bands are now 29 and 38 of 48, so this is in "publish only to collect data, no promotion".
 
 - **The drop from 24 to 20 on lines 1 to 20 is the anchors, not the game.** Four lines (4, 10, 12 and 15) lost a point each because v2 asks for evidence v1 did not. Nothing in the build got worse. See the ledger.
-- **Biggest finding: decision depth (line 21, scored 0).** The first-round study (#44, in [performance.md](../performance.md)) found one plan, spreading charges across the base face that points at the target, was the best or tied-best on 5 of 6 sites. When one plan wins everywhere the plan phase is a solved puzzle, and ten sites only repeat it. This is why variety (line 8) stays at 1.
+- **Biggest finding: decision depth (line 21, scored 0).** The plan-spread test (6 Dec, 50 bot rounds, below) shows the plan phase has one right answer: cut the base face that points at the target. It earned a star on 9 of 10 sites; cutting the middle, the top, the far side or random blocks earned a star on 4, 3, 0 and 0. So plans matter, but there is nothing to choose between, and ten sites only repeat the same decision. This is why variety (line 8) stays at 1. A second finding follows from it: after the first round the guide is gone, and a player who does anything but the face plan scores zero stars.
 - **Second: nothing to want across sessions (lines 5, 6, 22).** Progress is a streak and best stars. No reward arrives in the first three rounds, so the pacing test fails by inspection.
 - **Accessibility (line 23) is better than expected:** every signal pair passes a colour-blind simulation and nothing flashes (E2, `Accessibility_Test`). The one real gap, shake with no way to reduce it, is fixed this session.
 - **Not scored from data:** no player has been measured. Every † line is capped at 1.
@@ -69,7 +69,7 @@ Evidence level in brackets (E1 built, E2 tested, E3 recorded by a person, E4 pla
 | 18 | Co-play visible and easy | 1 | [E1] Invite button after results, free private servers. No crew colours, names or pings |
 | 19 | Monetisation and policy fit | 1 | [E1] None, which is safe; label recorded (Minimal) |
 | 20 | Live-ops | 1 | [E1] Daily contract, seven keys live, daily modifier. No dated cadence yet |
-| 21 † | Decision depth | 0 | [E2] #44's plan study: one plan is best or tied-best on 5 of 6 sites. The Stage 3b plan-spread test has not been run on all ten sites |
+| 21 † | Decision depth | 0 | [E2] Plan-spread test run 6 Dec on all ten sites (see below): plans matter a great deal, but the guide plan is best or tied-best on 9 of 10 sites, and the other four plans earn stars on only 3 of 10 sites each or fewer. A solved puzzle |
 | 22 † | Session shape | 1 | [E1] A round has an arc; the result names the next star. Rounds per session unread |
 | 23 | Accessibility and comfort | 1 | [E2] `Accessibility_Test`: every signal pair holds at 3.0:1 or has a shape cue under protanopia, deuteranopia and tritanopia; no flash found (grep of client code, 6 Dec); reduced motion added 6 Dec (see ledger) but its engine property is unverified in Studio. A 2 needs that check and a muted play |
 | 24 † | Failure that teaches | 1 | [E2] `ResultText_Test`: the card says why and the next star. No recorded player acting on it |
@@ -82,6 +82,33 @@ Evidence level in brackets (E1 built, E2 tested, E3 recorded by a person, E4 pla
 
 By group (low): A first minute 5 of 8, B core loop 6 of 12, C feel and polish 4 of 10, D differentiation 5 of 10, E depth and care 2 of 8.
 
+### Stage 3b results: plan-spread test (6 Dec 2026, Studio, test place, one player, no modifier)
+
+Harness: [tools/plan-spread-rig.luau](../../tools/plan-spread-rig.luau). 5 plans on each of 10 sites, one run per cell, so 50 rounds. **Small samples: one run per cell, and physics varies run to run** (the #44 study saw the same plan score 21 to 40% on one site). Stars, with share on target in brackets for the guide plan.
+
+| Site | guide (base face towards target) | mid face | top face | far side | random |
+|---|---|---|---|---|---|
+| Classic | 2 | 0 | 0 | 0 | 0 |
+| Chimney | 3 | 0 | 3 | 0 | 0 |
+| Tall | 2 | 0 | 2 | 0 | 0 |
+| Water Tower | 3 | 3 | 2 | 0 | 0 |
+| Wide | 2 | 0 | 0 | 0 | 0 |
+| Twin Spires | **0** (33%) | 3 | 0 | 0 | 0 |
+| Far | 2 | 0 | 0 | 0 | 0 |
+| Corner | 3 | 0 | 0 | 0 | 0 |
+| Protected | 2 | 0 | 0 | 0 | 0 |
+| Skyline | 2 | 2 | 0 | 0 | 0 |
+| **Sites with 1+ star** | **9 of 10** | 4 | 3 | 0 | 0 |
+| Mean stars | 2.1 | 0.8 | 0.7 | 0 | 0 |
+
+**Against the pass line:** clause 1 (best plan beats the median plan by 0.5 stars on at least 7 sites) **passes on 9 of 10**. Clause 2 (no plan is best everywhere) **fails**: the guide plan is best or tied-best on 9 of 10 sites, beaten only on Twin Spires (one run, so possibly luck). Line 21 stays 0. A 3-star round here means 40% on target, café safe and a spare charge; it happens when a site's base face has only two blocks (Chimney, Water Tower, Corner, three of the guide's 3-star rounds).
+
+**What it says:**
+1. **The plan phase matters** (it is not theatre): the same site gives 0 to 3 stars depending on the plan.
+2. **It is solved.** One rule wins nearly everywhere and a player can learn it in one round. After that the ten sites are the same decision.
+3. **It is unforgiving.** Random charges earned 0 stars in 10 of 10 rounds and the far side 0 of 10. The first-round guide hides this; round 2 has no guide.
+4. **Caveats:** one run per cell; one player; the "mid" and "top" plans pick the face on that layer with the same rule (a human might choose better); the bot never uses the 30 s plan window, replant, or the removal tap.
+
 ### Ledger
 
 | Date | Build | Change | Line | Before | After | Level | Check |
@@ -89,6 +116,7 @@ By group (low): A first minute 5 of 8, B core loop 6 of 12, C feel and polish 4 
 | 3 Dec | v66 | Scored under framework v1 | all | | 24 low, 26 high of 40 | E1 to E3 | |
 | 6 Dec | v66 | Re-scored under v2 anchors, no game change | 4, 10, 12, 15 | 2, 2, 2, 2 | 1, 1, 1, 1 | | Anchor wording |
 | 6 Dec | v66 | Lines 21 to 24 scored for the first time | 21, 22, 23, 24 | none | 0, 1, 1, 1 | E2 | `Accessibility_Test` 11 cases (seen failing under two mutations), #44 data |
+| 6 Dec | v66 | Plan-spread test run on all ten sites; line 21 anchor tightened to match the Stage 3b pass line (written before the run) | 21 | 0 | 0 | E2 | 50 rounds, below. Anchor wording changed after the run: the 0 now includes "one plan best on nearly every site", which is what the pass line already said |
 | 6 Dec | repo, not published | Reduced motion: shake, field-of-view punch, rumble and confetti off when `GuiService.ReducedMotionEnabled` is true | 23 | 1 | 1 (2 once checked in Studio) | E2 | `FxPlan` functions take `reduced`; tested in `Accessibility_Test`. Property read in a `pcall`, so an unreadable property leaves motion on |
 
 ## Stage 3: What has been done, and what is left
@@ -112,8 +140,8 @@ Ranked by the loop's order: gates, then build gaps Claude can verify alone, then
 
 | Tier | Lever | Line | Why here | Check that decides it | Needs |
 |---|---|---|---|---|---|
-| (c) | **Run the plan-spread test on all ten sites** | 21 | The only 0, and every variety fix depends on its answer: if one plan wins everywhere, more sites change nothing | Best plan beats the median plan by 0.5 stars on at least 7 of 10 sites, and no plan is best everywhere | A Studio window open on the test place (the #44 harness is a client script, not yet in the repo; it should be saved under `tools/`) |
-| (b) | **Give the plan phase a second decision** (a new charge type or a per-site rule), chosen from the test's result | 21, 8 | Direct fix for the 0. Highest balance risk of anything here, so it goes one site family at a time | Plan-spread test passes; guide plan still earns a star on at least 70% of rounds on every site | Studio; a design choice by Dan on which tool |
+| (b) | **Give the plan phase a second decision**, so the face plan is not the only answer | 21, 8 | Direct fix for the 0, and for a new player who scores zero the moment the guide is gone. Highest balance risk of anything here | Plan-spread test (`tools/plan-spread-rig.luau`) passes: at least two different plans are best on several sites; the guide plan still earns a star on at least 70% of rounds on every site | Studio; a design choice by Dan on which tool (below) |
+| (b) | **Keep the guide until a player has earned a star, not just played a round** | 4, 24 | Cheap. The bot's random plan earned 0 stars in 10 rounds, so a player who ignores the guide's hint on round 2 fails again | Guide_Test: guide shows while no star is saved; funnel and `RoundScored` by round index after publishing | Lune and the device matrix |
 | (b) | **A reward inside three rounds and a visible next goal** (crew level or collection) | 6, 5, 22 | Today a first session ends with nothing kept except a streak. Raises the pull to a second session | Progression pacing simulation: first reward within 3 rounds, next within 8, no gap over 15; old saves still load (`PlayerData_Test`) | Lune for the logic; the device matrix in Studio for the UI |
 | (c) | **Variety audit as a test** (consecutive rounds differ in 3 of 5 ways) | 8 | Turns line 8 from inspection into E2 and fails today, which is the point | See Stage 3b | Lune |
 | (b) | **Check reduced motion in Studio** (the property's behaviour is unverified) and play once muted | 23 | Would lift line 23 to 2 | `GuiService.ReducedMotionEnabled` reads false by default and the blast plays with shake when it is, true turns it off; round played muted | Studio |

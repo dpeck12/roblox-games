@@ -108,7 +108,7 @@ Fail any one and the build does not go live. These are the things that remove a 
 | 18 | Solo is the only way | Invite and private servers exist | Teammates visible to each other, a way to coordinate without chat, measured crew share |
 | 19 | Pay-to-win, random paid items, or an unrecorded label | None of those, label recorded | Optional, fair, tested purchases, label current |
 | 20 | Needs a rebuild to change anything | Live values and one content cycle | A dated cadence kept for two cycles, with events |
-| 21 † | One plan is as good as any other | Several plans exist and a bot finds a spread | Plan-spread test passes on most sites (Stage 3b) and players are seen choosing differently |
+| 21 † | Plans do not matter, **or one plan is best or tied-best on nearly every site** (a solved puzzle) | Plans matter and the best plan differs on several sites | Plan-spread test passes on most sites (Stage 3b) and players are seen choosing differently |
 | 22 † | Sessions end by accident | A round has an arc | Rounds per session in the target band, the end of a round names the next thing, read from data |
 | 23 | Colour or sound alone carries a signal | Contrast and size pass | Colour-blind simulation passes, motion can be reduced, play works muted, no flash faster than 3 per second |
 | 24 † | A failure says nothing | The result says why and the next star | A recorded player acts on the tip, and star rate rises from round 1 to round 3 |
