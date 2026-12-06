@@ -38,8 +38,16 @@ function FxPlan.dustFor(charges: number): number
 	return particlesPerCharge(charges) - FxPlan.sparksFor(charges)
 end
 
+-- Reduced motion (quality line 23): when the player's device asks for it (GuiService.ReducedMotionEnabled, read by
+-- the client), every effect that moves the camera or sweeps the screen is off: the blast shake, the field-of-view
+-- punch, the countdown rumble and the confetti. Pictures and sounds stay, so the payoff still reads. Each function
+-- below takes `reduced` as its last argument and returns the "no motion" value.
+
 -- Camera shake: studs of offset, and seconds. Grows with charges and stops growing at five.
-function FxPlan.shakeStuds(charges: number): number
+function FxPlan.shakeStuds(charges: number, reduced: boolean?): number
+	if reduced then
+		return 0
+	end
 	return 0.6 * math.clamp(0.7 + 0.15 * count(charges), 0.85, 1.35)
 end
 
@@ -48,7 +56,10 @@ function FxPlan.shakeSeconds(charges: number): number
 end
 
 -- A quick narrowing of the camera's field of view as the blast hits, in degrees (it springs back).
-function FxPlan.fovPunch(charges: number): number
+function FxPlan.fovPunch(charges: number, reduced: boolean?): number
+	if reduced then
+		return 0
+	end
 	return math.clamp(2 + count(charges), 3, 7)
 end
 
@@ -60,14 +71,14 @@ end
 -- Anticipation (feel rule 11): the countdown builds. `step` is 1 for the first count and `steps` for the last
 -- (the number of counts, normally 3). Everything rises with progress and stays below the blast itself, so the
 -- blast is still the biggest moment: the rumble shake peaks at under a third of a one-charge blast's.
-function FxPlan.anticipation(step: number, steps: number)
+function FxPlan.anticipation(step: number, steps: number, reduced: boolean?)
 	local total = math.max(steps, 1)
 	local progress = math.clamp(step / total, 0, 1)
 	return {
 		progress = progress,
 		markerScale = 1 + 0.5 * progress, -- charge markers swell
 		markerWhite = 0.5 * progress, -- and burn towards white (0 is the normal orange)
-		rumbleStuds = 0.05 + 0.12 * progress, -- constant low shake
+		rumbleStuds = if reduced then 0 else 0.05 + 0.12 * progress, -- constant low shake
 		rumbleVolume = 0.25 + 0.4 * progress, -- of the plan's rumble sound
 	}
 end
@@ -76,8 +87,8 @@ end
 -- piece is a GUI frame the phone has to tween.
 FxPlan.CONFETTI_PIECES = 30
 
-function FxPlan.confettiPieces(stars: number): number
-	return if stars >= 3 then FxPlan.CONFETTI_PIECES else 0
+function FxPlan.confettiPieces(stars: number, reduced: boolean?): number
+	return if stars >= 3 and not reduced then FxPlan.CONFETTI_PIECES else 0
 end
 
 -- Haptics (feel rule 13): motor, intensity 0 to 1, seconds. Intensity is scaled again by the player's own haptic

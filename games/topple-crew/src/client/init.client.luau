@@ -278,7 +278,7 @@ function render()
 			Sfx.star(index)
 			Haptics.star()
 			if index == 3 then
-				ui.confetti(3)
+				ui.confetti(3, Effects.reducedMotion())
 				Sfx.fanfare()
 			end
 		end)

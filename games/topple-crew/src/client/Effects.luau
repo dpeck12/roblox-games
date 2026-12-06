@@ -104,7 +104,20 @@ local function dust(position, count, spread)
 	Debris:AddItem(holder, 2.5)
 end
 
+-- The device's reduced-motion request (quality line 23). Read each time, in a pcall, because it is a read-only engine
+-- property whose behaviour this repo has not checked in Studio; if it cannot be read, motion stays on.
+local function reducedMotion(): boolean
+	local ok, value = pcall(function()
+		return GuiService.ReducedMotionEnabled
+	end)
+	return ok and value == true
+end
+Effects.reducedMotion = reducedMotion
+
 local function shake(strength, seconds)
+	if strength <= 0 then
+		return
+	end
 	local character = Players.LocalPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid then
@@ -259,7 +272,7 @@ end
 
 -- `step` of `steps` counts so far (1 is the first count).
 function Effects.anticipate(step, steps)
-	local plan = FxPlan.anticipation(step, steps)
+	local plan = FxPlan.anticipation(step, steps, reducedMotion())
 	local site = Workspace:FindFirstChild("Site")
 	if site then
 		local info = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -273,7 +286,9 @@ function Effects.anticipate(step, steps)
 		end
 	end
 	rumbleStuds = plan.rumbleStuds
-	rumble()
+	if rumbleStuds > 0 then
+		rumble()
+	end
 end
 
 -- Dims a charge marker you tapped to remove. The server destroys it when it
@@ -292,7 +307,7 @@ end
 local punching = false
 local function punch(degrees)
 	local camera = Workspace.CurrentCamera
-	if punching or not camera then
+	if degrees <= 0 or punching or not camera then
 		return
 	end
 	punching = true
@@ -323,8 +338,9 @@ function Effects.blast(positions)
 		sparks(position, FxPlan.sparksFor(charges))
 		dust(position, FxPlan.dustFor(charges), 180)
 	end
-	shake(FxPlan.shakeStuds(charges), FxPlan.shakeSeconds(charges))
-	punch(FxPlan.fovPunch(charges))
+	local reduced = reducedMotion()
+	shake(FxPlan.shakeStuds(charges, reduced), FxPlan.shakeSeconds(charges))
+	punch(FxPlan.fovPunch(charges, reduced))
 end
 
 -- A puff of dust where a chunk of the tower hit the ground hard (the server decides when, FxPlan.puffAllowed).

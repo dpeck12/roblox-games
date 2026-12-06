@@ -601,8 +601,8 @@ function Ui.mount(onDetonate, parent, onInvite, onMute)
 	-- Confetti for a perfect round (feel rule 12): FxPlan.confettiPieces(stars) small pieces fall from the top in the
 	-- palette's own colours. No flash: they are opaque and fall once. They are decoration, so the audit skips them.
 	local confettiColours = { C.star, C.primary, C.target, C.petal1, C.petal4 }
-	function api.confetti(starCount)
-		local pieces = FxPlan.confettiPieces(starCount)
+	function api.confetti(starCount, reduced)
+		local pieces = FxPlan.confettiPieces(starCount, reduced)
 		if pieces == 0 then
 			return
 		end

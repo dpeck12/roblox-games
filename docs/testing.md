@@ -37,6 +37,7 @@ Three kinds of check, all driven from Studio through the connector:
 | `FxPlan_Test` | 8 | Blast effect sizes: at most 40 particles per charge and 120 per blast, shake and camera punch grow with charges and stay small, landing puffs are capped and spaced (#41) |
 | `Theme_Test` additions (#design) | +3 | Motion and elevation tokens in range, disabled colour is not a faded primary, world contrast pairs |
 | `PlayerData_Test` | 13 | ProfileStore-backed saving with fakes: load, key by UserId, one-time migration of old saves, kick on failure or takeover, release on leave |
+| `Accessibility_Test` | 11 | Quality line 23: every signal colour pair holds 3.0:1 under protanopia, deuteranopia and tritanopia (or names its non-colour cue), reduced motion turns off shake, punch, rumble and confetti, no repeat fast enough to flash (6 Dec) |
 
 Total 202 for Topple Crew (169 of its own plus the 33 kit tests), all passing under Lune and in a Studio Play session (1 Dec 2026). `tools/settle-rig.luau` is the matching in-game check for the collapse settle rule.
 
